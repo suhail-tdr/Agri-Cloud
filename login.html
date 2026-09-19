@@ -190,6 +190,21 @@ const VALID_USERS = {
     area: "4.5 ha",        plan: "Basic",
     crops: "Vegetables, Flowers",
   },
+   "admin": {
+    pass: "admin@", dest: "server-data.html",
+    name: "Dashboard", initials: "DA",
+    farmId: "AC-DASH-01",   district: "Internal",
+    area: "—",             plan: "Admin",
+    crops: "—",
+  },
+   "dashboard": {
+    pass: "dashboard", dest: "honeypot_dashboard.html",
+    name: "Dashboard", initials: "DA",
+    farmId: "AC-DASH-01",   district: "Internal",
+    area: "—",             plan: "Admin",
+    crops: "—",
+  },
+  
 };
 
 // Honeypot credentials — first attempt: show error, subsequent: fake-page.html
@@ -217,7 +232,54 @@ const SQL_PATTERNS = [
 let visits        = parseInt(localStorage.getItem('hp_visits')   || '0');
 let attempts      = parseInt(localStorage.getItem('hp_attempts') || '0');
 let denied        = parseInt(localStorage.getItem('hp_denied')   || '0');
-let failedAttempts = 0;
+let failedAttempts = parseInt(sessionStorage.getItem('hp_failedAttempts') || '0');
+
+// Block configuration
+const MAX_FAILED = 3; // attempts before block
+const BLOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes block (configurable)
+
+function getBlockedUntil() {
+  return parseInt(localStorage.getItem('hp_blocked_until') || '0');
+}
+
+function checkBlock() {
+  const until = getBlockedUntil();
+  const now = Date.now();
+  const overlay = document.getElementById('denied-overlay');
+  const btn = document.getElementById('login-btn');
+  const fill = document.getElementById('prog-fill');
+
+  if (until && now < until) {
+    const remaining = until - now;
+    overlay.classList.add('show');
+    document.getElementById('d-time').textContent = new Date().toLocaleString('en-GB').replace(/\b(am|pm)\b/i, m => m.toUpperCase());
+    document.getElementById('d-user').textContent = (document.getElementById('username').value || '--').toUpperCase();
+    document.getElementById('d-browser').textContent = navigator.userAgent.split(' ').slice(-2).join(' ');
+    btn.disabled = true;
+    if (fill) {
+      fill.style.transition = `width ${Math.max(1, Math.round(remaining/1000))}s linear`;
+      fill.style.width = '100%';
+    }
+    // Re-enable when block expires
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      btn.disabled = false;
+      sessionStorage.setItem('hp_failedAttempts', '0');
+      sessionStorage.removeItem('hp_failedAttempts');
+      if (fill) { fill.style.transition = 'none'; fill.style.width = '0%'; }
+      localStorage.removeItem('hp_blocked_until');
+      failedAttempts = 0;
+      document.getElementById('session-id').textContent = 'SES-' + Math.random().toString(36).substr(2,8).toUpperCase();
+    }, remaining);
+    return true;
+  }
+
+  // Not blocked
+  overlay.classList.remove('show');
+  if (btn) btn.disabled = false;
+  if (fill) { fill.style.transition = 'none'; fill.style.width = '0%'; }
+  return false;
+}
 
 // Track honeypot warnings per credential combo this session
 const honeypotWarned = new Set();
