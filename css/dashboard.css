@@ -352,9 +352,15 @@
     aspect-ratio: 2 / 1;
     min-height: 180px;
     background:
-      radial-gradient(circle at 50% 45%, rgba(0,255,106,0.06), rgba(2,10,5,0.95) 75%);
-    border: 1px solid rgba(0,255,106,0.14);
+      radial-gradient(circle at 68% 45%, rgba(0,255,106,0.07), rgba(2,10,5,0.96) 75%);
+    border: 1px solid rgba(0,255,106,0.16);
     overflow: hidden;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .ip-map-wrap.panning {
+    cursor: grabbing;
   }
 
   .ip-map-svg {
@@ -363,22 +369,101 @@
     display: block;
   }
 
+  .map-controls {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(2, 12, 6, 0.84);
+    border: 1px solid rgba(0,255,106,0.24);
+    padding: 3px;
+    backdrop-filter: blur(4px);
+  }
+
+  .map-ctrl-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.56rem;
+    letter-spacing: 0.8px;
+    padding: 2px 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .map-ctrl-btn:hover {
+    color: var(--green);
+    border-color: rgba(0,255,106,0.3);
+    background: rgba(0,255,106,0.08);
+  }
+
+  .map-ctrl-btn.active {
+    color: var(--green);
+    border-color: rgba(0,255,106,0.45);
+    background: rgba(0,255,106,0.14);
+  }
+
   .map-grid-line {
-    stroke: rgba(0,255,106,0.07);
-    stroke-width: 0.7;
+    stroke: rgba(0,255,106,0.06);
+    stroke-width: 0.6;
     stroke-dasharray: 2 4;
   }
 
   .map-grid-axis {
-    stroke: rgba(0,255,106,0.14);
-    stroke-width: 0.8;
+    stroke: rgba(0,255,106,0.15);
+    stroke-width: 0.75;
   }
 
   .map-land {
-    fill: rgba(0,255,106,0.08);
-    stroke: rgba(0,255,106,0.26);
-    stroke-width: 0.9;
+    fill: rgba(0,255,106,0.09);
+    stroke: rgba(0,255,106,0.3);
+    stroke-width: 0.75;
     stroke-linejoin: round;
+  }
+
+  .map-radar {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mapRadar 3.4s ease-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes mapRadar {
+    0% { transform: scale(0.4); opacity: 0.65; }
+    100% { transform: scale(3.2); opacity: 0; }
+  }
+
+  .map-country-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    margin-top: 0.55rem;
+  }
+
+  .map-country-pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.54rem;
+    letter-spacing: 0.8px;
+    padding: 2px 6px;
+    border: 1px solid rgba(0,255,106,0.2);
+    background: rgba(0,255,106,0.05);
+    color: rgba(180,255,204,0.85);
+  }
+
+  .map-clear-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.54rem;
+    letter-spacing: 0.8px;
+    padding: 2px 7px;
+    border: 1px solid rgba(0,207,255,0.4);
+    background: rgba(0,207,255,0.1);
+    color: var(--blue);
+    cursor: pointer;
   }
 
   .map-arc {

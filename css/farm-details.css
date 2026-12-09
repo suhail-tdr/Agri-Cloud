@@ -58,11 +58,119 @@
 canvas { display:block;width:100% !important; }
 
 /* ── SATELLITE MAP ───────────────────────────────────── */
-.sat-map { height:220px;border-radius:10px;background:linear-gradient(135deg,#0a2e1a,#1a4d2a 35%,#2a7a3a 55%,#1a5a28 80%,#0d3520);position:relative;overflow:hidden; }
-.sat-map::after { content:'';position:absolute;inset:0;background:radial-gradient(ellipse 42% 32% at 28% 52%,rgba(45,204,112,.5) 0%,transparent 58%),radial-gradient(ellipse 26% 26% at 66% 34%,rgba(245,166,35,.38) 0%,transparent 54%),radial-gradient(ellipse 22% 22% at 76% 72%,rgba(231,76,60,.28) 0%,transparent 52%); }
-.sat-lbl { position:absolute;bottom:10px;right:12px;z-index:1;font-size:0.7rem;color:rgba(255,255,255,.6); }
-.sat-badge { position:absolute;top:12px;left:12px;z-index:1;background:rgba(0,0,0,.5);color:#7dce8d;font-size:0.65rem;padding:3px 10px;border-radius:20px;backdrop-filter:blur(4px); }
-.ndvi-legend { display:flex;gap:1rem;flex-wrap:wrap;margin:0.75rem 0;font-size:0.75rem; }
+.sat-toolbar { display:flex; align-items:center; justify-content:space-between; gap:0.55rem; flex-wrap:wrap; margin-bottom:0.75rem; }
+.sat-toolbar-right { display:inline-flex; align-items:center; gap:0.45rem; flex-wrap:wrap; }
+.sat-layer-tabs { display:inline-flex; gap:0.25rem; background:var(--bg-alt); border:1px solid var(--border); border-radius:9px; padding:3px; }
+.sat-tab { background:transparent; border:none; border-radius:6px; padding:0.3rem 0.7rem; font-family:'Outfit',sans-serif; font-size:0.74rem; font-weight:600; color:var(--text-muted); cursor:pointer; transition:all 0.2s; }
+.sat-tab:hover { color:var(--text); background:rgba(45,122,58,0.06); }
+.sat-tab.active { background:var(--green); color:#ffffff; box-shadow:0 2px 6px rgba(45,122,58,0.28); }
+.sat-sensor-toggle {
+  display:inline-flex; align-items:center; gap:0.4rem; padding:0.32rem 0.68rem;
+  border:1px solid var(--border); border-radius:8px; font-family:'Outfit',sans-serif;
+  font-size:0.74rem; font-weight:600; color:var(--text-muted); background:white;
+  cursor:pointer; transition:all 0.2s;
+}
+.sat-sensor-dot { width:7px; height:7px; border-radius:50%; background:#94a3b8; transition:background 0.2s, box-shadow 0.2s; }
+.sat-sensor-state { font-size:0.65rem; font-weight:700; letter-spacing:0.4px; padding:1px 5px; border-radius:4px; background:rgba(148,163,184,0.16); }
+.sat-sensor-toggle:hover { color:var(--text); border-color:var(--green); }
+.sat-sensor-toggle.active { background:rgba(45,122,58,0.1); color:var(--green); border-color:rgba(45,122,58,0.45); }
+.sat-sensor-toggle.active .sat-sensor-dot { background:#22c55e; box-shadow:0 0 6px rgba(34,197,94,0.65); }
+.sat-sensor-toggle.active .sat-sensor-state { background:rgba(34,197,94,0.18); color:var(--green); }
+body.dark-mode .sat-sensor-toggle { background:#152118; color:var(--text-muted); border-color:var(--border); }
+body.dark-mode .sat-sensor-toggle.active { background:rgba(76,175,80,0.14); color:#86efac; border-color:rgba(125,206,141,0.45); }
+body.dark-mode .sat-sensor-toggle.active .sat-sensor-state { color:#86efac; }
+.sat-pass-select { padding:0.32rem 0.68rem; border:1px solid var(--border); border-radius:8px; font-family:'Outfit',sans-serif; font-size:0.74rem; font-weight:600; color:var(--text); background:white; outline:none; cursor:pointer; }
+body.dark-mode .sat-pass-select { background:#152118; color:var(--text); border-color:var(--border); }
+
+.sat-map {
+  height:auto; aspect-ratio:16 / 9; min-height:240px; border-radius:10px;
+  background:#06160d; border:1px solid rgba(45,122,58,0.35);
+  position:relative; overflow:hidden; cursor:grab; user-select:none;
+}
+.sat-map.panning { cursor:grabbing; }
+.sat-svg { width:100%; height:100%; display:block; }
+.sat-plot { cursor:pointer; transition:opacity 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease; }
+.sat-plot:hover { filter:brightness(1.14); stroke:#ffffff; stroke-width:2.2; }
+.sat-plot.selected { stroke:#ffffff; stroke-width:2.6; filter:brightness(1.16); }
+.sat-plot-dim { opacity:0.38; }
+.sat-pulse { transform-box:fill-box; transform-origin:center; animation:satPulse 2s ease-out infinite; pointer-events:none; }
+@keyframes satPulse { 0%{transform:scale(1);opacity:0.85} 100%{transform:scale(2.2);opacity:0} }
+.sat-canal-flow { stroke-dasharray:8 6; animation:canalFlow 2.6s linear infinite; pointer-events:none; }
+@keyframes canalFlow { to { stroke-dashoffset:-28; } }
+.sat-sensor-pin { cursor:pointer; transition:transform 0.15s ease; transform-box:fill-box; transform-origin:center; }
+.sat-sensor-pin:hover { transform:scale(1.18); }
+
+.sat-zoom-controls {
+  position:absolute; top:10px; right:10px; z-index:3;
+  display:inline-flex; align-items:center; gap:2px;
+  background:rgba(4,15,9,0.82); border:1px solid rgba(125,206,141,0.3);
+  border-radius:9px; padding:3px; backdrop-filter:blur(8px);
+  box-shadow:0 4px 14px rgba(0,0,0,0.35);
+}
+.sat-zoom-sep { width:1px; height:16px; background:rgba(125,206,141,0.22); margin:0 2px; }
+.sat-zoom-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  background:transparent; border:1px solid transparent; border-radius:6px;
+  color:#d8efe0; font-family:'Outfit',sans-serif; font-size:0.74rem; font-weight:700;
+  min-width:26px; height:26px; padding:0 7px; cursor:pointer;
+  transition:background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+}
+.sat-zoom-btn:hover:not(:disabled) { background:rgba(125,206,141,0.2); border-color:rgba(125,206,141,0.35); color:#ffffff; }
+.sat-zoom-btn:active:not(:disabled) { transform:scale(0.95); }
+.sat-zoom-btn:disabled { opacity:0.35; cursor:default; }
+.sat-zoom-btn.stress-focus { color:#fca5a5; font-size:0.68rem; }
+.sat-zoom-btn.stress-focus:hover:not(:disabled) { background:rgba(239,68,68,0.22); border-color:rgba(248,113,113,0.45); color:#ffffff; }
+.sat-zoom-readout {
+  background:transparent; border:none; border-radius:5px; cursor:pointer;
+  font-family:'JetBrains Mono','Outfit',monospace; font-size:0.66rem; font-weight:700;
+  color:#8fdba0; padding:0 5px; height:26px; font-variant-numeric:tabular-nums;
+  transition:background 0.15s, color 0.15s;
+}
+.sat-zoom-readout:hover { background:rgba(125,206,141,0.14); color:#ffffff; }
+
+.sat-ins-actions { display:inline-flex; align-items:center; gap:0.45rem; flex-wrap:wrap; }
+.sat-btn-focus {
+  display:inline-flex; align-items:center; gap:0.3rem; padding:0.36rem 0.72rem;
+  border-radius:7px; border:1px solid var(--border); background:white; color:var(--text);
+  font-family:'Outfit',sans-serif; font-size:0.75rem; font-weight:600; cursor:pointer;
+  transition:all 0.18s;
+}
+.sat-btn-focus:hover { border-color:var(--green); color:var(--green); background:rgba(45,122,58,0.06); }
+body.dark-mode .sat-btn-focus { background:#152118; color:var(--text); border-color:var(--border); }
+.sat-btn-drip {
+  display:inline-flex; align-items:center; gap:0.32rem; padding:0.38rem 0.85rem;
+  border-radius:7px; border:1px solid rgba(231,76,60,0.45); background:rgba(231,76,60,0.12);
+  color:#dc2626; font-family:'Outfit',sans-serif; font-size:0.75rem; font-weight:700;
+  cursor:pointer; transition:all 0.18s;
+}
+.sat-btn-drip:hover { background:#dc2626; color:#ffffff; border-color:#dc2626; box-shadow:0 3px 10px rgba(220,38,38,0.28); }
+body.dark-mode .sat-btn-drip { color:#fca5a5; background:rgba(239,68,68,0.16); }
+body.dark-mode .sat-btn-drip:hover { background:#ef4444; color:#ffffff; }
+
+.sat-lbl { position:absolute; bottom:10px; right:12px; z-index:2; font-size:0.68rem; color:rgba(255,255,255,.78); background:rgba(0,0,0,.45); padding:2px 8px; border-radius:6px; backdrop-filter:blur(4px); pointer-events:none; }
+.sat-badge { position:absolute; top:10px; left:10px; z-index:2; background:rgba(0,0,0,.62); color:#7dce8d; font-size:0.66rem; font-weight:600; padding:3px 10px; border-radius:20px; backdrop-filter:blur(4px); pointer-events:none; border:1px solid rgba(125,206,141,0.28); }
+.sat-tooltip {
+  position:absolute; z-index:4; pointer-events:none;
+  background:rgba(8,22,13,0.95); color:#e8f5ec; border:1px solid rgba(125,206,141,0.45);
+  border-radius:8px; padding:0.45rem 0.7rem; font-size:0.74rem; line-height:1.4;
+  box-shadow:0 10px 24px rgba(0,0,0,0.4); transform:translate(-50%, calc(-100% - 10px));
+  opacity:0; transition:opacity 0.15s ease; min-width:165px;
+}
+.sat-tooltip.visible { opacity:1; }
+
+.sat-inspector {
+  display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;
+  background:var(--bg-alt); border:1px solid var(--border); border-left:4px solid var(--green);
+  border-radius:8px; padding:0.7rem 0.9rem; margin:0.75rem 0; font-size:0.8rem;
+}
+.sat-field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.65rem; font-size:0.82rem; }
+.sat-field-tile {
+  background:var(--bg-alt); border:1px solid transparent; padding:0.7rem 0.8rem; border-radius:8px;
+  cursor:pointer; transition:border-color 0.2s, transform 0.15s;
+}
+.sat-field-tile:hover { border-color:var(--green); transform:translateY(-1px); }
+.sat-field-tile.selected { border-color:var(--green); box-shadow:0 0 0 2px rgba(45,122,58,0.14); }
+.ndvi-legend { display:flex; gap:0.85rem; flex-wrap:wrap; margin:0.65rem 0; font-size:0.74rem; }
 .ndvi-dot { width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px; }
 
 /* ── AI CHAT ─────────────────────────────────────────── */

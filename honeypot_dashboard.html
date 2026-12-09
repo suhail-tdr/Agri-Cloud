@@ -131,12 +131,26 @@
         <div class="panel-body">
           <div class="ip-map-wrap" id="ip-map-wrap">
             <svg class="ip-map-svg" id="ip-map-svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet" aria-label="Source IP Threat Map">
+              <defs>
+                <radialGradient id="map-ocean-grad" cx="65%" cy="46%" r="65%">
+                  <stop offset="0%" stop-color="#072213" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#020905" stop-opacity="0.92" />
+                </radialGradient>
+              </defs>
+              <rect x="0" y="0" width="800" height="400" fill="url(#map-ocean-grad)" />
               <g id="map-grid"></g>
               <g id="map-continents"></g>
               <g id="map-arcs"></g>
               <g id="map-target"></g>
               <g id="map-markers"></g>
             </svg>
+            <div class="map-controls" aria-label="Threat map controls">
+              <button class="map-ctrl-btn active" id="map-preset-global" type="button" onclick="setMapPreset('global')">GLOBAL</button>
+              <button class="map-ctrl-btn" id="map-preset-asia" type="button" onclick="setMapPreset('asia')">INDIA/ASIA</button>
+              <button class="map-ctrl-btn" type="button" onclick="zoomThreatMap(1.35)" title="Zoom in">+</button>
+              <button class="map-ctrl-btn" type="button" onclick="zoomThreatMap(1/1.35)" title="Zoom out">-</button>
+              <button class="map-ctrl-btn" type="button" onclick="setMapPreset('global')" title="Reset view">RST</button>
+            </div>
             <div class="ip-map-empty" id="ip-map-empty">AWAITING IP TRAFFIC</div>
             <div class="ip-map-tooltip" id="ip-map-tooltip"></div>
           </div>
@@ -149,6 +163,7 @@
             </div>
             <span id="map-focus-label">CLUSTER: TIRUVALLA, IN</span>
           </div>
+          <div class="map-country-pills" id="map-country-pills"></div>
         </div>
       </div>
 
@@ -203,31 +218,43 @@
   };
 
   const CONTINENT_POLYGONS = [
-    // North America
-    [[-168,65],[-160,71],[-135,69],[-125,71],[-95,74],[-80,63],[-65,60],[-53,47],[-66,44],[-74,40],[-81,31],[-80,25],[-82,27],[-84,30],[-90,29],[-97,26],[-96,19],[-87,21],[-88,16],[-83,10],[-78,8],[-85,11],[-92,15],[-105,20],[-110,24],[-115,32],[-122,37],[-124,48],[-132,54],[-148,60],[-162,55]],
-    // Greenland
-    [[-52,60],[-42,60],[-22,70],[-18,81],[-45,83],[-68,76]],
+    // North & Central America
+    [[-168,65],[-164,68],[-156,71],[-141,70],[-129,70],[-123,71],[-110,73],[-96,74],[-85,71],[-80,63],[-77,53],[-81,51],[-78,61],[-65,60],[-56,52],[-53,47],[-60,46],[-66,44],[-70,42],[-74,40],[-76,35],[-81,31],[-80,25],[-82,27],[-83,30],[-89,29],[-95,29],[-97,26],[-96,19],[-90,21],[-87,21],[-88,16],[-83,14],[-83,10],[-78,8],[-80,7],[-85,10],[-92,15],[-100,17],[-105,20],[-107,24],[-110,23],[-114,31],[-117,32],[-122,37],[-124,42],[-124,48],[-130,54],[-138,59],[-148,60],[-154,57],[-162,55],[-166,59]],
+    // Caribbean Islands (Cuba & Hispaniola)
+    [[-85,22],[-80,23],[-75,20],[-78,20],[-82,22]],
+    [[-74,19],[-69,19],[-68,18],[-74,18]],
+    // Greenland & Iceland
+    [[-52,60],[-43,60],[-36,65],[-22,70],[-18,77],[-20,82],[-38,83],[-55,81],[-68,76],[-54,70],[-53,64]],
+    [[-24,65],[-19,66],[-14,65],[-16,64],[-22,64]],
     // South America
-    [[-78,9],[-72,12],[-62,10],[-50,1],[-35,-6],[-38,-13],[-41,-22],[-48,-28],[-53,-34],[-65,-42],[-68,-54],[-74,-52],[-73,-42],[-71,-30],[-70,-18],[-81,-5]],
-    // Europe
-    [[-9,37],[-9,43],[-2,44],[-4,48],[2,51],[8,54],[10,58],[5,61],[15,69],[28,71],[42,68],[58,69],[60,55],[48,46],[38,45],[30,46],[28,41],[23,37],[18,40],[15,38],[12,42],[9,44],[3,43],[0,39],[-5,36]],
-    // UK & Ireland
-    [[-6,50],[-5,55],[-6,58],[-2,58],[1,53],[1,51]],
+    [[-78,9],[-75,11],[-71,12],[-65,10],[-61,10],[-54,5],[-50,1],[-44,-2],[-35,-6],[-36,-11],[-39,-16],[-41,-22],[-46,-24],[-49,-28],[-53,-34],[-58,-38],[-64,-42],[-67,-47],[-68,-54],[-72,-55],[-75,-50],[-74,-43],[-72,-35],[-71,-29],[-70,-20],[-74,-15],[-78,-10],[-81,-5],[-79,2]],
+    // Continental Europe & Scandinavia
+    [[-9,37],[-9,43],[-2,44],[-2,47],[-5,48],[1,51],[5,53],[8,54],[8,57],[11,57],[10,59],[5,60],[5,62],[11,65],[15,69],[22,71],[29,71],[32,69],[42,68],[50,69],[60,69],[60,55],[52,49],[48,46],[42,43],[38,45],[32,46],[29,44],[28,41],[26,40],[23,38],[22,36],[20,39],[18,41],[16,38],[14,41],[12,44],[9,44],[6,43],[3,43],[0,39],[-5,36]],
+    // UK, Ireland & Mediterranean Islands
+    [[-6,50],[-5,53],[-6,58],[-2,58],[0,54],[1,52],[1,51]],
     [[-10,52],[-9,55],[-6,54],[-7,52]],
-    // Africa
-    [[-17,15],[-13,28],[-6,36],[10,37],[12,33],[25,32],[32,31],[39,21],[43,12],[51,12],[45,2],[40,-10],[35,-24],[28,-33],[18,-35],[14,-22],[12,-12],[9,4],[2,6],[-8,5],[-15,11]],
-    // Madagascar
-    [[44,-25],[49,-12],[50,-16],[47,-25]],
-    // Asia
-    [[27,41],[36,37],[35,30],[43,13],[59,22],[51,29],[62,25],[72,20],[77,8],[85,20],[92,21],[98,15],[103,1],[109,12],[108,21],[121,24],[122,31],[118,39],[126,38],[129,35],[131,43],[141,52],[160,60],[178,66],[165,70],[130,72],[100,77],[70,73],[60,69],[60,55],[48,46],[38,45]],
+    [[12,38],[15,38],[15,37],[12,37]],
+    // Africa & Madagascar
+    [[-17,15],[-17,21],[-13,28],[-6,36],[3,37],[10,37],[12,33],[20,32],[25,32],[32,31],[34,27],[39,21],[43,12],[51,12],[49,6],[44,1],[41,-4],[40,-11],[36,-18],[35,-24],[31,-30],[27,-34],[18,-35],[16,-29],[14,-22],[12,-13],[12,-6],[9,4],[3,6],[-3,5],[-8,5],[-14,10]],
+    [[44,-25],[47,-18],[50,-12],[50,-16],[47,-25]],
+    // Eurasia / Asia (Arabia, India, SE Asia, China, Siberia)
+    [[27,41],[35,37],[36,33],[34,30],[38,22],[43,13],[50,15],[59,22],[56,26],[51,26],[50,30],[56,27],[62,25],[68,24],[72,21],[73,16],[77,8],[80,13],[85,19],[89,22],[92,21],[94,16],[98,14],[100,8],[103,1],[104,5],[101,13],[106,10],[109,13],[108,18],[108,21],[114,22],[118,24],[121,28],[122,31],[119,35],[121,37],[118,39],[124,40],[126,38],[127,35],[129,35],[129,39],[132,43],[137,46],[141,53],[139,57],[148,59],[156,51],[162,56],[164,61],[176,65],[170,69],[150,71],[132,72],[115,74],[104,77],[88,74],[73,73],[64,70],[60,69],[60,55],[52,49],[48,46],[42,43],[38,45]],
+    // Sri Lanka & Taiwan
+    [[80,9],[82,8],[81,6],[80,7]],
+    [[120,23],[121,25],[122,25],[121,22]],
     // Japan
-    [[130,32],[136,35],[141,40],[145,44],[141,45],[136,37]],
-    // SE Asia Islands
-    [[96,5],[105,-6],[114,-8],[106,-3]],
-    [[109,1],[117,6],[118,-3],[111,-3]],
-    // Australia & New Zealand
-    [[114,-22],[122,-17],[131,-12],[137,-14],[142,-11],[149,-20],[153,-28],[149,-37],[141,-38],[135,-34],[129,-32],[115,-34],[113,-26]],
-    [[172,-35],[178,-38],[173,-43],[167,-46],[172,-41]]
+    [[130,31],[133,34],[137,35],[141,38],[141,42],[145,44],[141,45],[139,40],[135,36],[131,34]],
+    // SE Asia Archipelago (Sumatra, Java, Borneo, Philippines, Sulawesi, New Guinea)
+    [[95,5],[100,2],[105,-5],[102,-4],[97,1]],
+    [[105,-6],[114,-7],[114,-8],[106,-7]],
+    [[109,1],[115,6],[118,5],[117,-2],[112,-3],[110,-1]],
+    [[120,18],[123,14],[126,8],[123,6],[120,12]],
+    [[119,1],[125,1],[123,-4],[119,-5]],
+    [[131,-2],[141,-3],[148,-9],[143,-9],[135,-5]],
+    // Australia, Tasmania & New Zealand
+    [[114,-22],[119,-20],[124,-16],[130,-12],[136,-12],[136,-15],[141,-16],[142,-11],[146,-17],[150,-22],[153,-28],[151,-34],[148,-38],[143,-38],[138,-35],[134,-33],[129,-32],[122,-34],[115,-34],[114,-27]],
+    [[145,-41],[148,-41],[147,-43],[145,-43]],
+    [[173,-35],[178,-38],[176,-41],[172,-43],[167,-46],[171,-41]]
   ];
 
   const geoCache = (() => {
@@ -318,6 +345,55 @@
     return el;
   }
 
+  let mapView = { x: 0, y: 0, w: 800, h: 400 };
+  let mapPanDrag = null;
+  let mapDidPan = false;
+  let mapActivePreset = 'global';
+
+  function applyThreatMapViewBox() {
+    const svg = document.getElementById('ip-map-svg');
+    if (svg) {
+      svg.setAttribute('viewBox', `${mapView.x.toFixed(1)} ${mapView.y.toFixed(1)} ${mapView.w.toFixed(1)} ${mapView.h.toFixed(1)}`);
+    }
+    const gBtn = document.getElementById('map-preset-global');
+    const aBtn = document.getElementById('map-preset-asia');
+    if (gBtn) gBtn.classList.toggle('active', mapActivePreset === 'global');
+    if (aBtn) aBtn.classList.toggle('active', mapActivePreset === 'asia');
+  }
+
+  function clampThreatMapView() {
+    mapView.w = Math.min(800, Math.max(220, mapView.w));
+    mapView.h = mapView.w * 0.5;
+    mapView.x = Math.min(800 - mapView.w, Math.max(0, mapView.x));
+    mapView.y = Math.min(400 - mapView.h, Math.max(0, mapView.y));
+  }
+
+  function zoomThreatMap(factor, anchorX = 0.5, anchorY = 0.5) {
+    const nextW = Math.min(800, Math.max(220, mapView.w / factor));
+    const nextH = nextW * 0.5;
+    mapView.x += (mapView.w - nextW) * anchorX;
+    mapView.y += (mapView.h - nextH) * anchorY;
+    mapView.w = nextW;
+    mapView.h = nextH;
+    mapActivePreset = mapView.w >= 790 ? 'global' : 'custom';
+    clampThreatMapView();
+    applyThreatMapViewBox();
+  }
+
+  function setMapPreset(preset) {
+    mapActivePreset = preset;
+    if (preset === 'asia') {
+      mapView = { x: 420, y: 85, w: 320, h: 160 };
+    } else {
+      mapView = { x: 0, y: 0, w: 800, h: 400 };
+    }
+    applyThreatMapViewBox();
+    if (selectedIP && ipStats[selectedIP]) {
+      const s = ipStats[selectedIP];
+      showMapTooltip(selectedIP, s, project(s.geo.lat, s.geo.lng));
+    }
+  }
+
   function initMap() {
     const grid = document.getElementById('map-grid');
     const continents = document.getElementById('map-continents');
@@ -352,16 +428,63 @@
 
     const home = project(HOME_NODE.lat, HOME_NODE.lng);
     target.appendChild(createSvgEl('circle', {
+      cx: home.x, cy: home.y, r: 10,
+      fill: 'none', stroke: 'rgba(0,255,106,0.45)', 'stroke-width': 0.9,
+      class: 'map-radar'
+    }));
+    target.appendChild(createSvgEl('circle', {
       cx: home.x, cy: home.y, r: 8,
-      fill: 'rgba(0,255,106,0.12)', stroke: 'var(--green)', 'stroke-width': 1
+      fill: 'rgba(0,255,106,0.14)', stroke: 'var(--green)', 'stroke-width': 1
     }));
     target.appendChild(createSvgEl('polygon', {
       points: `${home.x},${home.y - 5} ${home.x + 5},${home.y} ${home.x},${home.y + 5} ${home.x - 5},${home.y}`,
       fill: 'var(--green)'
     }));
 
+    applyThreatMapViewBox();
+
+    wrap.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      const rect = wrap.getBoundingClientRect();
+      const ax = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+      const ay = Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height));
+      zoomThreatMap(ev.deltaY < 0 ? 1.2 : 1 / 1.2, ax, ay);
+    }, { passive: false });
+
+    wrap.addEventListener('mousedown', ev => {
+      if (ev.target.closest('.map-controls')) return;
+      mapDidPan = false;
+      mapPanDrag = { startX: ev.clientX, startY: ev.clientY, origX: mapView.x, origY: mapView.y };
+    });
+
+    window.addEventListener('mousemove', ev => {
+      if (!mapPanDrag) return;
+      const rect = wrap.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dx = ev.clientX - mapPanDrag.startX;
+      const dy = ev.clientY - mapPanDrag.startY;
+      if (Math.hypot(dx, dy) > 4) {
+        mapDidPan = true;
+        wrap.classList.add('panning');
+        hideMapTooltip();
+      }
+      mapView.x = mapPanDrag.origX - (dx / rect.width) * mapView.w;
+      mapView.y = mapPanDrag.origY - (dy / rect.height) * mapView.h;
+      mapActivePreset = 'custom';
+      clampThreatMapView();
+      applyThreatMapViewBox();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!mapPanDrag) return;
+      mapPanDrag = null;
+      wrap.classList.remove('panning');
+      setTimeout(() => { mapDidPan = false; }, 30);
+    });
+
     wrap.addEventListener('click', ev => {
-      if (!ev.target.closest('.map-marker')) {
+      if (mapDidPan) return;
+      if (!ev.target.closest('.map-marker') && !ev.target.closest('.map-controls')) {
         selectedIP = null;
         hideMapTooltip();
         updateMap();
@@ -384,8 +507,8 @@
       <div class="ip-map-tooltip-loc">${escapeHtml(loc)}</div>
       <div class="ip-map-tooltip-meta">HITS: ${stat.count} · ${escapeHtml(stat.lastEvent.replace('_', ' '))}</div>
     `;
-    const leftPct = Math.min(82, Math.max(18, (pos.x / MAP_W) * 100));
-    const topPct = Math.min(88, Math.max(24, (pos.y / MAP_H) * 100));
+    const leftPct = Math.min(82, Math.max(18, ((pos.x - mapView.x) / mapView.w) * 100));
+    const topPct = Math.min(88, Math.max(24, ((pos.y - mapView.y) / mapView.h) * 100));
     tip.style.left = leftPct + '%';
     tip.style.top = topPct + '%';
     tip.classList.add('visible');
@@ -395,7 +518,15 @@
     document.getElementById('ip-map-tooltip').classList.remove('visible');
   }
 
+  function clearSelectedIP() {
+    selectedIP = null;
+    hideMapTooltip();
+    updateMap();
+    updateIPList();
+  }
+
   function selectIP(ip) {
+    if (mapDidPan) return;
     selectedIP = selectedIP === ip ? null : ip;
     updateMap();
     updateIPList();
@@ -413,9 +544,11 @@
     const emptyEl = document.getElementById('ip-map-empty');
     const countEl = document.getElementById('map-node-count');
     const focusEl = document.getElementById('map-focus-label');
+    const pillsEl = document.getElementById('map-country-pills');
 
     arcsEl.innerHTML = '';
     markersEl.innerHTML = '';
+    if (pillsEl) pillsEl.innerHTML = '';
 
     const entries = Object.entries(ipStats);
     countEl.textContent = `${entries.length} ${entries.length === 1 ? 'NODE' : 'NODES'}`;
@@ -430,8 +563,12 @@
     emptyEl.style.display = 'none';
     const home = project(HOME_NODE.lat, HOME_NODE.lng);
     const maxCount = Math.max(...entries.map(([, s]) => s.count), 1);
+    const countryTotals = {};
 
     entries.forEach(([ip, stat]) => {
+      const cCode = stat.geo.country || 'UN';
+      countryTotals[cCode] = (countryTotals[cCode] || 0) + stat.count;
+
       const pos = project(stat.geo.lat, stat.geo.lng);
       const color = severityColor(stat.lastEvent);
       const isSelected = selectedIP === ip;
@@ -479,6 +616,13 @@
 
       markersEl.appendChild(g);
     });
+
+    if (pillsEl) {
+      const topCountries = Object.entries(countryTotals).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      pillsEl.innerHTML = topCountries.map(([cc, hits]) =>
+        `<span class="map-country-pill">${escapeHtml(cc)}: ${hits}</span>`
+      ).join('') + (selectedIP ? '<button class="map-clear-btn" type="button" onclick="clearSelectedIP()">CLEAR FOCUS</button>' : '');
+    }
 
     if (selectedIP && ipStats[selectedIP]) {
       const s = ipStats[selectedIP];
