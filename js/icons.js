@@ -33,7 +33,7 @@
     '📝': 'notebook-text', '✍️': 'pencil', '♻️': 'refresh-cw', '🧪': 'flask-conical',
     '⚗️': 'flask-conical', '🚨': 'siren', '⚠️': 'triangle-alert', '❌': 'circle-x', '✕': 'circle-x',
     '✅': 'circle-check', '✓': 'circle-check', '🛡️': 'shield-check', '🪤': 'mouse-pointer-click',
-    '💊': 'pill', '💰': 'badge-dollar-sign', '💚': 'heart-pulse', '🤖': 'bot', '🚫': 'circle-slash',
+    '💊': 'pill', '💰': 'badge-dollar-sign', '💚': 'heart-pulse', '🤖': 'bot', '🚫': 'circle-slash', '⛔': 'shield-alert', '🖨️': 'printer', '🖨': 'printer',
     '⏻': 'power', '🌙': 'moon', '🌕': 'moon', '🚜': 'tractor', '🗺️': 'map', '📱': 'smartphone', '☀': 'sun', '⚠': 'triangle-alert',
     '🌡️': 'thermometer', '🥬': 'leaf', '🌽': 'wheat', '🥥': 'tree-palm', '🥜': 'bean',
     '🍌': 'banana', '🧅': 'sprout', '🌳': 'trees', '🫛': 'bean', '📄': 'file-text', '📑': 'files',
