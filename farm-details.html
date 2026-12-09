@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/farm-details.css">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="js/icons.js" defer></script>
 </head>
 <body>
 <div class="dash-layout">
@@ -43,7 +45,7 @@
   </nav>
   <div class="dash-sidebar-footer">
     <div class="dash-user">
-      <div class="dash-avatar" id="sb-avatar">SK</div>
+      <div class="dash-avatar" id="sb-avatar" aria-label="User avatar"><i data-lucide="circle-user-round" aria-hidden="true"></i></div>
       <div class="dash-user-info">
         <div class="dash-user-name" id="sb-name">Suresh Kumar</div>
         <div class="dash-user-role" id="sb-role">Farm Owner · Pro Plan</div>
@@ -69,7 +71,7 @@
       <span style="font-size:0.78rem;color:var(--text-muted)">Synced: <span style="color:var(--green);font-weight:600" id="sync-time">2 min ago</span></span>
       <button class="dash-notif-btn">🔔<span class="dash-notif-badge"></span></button>
       <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem">
-        <div class="dash-avatar" id="tb-avatar" style="width:30px;height:30px;font-size:0.75rem">SK</div>
+        <div class="dash-avatar" id="tb-avatar" style="width:30px;height:30px;font-size:0.75rem" aria-label="User avatar"><i data-lucide="circle-user-round" aria-hidden="true"></i></div>
         <span id="tb-firstname">Suresh</span>
       </div>
     </div>
@@ -560,12 +562,12 @@
   <div class="weather-strip" id="dash-weather-strip" style="margin-bottom:1.5rem"></div>
   <div class="weather-alert-box" style="margin-bottom:1.5rem">
     <div class="wab-icon">⛈️</div>
-    <div><div class="wab-title">Heavy Rain Alert — Wednesday</div>
-    <div class="wab-sub">Expected 50–60mm. Avoid pesticide application. Clear drainage channels. Harvest Leafy Veg (F5) by Tuesday evening. Tie banana bunches to prevent lodging.</div></div>
+    <div><div class="wab-title" id="dash-weather-alert-title">Heavy Rain Alert</div>
+    <div class="wab-sub" id="dash-weather-alert-sub">Weather alert loading...</div></div>
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🌡️ Hourly Forecast — Today</h3></div>
+      <div class="dash-card-head"><h3 id="dash-hourly-title">🌡️ Hourly Forecast — Today</h3></div>
       <div class="dash-card-body">
         <div class="canvas-wrap" style="margin-bottom:1rem"><canvas id="hourly-chart" height="130"></canvas></div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.6rem;font-size:0.8rem">
@@ -580,7 +582,7 @@
       <div class="dash-card-head"><h3>🌾 Farm Weather Advisory</h3></div>
       <div class="dash-card-body">
         <div class="alert-feed">
-          <div class="alert-item critical"><div class="alert-icon">⛈️</div><div class="alert-body"><div class="alert-title">Heavy rain Wednesday — harvest Leafy Veg (F5) by Tuesday</div><div class="alert-time">Wednesday forecast · 50–60mm</div></div></div>
+          <div class="alert-item critical"><div class="alert-icon">⛈️</div><div class="alert-body"><div class="alert-title" id="dash-rain-advisory-title">Heavy rain forecast</div><div class="alert-time" id="dash-rain-advisory-time">Weather forecast loading</div></div></div>
           <div class="alert-item warning"><div class="alert-icon">☀️</div><div class="alert-body"><div class="alert-title">High UV today (Index 8) — coconut palms may need extra watering</div><div class="alert-time">Today · Monitor Field 3</div></div></div>
           <div class="alert-item"><div class="alert-icon">🌬️</div><div class="alert-body"><div class="alert-title">Wind 14 km/h NE — good spray window today 6–10 AM</div><div class="alert-time">Today · Safe for pesticide application</div></div></div>
           <div class="alert-item"><div class="alert-icon">💧</div><div class="alert-body"><div class="alert-title">No extra irrigation needed for Fields 1, 2, 5 today</div><div class="alert-time">Soil moisture adequate</div></div></div>
@@ -602,7 +604,7 @@
       <div class="dash-card-body">
         <div class="alert-feed">
           <div class="alert-item critical"><div class="alert-icon">🧅</div><div class="alert-body"><div class="alert-title">Apply NPK 17:17:17 to Field 7 — within 7 days</div><div class="alert-time">Confidence 96% · Soil K very low · Critical bulb stage</div></div></div>
-          <div class="alert-item warning"><div class="alert-icon">🍌</div><div class="alert-body"><div class="alert-title">Spray Mancozeb on Field 6 before Wednesday rain</div><div class="alert-time">Confidence 84% · Wet leaf + Sigatoka detected</div></div></div>
+          <div class="alert-item warning"><div class="alert-icon">🍌</div><div class="alert-body"><div class="alert-title" id="dash-mancozeb-advisory">Spray Mancozeb before the heavy rain</div><div class="alert-time">Confidence 84% · Wet leaf + Sigatoka detected</div></div></div>
           <div class="alert-item"><div class="alert-icon">🌾</div><div class="alert-body"><div class="alert-title">Rice F1&2: Topdress Urea 20 kg/ha at panicle initiation (Day 45)</div><div class="alert-time">Confidence 91% · NDVI + tiller count analysis</div></div></div>
           <div class="alert-item"><div class="alert-icon">💰</div><div class="alert-body"><div class="alert-title">Hold Turmeric — price trending up 8–10% next 3 weeks</div><div class="alert-time">Market AI · ₹14,200 → projected ₹15,400</div></div></div>
         </div>
@@ -792,14 +794,14 @@ function applySession() {
   const sb_av = document.getElementById('sb-avatar');
   const sb_nm = document.getElementById('sb-name');
   const sb_rl = document.getElementById('sb-role');
-  if (sb_av) sb_av.textContent = INITIALS;
+  if (sb_av) sb_av.innerHTML = '<i data-lucide="circle-user-round" aria-hidden="true"></i>';
   if (sb_nm) sb_nm.textContent = SESSION.name;
   if (sb_rl) sb_rl.textContent = 'Farm Owner · ' + SESSION.plan + ' Plan';
 
   // Topbar avatar + first name
   const tb_av = document.getElementById('tb-avatar');
   const tb_fn = document.getElementById('tb-firstname');
-  if (tb_av) tb_av.textContent = INITIALS;
+  if (tb_av) tb_av.innerHTML = '<i data-lucide="circle-user-round" aria-hidden="true"></i>';
   if (tb_fn) tb_fn.textContent = FIRST;
 
   // Header farm ID + area subtitles
@@ -1268,15 +1270,22 @@ setTimeout(drawOvChart, 100);
 /* ══════════════════════════════════════════════════
    WEATHER STRIP
 ══════════════════════════════════════════════════ */
+function getFarmWeekday(offset){
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() + offset);
+  return date.toLocaleDateString('en-US', {weekday:'long'});
+}
+
 function buildWeatherStrip(){
   const strip = document.getElementById('dash-weather-strip');
   if(!strip||strip.children.length>0) return;
   const w=[
     {day:'TODAY',icon:'⛅',high:31,low:24,desc:'Partly Cloudy',rain:'15%',today:true},
-    {day:'TUESDAY',icon:'☀️',high:33,low:25,desc:'Mostly Sunny',rain:'5%'},
-    {day:'WEDNESDAY',icon:'⛈️',high:27,low:22,desc:'Heavy Rain',rain:'90%'},
-    {day:'THURSDAY',icon:'🌧️',high:25,low:21,desc:'Thunderstorm',rain:'85%'},
-    {day:'FRIDAY',icon:'🌤️',high:29,low:23,desc:'Clearing',rain:'30%'},
+    {day:getFarmWeekday(1).toUpperCase(),icon:'☀️',high:33,low:25,desc:'Mostly Sunny',rain:'5%'},
+    {day:getFarmWeekday(2).toUpperCase(),icon:'⛈️',high:27,low:22,desc:'Heavy Rain',rain:'90%'},
+    {day:getFarmWeekday(3).toUpperCase(),icon:'🌧️',high:25,low:21,desc:'Thunderstorm',rain:'85%'},
+    {day:getFarmWeekday(4).toUpperCase(),icon:'🌤️',high:29,low:23,desc:'Clearing',rain:'30%'},
   ];
   strip.innerHTML=w.map(d=>`
     <div class="weather-card${d.today?' today':''}">
@@ -1285,6 +1294,21 @@ function buildWeatherStrip(){
       <div class="wc-desc">${d.desc}</div>
       <div class="wc-rain">🌧️ ${d.rain}</div>
     </div>`).join('');
+
+  const rainDay = getFarmWeekday(2);
+  const harvestDay = getFarmWeekday(1);
+  const todayTitle = document.getElementById('dash-hourly-title');
+  const alertTitle = document.getElementById('dash-weather-alert-title');
+  const alertSub = document.getElementById('dash-weather-alert-sub');
+  const advisoryTitle = document.getElementById('dash-rain-advisory-title');
+  const advisoryTime = document.getElementById('dash-rain-advisory-time');
+  const mancozeb = document.getElementById('dash-mancozeb-advisory');
+  if(todayTitle) todayTitle.textContent = `🌡️ Hourly Forecast — ${getFarmWeekday(0)} (Today)`;
+  if(alertTitle) alertTitle.textContent = `Heavy Rain Alert — ${rainDay}`;
+  if(alertSub) alertSub.textContent = `Expected 50–60mm. Avoid pesticide application. Clear drainage channels. Harvest Leafy Veg (F5) by ${harvestDay} evening. Tie banana bunches to prevent lodging.`;
+  if(advisoryTitle) advisoryTitle.textContent = `Heavy rain ${rainDay} — harvest Leafy Veg (F5) by ${harvestDay}`;
+  if(advisoryTime) advisoryTime.textContent = `${rainDay} forecast · 50–60mm`;
+  if(mancozeb) mancozeb.textContent = `Spray Mancozeb on Field 6 before ${rainDay} rain`;
 }
 
 /* ══════════════════════════════════════════════════

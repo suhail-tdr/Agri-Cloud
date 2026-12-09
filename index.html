@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/index.css">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="js/icons.js" defer></script>
 </head>
 <body>
 
@@ -244,8 +246,8 @@
     <div class="weather-strip reveal" id="weather-strip"></div>
     <div class="weather-alert-box reveal delay-1">
       <div class="wab-icon">⛈️</div>
-      <div><div class="wab-title">Heavy Rain Alert — 2 Days Ahead</div>
-      <div class="wab-sub">Expected 45–60mm rainfall on Day 3. Avoid pesticide application. Ensure drainage channels are clear. Harvest ready crops within 36 hours.</div></div>
+      <div><div class="wab-title" id="weather-alert-title">Heavy Rain Alert</div>
+      <div class="wab-sub" id="weather-alert-sub">Weather alert loading...</div></div>
     </div>
   </div>
 </section>

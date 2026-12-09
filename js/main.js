@@ -146,12 +146,19 @@ if (document.getElementById('cm-chart')) {
 }
 
 // ── WEATHER FORECAST ────────────────────────────────────
+function getWeekday(offset) {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() + offset);
+  return date.toLocaleDateString('en-US', { weekday: 'long' });
+}
+
 const weatherForecast = [
   { day: 'Today', icon: '⛅', high: 31, low: 24, desc: 'Partly Cloudy', rain: '15%', today: true },
-  { day: 'Tuesday', icon: '☀️', high: 33, low: 25, desc: 'Mostly Sunny', rain: '5%' },
-  { day: 'Wednesday', icon: '🌧️', high: 27, low: 22, desc: 'Heavy Rain', rain: '90%' },
-  { day: 'Thursday', icon: '⛈️', high: 25, low: 21, desc: 'Thunderstorm', rain: '85%' },
-  { day: 'Friday', icon: '🌤️', high: 29, low: 23, desc: 'Clearing', rain: '30%' },
+  { day: getWeekday(1), icon: '☀️', high: 33, low: 25, desc: 'Mostly Sunny', rain: '5%' },
+  { day: getWeekday(2), icon: '🌧️', high: 27, low: 22, desc: 'Heavy Rain', rain: '90%' },
+  { day: getWeekday(3), icon: '⛈️', high: 25, low: 21, desc: 'Thunderstorm', rain: '85%' },
+  { day: getWeekday(4), icon: '🌤️', high: 29, low: 23, desc: 'Clearing', rain: '30%' },
 ];
 
 function renderWeather() {
@@ -166,6 +173,11 @@ function renderWeather() {
       <div class="wc-rain">🌧️ ${w.rain}</div>
     </div>
   `).join('');
+
+  const alertTitle = document.getElementById('weather-alert-title');
+  const alertSub = document.getElementById('weather-alert-sub');
+  if (alertTitle) alertTitle.textContent = `Heavy Rain Alert — ${getWeekday(2)} (${getWeekday(2).slice(0, 3).toUpperCase()})`;
+  if (alertSub) alertSub.textContent = `Expected 45–60mm rainfall on ${getWeekday(2)}. Avoid pesticide application. Ensure drainage channels are clear. Harvest ready crops within 36 hours.`;
 }
 renderWeather();
 
