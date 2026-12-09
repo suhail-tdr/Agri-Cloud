@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/server-data.css">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
+<script src="js/pdf-print.js" defer></script>
 </head>
 <body>
 <div class="dash-layout">
@@ -54,7 +55,7 @@
       <button id="themeToggle" class="theme-toggle-rect" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙 Dark</button>
       <span style="font-size:.78rem;color:var(--text-muted)">Synced: <span style="color:var(--green);font-weight:600" id="sync-time">live</span></span>
       <span><span class="live-dot"></span> <span style="font-size:.78rem;color:var(--green);font-weight:600">LIVE</span></span>
-      <button class="dash-notif-btn">🔔<span class="dash-notif-badge"></span></button>
+      <button class="dash-notif-btn" type="button" onclick="show('access', null); showToast('🚨 Viewing security & access alerts')" title="Security alerts">🔔<span class="dash-notif-badge"></span></button>
       <div style="display:flex;align-items:center;gap:.5rem;font-size:.85rem"><div class="dash-avatar" style="width:30px;height:30px;font-size:.75rem">AA</div>Admin</div>
     </div>
   </div>
@@ -137,17 +138,17 @@
   </div>
   <div class="dash-card" style="margin-bottom:1.5rem">
     <div class="dash-card-head"><h3>📋 Table Overview</h3></div>
-    <div class="dash-card-body" style="padding:0">
-      <div class="db-head"><span>Table</span><span>Rows</span><span>Size</span><span>Last Write</span><span>Status</span></div>
-      <div class="db-row"><span><strong>sensor_readings</strong><div style="font-size:.72rem;color:var(--text-muted)">TimescaleDB hypertable · partitioned daily</div></span><span style="font-weight:700;color:var(--green)" id="sr-count">8,211,040</span><span>1.82 GB</span><span style="color:var(--text-muted)" id="sr-last">8s ago</span><span><span class="tag-g">● Live</span></span></div>
-      <div class="db-row"><span><strong>crop_records</strong><div style="font-size:.72rem;color:var(--text-muted)">Health, stages, field assignment, harvest est.</div></span><span style="font-weight:700">48</span><span>420 KB</span><span style="color:var(--text-muted)">2 days ago</span><span><span class="tag-g">● OK</span></span></div>
-      <div class="db-row"><span><strong>irrigation_events</strong><div style="font-size:.72rem;color:var(--text-muted)">Pump triggers · zone schedule · flow log</div></span><span style="font-weight:700">1,204</span><span>2.1 MB</span><span style="color:var(--text-muted)">05:30 AM</span><span><span class="tag-g">● OK</span></span></div>
-      <div class="db-row"><span><strong>ndvi_passes</strong><div style="font-size:.72rem;color:var(--text-muted)">Satellite metadata + NDVI index per field</div></span><span style="font-weight:700">36</span><span>210 MB</span><span style="color:var(--text-muted)">Yesterday</span><span><span class="tag-g">● OK</span></span></div>
-      <div class="db-row"><span><strong>soil_reports</strong><div style="font-size:.72rem;color:var(--text-muted)">KAU lab N-P-K + pH per field</div></span><span style="font-weight:700">72</span><span>840 KB</span><span style="color:var(--text-muted)">Nov 10</span><span><span class="tag-g">● OK</span></span></div>
-      <div class="db-row"><span><strong>pest_detections</strong><div style="font-size:.72rem;color:var(--text-muted)">ML vision scan results · image hashes</div></span><span style="font-weight:700">488</span><span>18 MB</span><span style="color:var(--text-muted)">Yesterday</span><span><span class="tag-a">● Alert</span></span></div>
-      <div class="db-row"><span><strong>market_prices</strong><div style="font-size:.72rem;color:var(--text-muted)">APMC + eNAM feed · 15-min refresh</div></span><span style="font-weight:700">128,400</span><span>32 MB</span><span style="color:var(--text-muted)" id="mkt-last">6 min ago</span><span><span class="tag-g">● Live</span></span></div>
-      <div class="db-row"><span><strong>users</strong><div style="font-size:.72rem;color:var(--text-muted)">Portal accounts + roles + honeypot trap</div></span><span style="font-weight:700">6</span><span>48 KB</span><span style="color:var(--text-muted)">Nov 12</span><span><span class="tag-g">● OK</span></span></div>
-      <div class="db-row"><span><strong>honeypot_logs</strong><div style="font-size:.72rem;color:var(--text-muted)">Intrusion events · attack fingerprints · UA</div></span><span style="font-weight:700;color:var(--red)" id="hp-db-count">—</span><span>1.2 MB</span><span style="color:var(--text-muted)" id="hp-db-last">—</span><span><span class="tag-r">● Security</span></span></div>
+    <div class="dash-card-body table-scroll" style="padding:0">
+      <div class="db-head" style="min-width:620px"><span>Table</span><span>Rows</span><span>Size</span><span>Last Write</span><span>Status</span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>sensor_readings</strong><div style="font-size:.72rem;color:var(--text-muted)">TimescaleDB hypertable · partitioned daily</div></span><span style="font-weight:700;color:var(--green)" id="sr-count">8,211,040</span><span>1.82 GB</span><span style="color:var(--text-muted)" id="sr-last">8s ago</span><span><span class="tag-g">● Live</span></span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>crop_records</strong><div style="font-size:.72rem;color:var(--text-muted)">Health, stages, field assignment, harvest est.</div></span><span style="font-weight:700">48</span><span>420 KB</span><span style="color:var(--text-muted)">2 days ago</span><span><span class="tag-g">● OK</span></span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>irrigation_events</strong><div style="font-size:.72rem;color:var(--text-muted)">Pump triggers · zone schedule · flow log</div></span><span style="font-weight:700">1,204</span><span>2.1 MB</span><span style="color:var(--text-muted)">05:30 AM</span><span><span class="tag-g">● OK</span></span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>ndvi_passes</strong><div style="font-size:.72rem;color:var(--text-muted)">Satellite metadata + NDVI index per field</div></span><span style="font-weight:700">36</span><span>210 MB</span><span style="color:var(--text-muted)">Yesterday</span><span><span class="tag-g">● OK</span></span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>soil_reports</strong><div style="font-size:.72rem;color:var(--text-muted)">KAU lab N-P-K + pH per field</div></span><span style="font-weight:700">72</span><span>840 KB</span><span style="color:var(--text-muted)">Recent</span><span><span class="tag-g">● OK</span></span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>pest_detections</strong><div style="font-size:.72rem;color:var(--text-muted)">ML vision scan results · image hashes</div></span><span style="font-weight:700">488</span><span>18 MB</span><span style="color:var(--text-muted)">Yesterday</span><span><span class="tag-a">● Alert</span></span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>market_prices</strong><div style="font-size:.72rem;color:var(--text-muted)">APMC + eNAM feed · 15-min refresh</div></span><span style="font-weight:700">128,400</span><span>32 MB</span><span style="color:var(--text-muted)" id="mkt-last">6 min ago</span><span><span class="tag-g">● Live</span></span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>users</strong><div style="font-size:.72rem;color:var(--text-muted)">Portal accounts + roles + honeypot trap</div></span><span style="font-weight:700">10</span><span>48 KB</span><span style="color:var(--text-muted)">Active</span><span><span class="tag-g">● OK</span></span></div>
+      <div class="db-row" style="min-width:620px"><span><strong>honeypot_logs</strong><div style="font-size:.72rem;color:var(--text-muted)">Intrusion events · attack fingerprints · UA</div></span><span style="font-weight:700;color:var(--red)" id="hp-db-count">—</span><span>1.2 MB</span><span style="color:var(--text-muted)" id="hp-db-last">—</span><span><span class="tag-r">● Security</span></span></div>
     </div>
   </div>
   <div class="dash-grid2">
@@ -161,10 +162,11 @@
         <div class="log-line"><span class="log-time">02:14 AM</span><span class="log-level log-WARN">82ms</span><span>SELECT * FROM pest_detections WHERE confidence&gt;0.7 · missing index</span></div>
         <div class="log-line"><span class="log-time">Yesterday</span><span class="log-level log-WARN">61ms</span><span>SELECT avg(moisture), field_id FROM sensor_readings GROUP BY field_id</span></div>
         <div class="log-line"><span class="log-time">3 days ago</span><span class="log-level log-WARN">54ms</span><span>JOIN ndvi_passes ON crop_records · spike during ISRO GeoTIFF ingest</span></div>
-        <div style="margin-top:1rem;display:flex;gap:.75rem">
-          <button class="btn btn-primary" style="flex:1" onclick="showToast('🔍 EXPLAIN ANALYZE queued — results in 30s')">Run EXPLAIN ANALYZE</button>
-          <button class="btn btn-outline" style="flex:1" onclick="showToast('📑 Exported to /var/log/pg_slow.log')">Export Log</button>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+          <button class="btn btn-primary" type="button" style="flex:1" onclick="runExplainAnalyze()">Run EXPLAIN ANALYZE</button>
+          <button class="btn btn-outline" type="button" style="flex:1" onclick="exportSlowQueries()">Export Log</button>
         </div>
+        <div class="explain-box" id="explain-output"></div>
       </div>
     </div>
   </div>
@@ -181,11 +183,22 @@
     <div class="dstat blue"><div class="dstat-label">Gateway RSSI</div><div class="dstat-num">-78 dBm</div><div class="dstat-sub">Good · AGW-01</div><div class="dstat-icon">📶</div></div>
   </div>
   <div class="dash-card" style="margin-bottom:1.5rem">
-    <div class="dash-card-head"><h3>📡 All Sensor Nodes — Live</h3><span class="tag-g"><span class="live-dot"></span> LIVE</span></div>
-    <div class="dash-card-body" style="padding:0">
+    <div class="dash-card-head">
+      <h3>📡 All Sensor Nodes — Live</h3>
+      <div class="card-tools">
+        <select class="filter-select" id="node-filter" onchange="filterNodes(this.value)">
+          <option value="ALL">All Nodes (12)</option>
+          <option value="ALERT">Alerts Only (3)</option>
+          <option value="OK">Healthy Only (9)</option>
+        </select>
+        <button class="mini-btn" type="button" onclick="exportNodesCsv()">Export CSV</button>
+        <span class="tag-g"><span class="live-dot"></span> LIVE</span>
+      </div>
+    </div>
+    <div class="dash-card-body table-scroll" style="padding:0">
       <table class="threat-table" style="width:100%">
         <thead><tr><th>Node</th><th>Type</th><th>Field</th><th>Live Value</th><th>RSSI</th><th>Battery</th><th>Status</th></tr></thead>
-        <tbody>
+        <tbody id="nodes-tbody">
           <tr><td><strong>S-01</strong></td><td>Soil Moisture</td><td>F1 Rice</td><td id="n01">64%</td><td>-74 dBm</td><td style="color:var(--green)">87%</td><td><span class="tbadge" style="background:var(--green-pale);color:var(--green)">● Online</span></td></tr>
           <tr><td><strong>S-02</strong></td><td>Soil Moisture</td><td>F2 Rice</td><td id="n02">71%</td><td>-81 dBm</td><td style="color:var(--green)">92%</td><td><span class="tbadge" style="background:var(--green-pale);color:var(--green)">● Online</span></td></tr>
           <tr><td><strong>S-03</strong></td><td>Soil Moisture</td><td>F3 Coconut</td><td id="n03" style="color:var(--red);font-weight:700">34% ⚠</td><td>-79 dBm</td><td style="color:var(--green)">76%</td><td><span class="tbadge tbadge-attempt">⚠ Low</span></td></tr>
@@ -249,7 +262,19 @@
     </div>
   </div>
   <div class="dash-card">
-    <div class="dash-card-head"><h3>📡 Live MQTT Raw Stream</h3><span class="tag-g"><span class="live-dot"></span> Streaming every 10s</span></div>
+    <div class="dash-card-head">
+      <h3>📡 Live MQTT Raw Stream</h3>
+      <div class="card-tools">
+        <select class="filter-select" id="raw-sensor-filter" onchange="setRawSensorFilter(this.value)">
+          <option value="ALL">All Sensors</option>
+          <option value="S-01">S-01</option><option value="S-03">S-03</option><option value="S-04">S-04</option>
+          <option value="S-07">S-07</option><option value="S-10">S-10</option>
+        </select>
+        <button class="mini-btn" type="button" onclick="toggleRawPause(this)">Pause</button>
+        <button class="mini-btn" type="button" onclick="exportRawFeed()">Export</button>
+        <span class="tag-g" id="raw-stream-tag"><span class="live-dot"></span> Streaming every 10s</span>
+      </div>
+    </div>
     <div class="dash-card-body" style="padding:0">
       <div id="raw-feed" style="font-family:monospace;font-size:.73rem;max-height:280px;overflow-y:auto;padding:1rem;background:#0d1117;color:#e0e0e0;border-radius:8px;line-height:1.9"></div>
     </div>
@@ -267,8 +292,18 @@
     <div class="dstat blue"><div class="dstat-label">Avg Latency</div><div class="dstat-num">47 ms</div><div class="dstat-sub">P95: 120ms · P99: 210ms</div><div class="dstat-icon">⚡</div></div>
   </div>
   <div class="dash-card" style="margin-bottom:1.5rem">
-    <div class="dash-card-head"><h3>🔗 Recent Requests</h3></div>
-    <div class="dash-card-body">
+    <div class="dash-card-head">
+      <h3>🔗 Recent Requests</h3>
+      <div class="card-tools">
+        <select class="filter-select" onchange="filterApiRows(this.value)">
+          <option value="ALL">All Statuses</option>
+          <option value="2XX">2xx Success</option>
+          <option value="4XX">4xx Blocked</option>
+        </select>
+        <button class="mini-btn" type="button" onclick="exportApiCsv()">Export CSV</button>
+      </div>
+    </div>
+    <div class="dash-card-body" id="api-rows-wrap">
       <div class="api-row"><span class="api-method api-GET">GET</span><span style="font-family:monospace;flex:1;font-size:.8rem">/api/v1/sensors/live</span><span style="color:var(--green);font-weight:700">200</span><span style="color:var(--text-muted);font-size:.75rem">32ms · 2s ago</span></div>
       <div class="api-row"><span class="api-method api-GET">GET</span><span style="font-family:monospace;flex:1;font-size:.8rem">/api/v1/crop/health?farm=AC-KL-2847</span><span style="color:var(--green);font-weight:700">200</span><span style="color:var(--text-muted);font-size:.75rem">41ms · 1m ago</span></div>
       <div class="api-row"><span class="api-method api-POST">POST</span><span style="font-family:monospace;flex:1;font-size:.8rem">/api/v1/irrigation/trigger {field:"F1",dur:28}</span><span style="color:var(--green);font-weight:700">201</span><span style="color:var(--text-muted);font-size:.75rem">88ms · 05:30 AM</span></div>
@@ -355,7 +390,7 @@
   <div class="dash-grid2">
     <div class="dash-card">
       <div class="dash-card-head"><h3>👥 Portal Users</h3></div>
-      <div class="dash-card-body portal-users-scroll">
+      <div class="dash-card-body portal-users-scroll" id="portal-users-list">
         <div class="user-row"><div class="user-avatar">AA</div><div style="flex:1"><div style="font-weight:600">agri@admin</div><div style="font-size:.75rem;color:var(--text-muted)">System Admin · Server Data + all access</div></div><span class="tag-r">Root</span></div>
         <div class="user-row"><div class="user-avatar" style="background:#14532d">AD</div><div style="flex:1"><div style="font-weight:600">admin@dashboard</div><div style="font-size:.75rem;color:var(--text-muted)">Dashboard Admin · Honeypot dashboard + security monitor</div></div><span class="tag-r">Admin</span></div>
         <div class="user-row"><div class="user-avatar" style="background:#0f766e">AM</div><div style="flex:1"><div style="font-weight:600">admin@monitor</div><div style="font-size:.75rem;color:var(--text-muted)">Monitor Admin · Threat monitoring + logs</div></div><span class="tag-r">Admin</span></div>
@@ -369,15 +404,28 @@
       </div>
     </div>
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🔴 Security Incidents — 7 Days</h3></div>
+      <div class="dash-card-head">
+        <h3>🔴 Security Incidents — 7 Days</h3>
+        <div class="card-tools">
+          <a class="mini-btn" href="honeypot_dashboard.html" style="text-decoration:none">Dashboard ↗</a>
+          <a class="mini-btn" href="honeypot_monitoring.html" style="text-decoration:none">Monitor ↗</a>
+        </div>
+      </div>
       <div class="dash-card-body" id="security-incidents-body">
         <div class="log-line"><span class="log-time">—</span><span class="log-level log-INFO">INFO</span><span>Loading incidents from localStorage...</span></div>
-        <button class="btn btn-outline" style="margin-top:1rem;width:100%" onclick="showToast('📤 security-report-2024-11-14.pdf exported')">📤 Export Security Report</button>
       </div>
     </div>
   </div>
   <div class="dash-card">
-    <div class="dash-card-head"><h3>🪤 Honeypot Log — Live from browser localStorage</h3><span class="tag-r" id="hp-log-count">Loading…</span></div>
+    <div class="dash-card-head">
+      <h3>🪤 Honeypot Log — Live from browser localStorage &amp; Server</h3>
+      <div class="card-tools">
+        <button class="mini-btn" type="button" onclick="exportHoneypotCsv()">Export CSV</button>
+        <button class="mini-btn" type="button" onclick="exportSecurityReport('print')">Print PDF</button>
+        <button class="mini-btn" type="button" onclick="exportSecurityReport('download')">Download PDF</button>
+        <span class="tag-r" id="hp-log-count">Loading…</span>
+      </div>
+    </div>
     <div class="dash-card-body" style="padding:0">
       <div id="hp-log-table" style="font-family:monospace;font-size:.73rem;max-height:300px;overflow-y:auto;padding:1rem;background:#0d1117;color:#e0e0e0;border-radius:8px;line-height:1.9">Loading…</div>
     </div>
@@ -387,19 +435,138 @@
 
 <!-- ══ 8. REGISTRATIONS ══ -->
 <div id="sec-registrations" class="page-section">
-  <div class="sec-h">Registrations</div>
-  <div class="sec-s">New trial signups from website register form</div>
+  <div class="sec-h">Registrations &amp; User Provisioning</div>
+  <div class="sec-s">Review trial signups, create portal accounts, and assign roles &amp; permissions</div>
   <div class="dash-stats">
     <div class="dstat blue"><div class="dstat-label">Total Registrations</div><div class="dstat-num" id="reg-total">0</div><div class="dstat-sub">From website form</div><div class="dstat-icon">📝</div></div>
-    <div class="dstat"><div class="dstat-label">Latest Signup</div><div class="dstat-num" id="reg-latest">—</div><div class="dstat-sub">Most recent name</div><div class="dstat-icon">👤</div></div>
-    <div class="dstat amber"><div class="dstat-label">Latest Phone</div><div class="dstat-num" id="reg-latest-phone">—</div><div class="dstat-sub">10-digit number</div><div class="dstat-icon">📞</div></div>
+    <div class="dstat"><div class="dstat-label">Provisioned Users</div><div class="dstat-num" id="prov-total" style="color:var(--green)">0</div><div class="dstat-sub" id="prov-active-sub">0 active accounts</div><div class="dstat-icon">👥</div></div>
+    <div class="dstat amber"><div class="dstat-label">Latest Signup</div><div class="dstat-num" id="reg-latest">—</div><div class="dstat-sub" id="reg-latest-phone">Most recent name</div><div class="dstat-icon">👤</div></div>
     <div class="dstat"><div class="dstat-label">Latest Time</div><div class="dstat-num" id="reg-latest-time">—</div><div class="dstat-sub">Recorded timestamp</div><div class="dstat-icon">⏱️</div></div>
   </div>
 
+  <!-- Add New User & Permissions -->
+  <div class="dash-card" style="margin-bottom:1.5rem">
+    <div class="dash-card-head">
+      <h3 id="nu-form-title">➕ Add New User &amp; Permissions</h3>
+      <div class="card-tools">
+        <button class="mini-btn" type="button" onclick="resetUserProvisionForm()">Clear Form</button>
+      </div>
+    </div>
+    <div class="dash-card-body">
+      <form id="user-provision-form" onsubmit="saveProvisionedUser(event)">
+        <input type="hidden" id="nu-edit-key" value="">
+        <div class="user-form-grid">
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-username">User ID / Login Username *</label>
+            <input class="fi" id="nu-username" type="text" required placeholder="e.g. arjun.farm">
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-name">Full Name *</label>
+            <input class="fi" id="nu-name" type="text" required placeholder="e.g. Arjun Rajan">
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-pass">Access Key / Password *</label>
+            <div style="display:flex;gap:.4rem">
+              <input class="fi" id="nu-pass" type="text" required placeholder="e.g. AgroPass@2026" style="flex:1">
+              <button class="mini-btn" type="button" onclick="generateUserKey()" title="Generate strong key">Gen</button>
+            </div>
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-role">Role</label>
+            <select class="fi" id="nu-role" onchange="applyRolePreset(this.value)">
+              <option value="Owner">Owner (Full Farm Access)</option>
+              <option value="Operator">Operator (Dashboard + Irrigation)</option>
+              <option value="Viewer">Viewer (Read-Only)</option>
+              <option value="Admin">Admin (Monitoring &amp; Logs)</option>
+              <option value="Root">Root (Full Server &amp; Users)</option>
+            </select>
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-dest">Portal Access (Destination)</label>
+            <select class="fi" id="nu-dest">
+              <option value="farm-details.html">Farm Dashboard (farm-details.html)</option>
+              <option value="server-data.html">Server Data (server-data.html)</option>
+              <option value="honeypot_dashboard.html">Honeypot Dashboard (honeypot_dashboard.html)</option>
+              <option value="honeypot_monitoring.html">Activity Monitor (honeypot_monitoring.html)</option>
+            </select>
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-plan">Plan Tier</label>
+            <select class="fi" id="nu-plan">
+              <option value="Pro">Pro</option>
+              <option value="Basic">Basic</option>
+              <option value="Trial">Trial</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-farmid">Farm ID</label>
+            <input class="fi" id="nu-farmid" type="text" placeholder="Auto-generated if blank (e.g. AC-KL-4012)">
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-phone">Phone</label>
+            <input class="fi" id="nu-phone" type="text" placeholder="+91 98765 43210">
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <label class="fl" for="nu-district">District / Location</label>
+            <input class="fi" id="nu-district" type="text" placeholder="Tiruvalla, Kerala">
+          </div>
+        </div>
+
+        <div style="margin-top:1rem">
+          <label class="fl">Permissions</label>
+          <div class="perm-grid" id="nu-perms">
+            <label class="perm-check"><input type="checkbox" value="View Dashboard" checked> View Farm Dashboard</label>
+            <label class="perm-check"><input type="checkbox" value="Irrigation Control" checked> Control Irrigation &amp; Pumps</label>
+            <label class="perm-check"><input type="checkbox" value="Raw Sensors" checked> View Raw Sensors &amp; IoT Nodes</label>
+            <label class="perm-check"><input type="checkbox" value="Export Reports" checked> Export CSV &amp; PDF Reports</label>
+            <label class="perm-check"><input type="checkbox" value="Manage Users"> Manage Users &amp; Config</label>
+            <label class="perm-check"><input type="checkbox" value="Security Logs"> Access Security &amp; Honeypot Logs</label>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem;display:flex;gap:.65rem;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-primary" type="submit" id="nu-submit-btn">➕ Add User &amp; Save Permissions</button>
+          <span style="font-size:.75rem;color:var(--text-muted)">Created users can sign in immediately on <a href="login.html" style="color:var(--green);font-weight:600">login.html</a>.</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Provisioned Users & Permissions Directory -->
+  <div class="dash-card" style="margin-bottom:1.5rem">
+    <div class="dash-card-head">
+      <h3>🛡️ Provisioned Users &amp; Permissions</h3>
+      <div class="card-tools">
+        <button class="mini-btn" type="button" onclick="exportProvisionedUsersCsv()">Export CSV</button>
+        <button class="mini-btn" type="button" onclick="exportProvisionedUsersPdf('print')">Print PDF</button>
+        <button class="mini-btn" type="button" onclick="exportProvisionedUsersPdf('download')">Download PDF</button>
+        <span class="tag-g" id="prov-count">0 users</span>
+      </div>
+    </div>
+    <div class="dash-card-body table-scroll" style="padding:0">
+      <table class="threat-table" style="width:100%">
+        <thead><tr><th>User ID</th><th>Name / Farm ID</th><th>Role &amp; Plan</th><th>Portal</th><th>Permissions</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="provisioned-users-tbody">
+          <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:1.25rem">No custom users provisioned yet. Use the form above or click "Approve" on a signup below.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Trial Signups -->
   <div class="dash-card">
-    <div class="dash-card-head"><h3>📝 Registration Entries</h3><span class="tag-b" id="reg-count">0</span></div>
-    <div class="dash-card-body" style="padding:0">
-      <div class="reg-table-wrap" id="reg-table-wrap">
+    <div class="dash-card-head">
+      <h3>📝 Website Trial Registration Entries</h3>
+      <div class="card-tools">
+        <button class="mini-btn" type="button" onclick="exportRegistrationsCsv()">Export CSV</button>
+        <button class="mini-btn" type="button" onclick="exportRegistrationsPdf('print')">Print PDF</button>
+        <button class="mini-btn" type="button" onclick="exportRegistrationsPdf('download')">Download PDF</button>
+        <span class="tag-b" id="reg-count">0</span>
+      </div>
+    </div>
+    <div class="dash-card-body table-scroll" style="padding:0">
+      <div class="reg-table-wrap" id="reg-table-wrap" style="min-width:640px">
         <div class="empty">NO REGISTRATIONS YET</div>
       </div>
     </div>
@@ -411,7 +578,22 @@
   <div class="sec-h">System Logs</div>
   <div class="sec-s">syslog · Nginx · PostgreSQL · ChirpStack · Node.js · Combined · Last 48h</div>
   <div class="dash-card">
-    <div class="dash-card-head"><h3>📋 Live Log Stream</h3><span class="tag-g"><span class="live-dot"></span> Tailing /var/log/agri-combined.log</span></div>
+    <div class="dash-card-head">
+      <h3>📋 Live Log Stream</h3>
+      <div class="card-tools">
+        <input class="filter-input" type="search" id="syslog-search" placeholder="Filter logs..." oninput="applySysLogFilter()">
+        <select class="filter-select" id="syslog-level" onchange="applySysLogFilter()">
+          <option value="ALL">All Levels</option>
+          <option value="INFO">INFO</option>
+          <option value="WARN">WARN</option>
+          <option value="ERROR">ERROR</option>
+          <option value="DEBUG">DEBUG</option>
+        </select>
+        <button class="mini-btn" type="button" onclick="toggleSysLogPause(this)">Pause</button>
+        <button class="mini-btn" type="button" onclick="exportSysLogs()">Export Log</button>
+        <span class="tag-g" id="syslog-tag"><span class="live-dot"></span> Tailing /var/log/agri-combined.log</span>
+      </div>
+    </div>
     <div class="dash-card-body" style="padding:0">
       <div id="sys-log-stream" style="font-family:monospace;font-size:.73rem;max-height:480px;overflow-y:auto;padding:1rem;background:#0d1117;color:#e0e0e0;border-radius:8px;line-height:1.9"></div>
     </div>
@@ -430,20 +612,15 @@
   </div>
   <div class="dash-card" style="margin-bottom:1.5rem">
     <div class="dash-card-head"><h3>💾 Backup History</h3></div>
-    <div class="dash-card-body" style="padding:0">
-      <div class="bk-head"><span>Date</span><span>Size</span><span>Duration</span><span>S3 Path</span><span>Status</span></div>
-      <div class="bk-row"><span><strong>Nov 14 · 04:00 AM</strong></span><span>2.3 GB</span><span>4m 12s</span><span style="color:var(--text-muted);font-size:.78rem">s3://agri-cloud-kl/2024-11-14/full.enc</span><span><span class="tag-g">✅ OK</span></span></div>
-      <div class="bk-row"><span>Nov 13 · 04:00 AM</span><span>2.28 GB</span><span>4m 08s</span><span style="color:var(--text-muted);font-size:.78rem">s3://agri-cloud-kl/2024-11-13/full.enc</span><span><span class="tag-g">✅ OK</span></span></div>
-      <div class="bk-row"><span>Nov 12 · 04:00 AM</span><span>2.26 GB</span><span>4m 01s</span><span style="color:var(--text-muted);font-size:.78rem">s3://agri-cloud-kl/2024-11-12/full.enc</span><span><span class="tag-g">✅ OK</span></span></div>
-      <div class="bk-row"><span>Nov 11 · 04:00 AM</span><span>2.24 GB</span><span>3m 58s</span><span style="color:var(--text-muted);font-size:.78rem">s3://agri-cloud-kl/2024-11-11/full.enc</span><span><span class="tag-g">✅ OK</span></span></div>
-      <div class="bk-row"><span>Nov 10 · 04:00 AM</span><span>2.21 GB</span><span>3m 52s</span><span style="color:var(--text-muted);font-size:.78rem">s3://agri-cloud-kl/2024-11-10/full.enc</span><span><span class="tag-g">✅ OK</span></span></div>
-      <div class="bk-row"><span>Nov 09 · 04:00 AM</span><span>2.19 GB</span><span>4m 10s</span><span style="color:var(--text-muted);font-size:.78rem">s3://agri-cloud-kl/2024-11-09/full.enc</span><span><span class="tag-g">✅ OK</span></span></div>
+    <div class="dash-card-body table-scroll" style="padding:0">
+      <div class="bk-head" style="min-width:600px"><span>Date</span><span>Size</span><span>Duration</span><span>S3 Path</span><span>Status</span></div>
+      <div id="backup-rows"></div>
     </div>
   </div>
   <div style="display:flex;gap:1rem;flex-wrap:wrap">
-    <button class="btn btn-primary" onclick="showToast('💾 Manual backup triggered — est. 4 min')">▶ Run Manual Backup</button>
+    <button class="btn btn-primary" onclick="triggerManualBackup()">▶ Run Manual Backup</button>
     <button class="btn btn-outline" onclick="showToast('♻️ Restore point selected — verify in staging first')">♻️ Restore from Backup</button>
-    <button class="btn btn-outline" onclick="showToast('🧪 Integrity check queued — results in 2 min')">🧪 Verify Integrity</button>
+    <button class="btn btn-outline" onclick="showToast('🧪 Integrity check passed: 6/6 SHA-256 checksums valid')">🧪 Verify Integrity</button>
   </div>
 </div>
 
@@ -457,39 +634,42 @@
         <div class="dash-card-head"><h3>⚙️ Server Settings</h3></div>
         <div class="dash-card-body">
           <div class="fg"><label class="fl">Farm ID</label><input class="fi" value="AC-KL-2847" disabled style="background:var(--bg-alt)"></div>
-          <div class="fg"><label class="fl">Node Hostname</label><input class="fi" value="AGRI-CLUSTER-07"></div>
+          <div class="fg"><label class="fl">Node Hostname</label><input class="fi" id="cfg-hostname" value="AGRI-CLUSTER-07"></div>
           <div class="fg"><label class="fl">API Version</label><input class="fi" value="v2.1.4" disabled style="background:var(--bg-alt)"></div>
-          <div class="fg"><label class="fl">Sensor Poll Interval (s)</label><input class="fi" type="number" value="10"></div>
-          <div class="fg"><label class="fl">ML Batch Interval (min)</label><input class="fi" type="number" value="15"></div>
-          <div class="fg"><label class="fl">Backup Cron</label><input class="fi" value="0 4 * * *"></div>
-          <button class="btn btn-primary" onclick="showToast('✅ Config saved — restart required for interval changes')">Save Configuration</button>
+          <div class="fg"><label class="fl">Sensor Poll Interval (s)</label><input class="fi" id="cfg-poll" type="number" value="10"></div>
+          <div class="fg"><label class="fl">ML Batch Interval (min)</label><input class="fi" id="cfg-ml" type="number" value="15"></div>
+          <div class="fg"><label class="fl">Backup Cron</label><input class="fi" id="cfg-cron" value="0 4 * * *"></div>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <button class="btn btn-primary" type="button" onclick="saveServerConfig('Server settings saved')">Save Configuration</button>
+            <button class="btn btn-outline" type="button" onclick="resetServerConfig()">Reset Defaults</button>
+          </div>
         </div>
       </div>
       <div class="dash-card">
         <div class="dash-card-head"><h3>🔔 Alert Channels</h3></div>
         <div class="dash-card-body">
           <div class="settings-section">
-            <div class="settings-item"><div><div class="sitem-label">SMS Alerts</div><div class="sitem-sub">+91 98765 43210</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-            <div class="settings-item"><div><div class="sitem-label">WhatsApp</div><div class="sitem-sub">Critical farm alerts</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-            <div class="settings-item"><div><div class="sitem-label">Email Reports</div><div class="sitem-sub">suresh@example.com</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-            <div class="settings-item"><div><div class="sitem-label">Security Alerts</div><div class="sitem-sub">Honeypot + SQL inject</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
+            <div class="settings-item"><div><div class="sitem-label">SMS Alerts</div><div class="sitem-sub">+91 98765 43210</div></div><label class="toggle"><input type="checkbox" id="cfg-sms" checked><span class="toggle-sl"></span></label></div>
+            <div class="settings-item"><div><div class="sitem-label">WhatsApp</div><div class="sitem-sub">Critical farm alerts</div></div><label class="toggle"><input type="checkbox" id="cfg-wa" checked><span class="toggle-sl"></span></label></div>
+            <div class="settings-item"><div><div class="sitem-label">Email Reports</div><div class="sitem-sub">suresh@example.com</div></div><label class="toggle"><input type="checkbox" id="cfg-email" checked><span class="toggle-sl"></span></label></div>
+            <div class="settings-item"><div><div class="sitem-label">Security Alerts</div><div class="sitem-sub">Honeypot + SQL inject</div></div><label class="toggle"><input type="checkbox" id="cfg-sec" checked><span class="toggle-sl"></span></label></div>
           </div>
-          <button class="btn btn-primary" style="width:100%" onclick="showToast('✅ Alert channels saved')">Save Channels</button>
+          <button class="btn btn-primary" type="button" style="width:100%" onclick="saveServerConfig('Alert channels saved')">Save Channels</button>
         </div>
       </div>
     </div>
     <div class="dash-card">
       <div class="dash-card-head"><h3>🚨 Alert Thresholds</h3></div>
       <div class="dash-card-body">
-        <div class="fg"><label class="fl">Moisture Critical Below (%)</label><input class="fi" type="number" value="40"></div>
-        <div class="fg"><label class="fl">Moisture Warning Below (%)</label><input class="fi" type="number" value="55"></div>
-        <div class="fg"><label class="fl">Temperature Alert Above (°C)</label><input class="fi" type="number" value="38"></div>
-        <div class="fg"><label class="fl">Battery Warning Below (%)</label><input class="fi" type="number" value="20"></div>
-        <div class="fg"><label class="fl">CPU Alert Above (%)</label><input class="fi" type="number" value="80"></div>
-        <div class="fg"><label class="fl">Disk Warning Above (%)</label><input class="fi" type="number" value="85"></div>
-        <div class="fg"><label class="fl">Failed Login Lockout (attempts)</label><input class="fi" type="number" value="3"></div>
-        <div class="fg"><label class="fl">ML Confidence Threshold (%)</label><input class="fi" type="number" value="75"></div>
-        <button class="btn btn-primary" style="width:100%" onclick="showToast('✅ Thresholds saved and applied')">Save Thresholds</button>
+        <div class="fg"><label class="fl">Moisture Critical Below (%)</label><input class="fi" id="cfg-moist-crit" type="number" value="40"></div>
+        <div class="fg"><label class="fl">Moisture Warning Below (%)</label><input class="fi" id="cfg-moist-warn" type="number" value="55"></div>
+        <div class="fg"><label class="fl">Temperature Alert Above (°C)</label><input class="fi" id="cfg-temp-max" type="number" value="38"></div>
+        <div class="fg"><label class="fl">Battery Warning Below (%)</label><input class="fi" id="cfg-batt-min" type="number" value="20"></div>
+        <div class="fg"><label class="fl">CPU Alert Above (%)</label><input class="fi" id="cfg-cpu-max" type="number" value="80"></div>
+        <div class="fg"><label class="fl">Disk Warning Above (%)</label><input class="fi" id="cfg-disk-max" type="number" value="85"></div>
+        <div class="fg"><label class="fl">Failed Login Lockout (attempts)</label><input class="fi" id="cfg-lockout" type="number" value="3"></div>
+        <div class="fg"><label class="fl">ML Confidence Threshold (%)</label><input class="fi" id="cfg-ml-conf" type="number" value="75"></div>
+        <button class="btn btn-primary" type="button" style="width:100%" onclick="saveServerConfig('Thresholds saved and applied')">Save Thresholds</button>
       </div>
     </div>
   </div>
@@ -603,16 +783,24 @@ setInterval(() => {
   u("mkt-last", Math.floor(Math.random()*8)+1+" min ago");
 }, 8000);
 
-/* ══ CHART HELPERS — exact functions from farm-details ══ */
+/* ══ CHART HELPERS — DPI-safe sizing ══ */
+function prepareChartCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth || 400;
+  const H = Number(canvas.dataset.logicalHeight || canvas.getAttribute('height') || 160);
+  canvas.dataset.logicalHeight = String(H);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W, H };
+}
+
 function drawLineChart(id, labels, datasets, opts={}) {
   const canvas = document.getElementById(id);
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.offsetWidth || 400;
-  const H = canvas.height;
-  canvas.width = W * window.devicePixelRatio;
-  canvas.height = H * window.devicePixelRatio;
-  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const { ctx, W, H } = prepareChartCanvas(canvas);
   const pad = {t:16,r:16,b:32,l:40};
   const cw = W-pad.l-pad.r, ch = H-pad.t-pad.b;
   ctx.clearRect(0,0,W,H);
@@ -620,9 +808,7 @@ function drawLineChart(id, labels, datasets, opts={}) {
   const chartBg = dark ? "#16221a" : "#f8fdf9";
   const gridColor = dark ? "#2f4438" : "#d4e8d7";
   const axisColor = dark ? "#a7b9ab" : "#9aab9d";
-  // bg
   ctx.fillStyle=chartBg; ctx.fillRect(0,0,W,H);
-  // grid
   const allVals = datasets.flatMap(d=>d.data);
   const minV = opts.min ?? Math.min(...allVals)*0.92;
   const maxV = opts.max ?? Math.max(...allVals)*1.06;
@@ -634,19 +820,16 @@ function drawLineChart(id, labels, datasets, opts={}) {
     ctx.fillStyle=axisColor; ctx.font='10px Outfit,sans-serif'; ctx.textAlign='right';
     ctx.fillText(Math.round(minV+range*(i/4))+(opts.suffix||''), pad.l-4, y+3);
   }
-  // x labels
   ctx.fillStyle=axisColor; ctx.font='10px Outfit,sans-serif'; ctx.textAlign='center';
   labels.forEach((l,i)=>{
     const x=pad.l+cw*(i/(labels.length-1));
     ctx.fillText(l, x, H-pad.b+14);
   });
-  // lines
   datasets.forEach(ds=>{
     const pts = ds.data.map((v,i)=>({
       x: pad.l+cw*(i/(ds.data.length-1)),
       y: pad.t+ch*(1-(v-minV)/range)
     }));
-    // fill
     if(ds.fill!==false){
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pad.t+ch);
@@ -658,12 +841,10 @@ function drawLineChart(id, labels, datasets, opts={}) {
       grad.addColorStop(1,ds.color+'00');
       ctx.fillStyle=grad; ctx.fill();
     }
-    // line
     ctx.beginPath();
     pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
     ctx.strokeStyle=ds.color; ctx.lineWidth=2.5;
     ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke();
-    // dots
     pts.forEach(p=>{
       ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2);
       ctx.fillStyle='white'; ctx.fill();
@@ -675,12 +856,7 @@ function drawLineChart(id, labels, datasets, opts={}) {
 function drawBarChart(id, labels, data, colors, opts={}) {
   const canvas = document.getElementById(id);
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.offsetWidth || 400;
-  const H = canvas.height;
-  canvas.width = W * window.devicePixelRatio;
-  canvas.height = H * window.devicePixelRatio;
-  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const { ctx, W, H } = prepareChartCanvas(canvas);
   const pad={t:12,r:16,b:30,l:44};
   const cw=W-pad.l-pad.r, ch=H-pad.t-pad.b;
   const dark = document.body.classList.contains("dark-mode");
@@ -717,11 +893,7 @@ function drawBarChart(id, labels, data, colors, opts={}) {
   });
 }
 
-/* ══════════════════════════════════════════════════
-   INDIVIDUAL CHARTS
-══════════════════════════════════════════════════ */
-
-/* ══ INDIVIDUAL CHARTS with real farm data ══ */
+/* ══ INDIVIDUAL CHARTS ══ */
 function drawCpuChart() {
   drawLineChart("cpu-chart", ["0","2","4","6","8","10","12","14","16","18","20","22","24"],
     [{data:[18,14,16,28,34,38,42,39,35,41,36,29,24],color:"#2d7a3a",label:"CPU %"},
@@ -761,6 +933,91 @@ function drawPipeChart() {
 }
 setTimeout(drawCpuChart, 100);
 
+/* ══ UTILITIES & EXPORTS ══ */
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function csvEscape(value) {
+  return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+}
+
+function downloadBlobFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function runExplainAnalyze() {
+  const box = document.getElementById('explain-output');
+  if (!box) return;
+  box.classList.add('show');
+  box.textContent = [
+    'EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM pest_detections WHERE confidence > 0.7;',
+    '---------------------------------------------------------------------------',
+    'Seq Scan on pest_detections  (cost=0.00..24.10 rows=118 width=142) (actual time=0.08..81.40 rows=122)',
+    '  Filter: (confidence > 0.70)  |  Rows Removed by Filter: 366',
+    '  Buffers: shared hit=19 read=4',
+    'Recommendation: CREATE INDEX CONCURRENTLY idx_pest_conf ON pest_detections(confidence) WHERE confidence > 0.7;'
+  ].join('\n');
+  showToast('🔍 EXPLAIN ANALYZE completed (81.4ms)');
+}
+
+function exportSlowQueries() {
+  const text = [
+    '# Agri Cloud PostgreSQL Slow Query Log (P95 > 50ms)',
+    `# Exported: ${new Date().toISOString()}`,
+    '02:14 AM | 82ms | SELECT * FROM pest_detections WHERE confidence>0.7 (missing index)',
+    'Yesterday | 61ms | SELECT avg(moisture), field_id FROM sensor_readings GROUP BY field_id',
+    '3 days ago | 54ms | JOIN ndvi_passes ON crop_records (ISRO GeoTIFF ingest)'
+  ].join('\n');
+  downloadBlobFile('pg-slow-queries.log', text, 'text/plain;charset=utf-8;');
+  showToast('📑 Downloaded pg-slow-queries.log');
+}
+
+function filterNodes(mode) {
+  document.querySelectorAll('#nodes-tbody tr').forEach(tr => {
+    const isAlert = tr.innerText.includes('⚠') || tr.innerText.includes('Critical') || tr.innerText.includes('Low');
+    tr.style.display = (mode === 'ALL' || (mode === 'ALERT' && isAlert) || (mode === 'OK' && !isAlert)) ? '' : 'none';
+  });
+}
+
+function exportNodesCsv() {
+  const rows = [['Node', 'Type', 'Field', 'Live Value', 'RSSI', 'Battery', 'Status']];
+  document.querySelectorAll('#nodes-tbody tr').forEach(tr => {
+    if (tr.style.display === 'none') return;
+    rows.push([...tr.children].map(td => td.innerText.trim()));
+  });
+  downloadBlobFile(`iot-nodes-${new Date().toISOString().slice(0,10)}.csv`, rows.map(r => r.map(csvEscape).join(',')).join('\r\n'), 'text/csv;charset=utf-8;');
+  showToast('📡 Exported IoT nodes CSV');
+}
+
+function filterApiRows(mode) {
+  document.querySelectorAll('#api-rows-wrap .api-row').forEach(row => {
+    const txt = row.innerText;
+    const is4xx = /\b40[0-9]\b/.test(txt);
+    row.style.display = (mode === 'ALL' || (mode === '4XX' && is4xx) || (mode === '2XX' && !is4xx)) ? '' : 'none';
+  });
+}
+
+function exportApiCsv() {
+  const rows = [['Method', 'Endpoint', 'Status', 'Meta']];
+  document.querySelectorAll('#api-rows-wrap .api-row').forEach(row => {
+    if (row.style.display === 'none') return;
+    rows.push([...row.children].map(el => el.innerText.trim()));
+  });
+  downloadBlobFile(`api-logs-${new Date().toISOString().slice(0,10)}.csv`, rows.map(r => r.map(csvEscape).join(',')).join('\r\n'), 'text/csv;charset=utf-8;');
+  showToast('🔗 Exported API logs CSV');
+}
+
 /* ══ RAW MQTT STREAM ══ */
 const SNODES = [
   {id:"S-01",field:"F1",type:"moisture ",unit:"%",   base:64,range:4},
@@ -775,22 +1032,60 @@ const SNODES = [
   {id:"S-11",field:"PMP",type:"flow     ",unit:"L/m",base:4.2,range:.3},
 ];
 let feedInterval = null;
+let rawPaused = false;
+let rawSensorFilter = "ALL";
+
+function createRawLine(sn, ts) {
+  const val = (sn.base + (Math.random() - .5) * sn.range).toFixed(2);
+  const col = parseFloat(val) < 35 ? "#ef4444" : parseFloat(val) < 50 ? "#fbbf24" : "#22c55e";
+  const div = document.createElement("div");
+  div.dataset.sensor = sn.id;
+  div.innerHTML = `<span style="color:#888">${ts}</span>  <span style="color:#60a5fa;font-weight:600">${sn.id}</span>  <span style="color:#a78bfa">${sn.type}</span>  val=<span style="color:${col}">${val} ${sn.unit}</span>  field=${sn.field}  rssi=-${74 + Math.floor(Math.random() * 16)}dBm`;
+  if (rawSensorFilter !== "ALL" && sn.id !== rawSensorFilter) div.style.display = "none";
+  return div;
+}
+
+function setRawSensorFilter(sensorId) {
+  rawSensorFilter = sensorId;
+  document.querySelectorAll("#raw-feed > div").forEach(el => {
+    el.style.display = (sensorId === "ALL" || el.dataset.sensor === sensorId) ? "" : "none";
+  });
+}
+
+function toggleRawPause(btn) {
+  rawPaused = !rawPaused;
+  btn.textContent = rawPaused ? "Resume" : "Pause";
+  const tag = document.getElementById("raw-stream-tag");
+  if (tag) {
+    tag.className = rawPaused ? "tag-a" : "tag-g";
+    tag.innerHTML = rawPaused ? "⏸ Stream paused" : '<span class="live-dot"></span> Streaming every 10s';
+  }
+}
+
+function exportRawFeed() {
+  const lines = [...document.querySelectorAll("#raw-feed > div")]
+    .filter(el => el.style.display !== "none")
+    .map(el => el.innerText);
+  downloadBlobFile(`mqtt-raw-feed-${new Date().toISOString().slice(0,10)}.log`, lines.join("\n"), "text/plain;charset=utf-8;");
+  showToast("📡 Exported raw MQTT feed");
+}
+
 function startRawFeed() {
   const feed = document.getElementById("raw-feed"); if (!feed) return;
   if (feedInterval) clearInterval(feedInterval);
-  if (!feed.innerHTML.trim()) {
+  if (!feed.children.length) {
     const now = Date.now();
-    for (let i=9;i>=0;i--) {
-      const sn=SNODES[i%SNODES.length]; const val=(sn.base+(Math.random()-.5)*sn.range).toFixed(2);
-      const ts=new Date(now-i*10000).toISOString(); const col=parseFloat(val)<35?"#ef4444":parseFloat(val)<50?"#fbbf24":"#22c55e";
-      feed.innerHTML+=`<span style="color:#888">${ts}</span>  <span style="color:#60a5fa;font-weight:600">${sn.id}</span>  <span style="color:#a78bfa">${sn.type}</span>  val=<span style="color:${col}">${val} ${sn.unit}</span>  field=${sn.field}  rssi=-${74+Math.floor(Math.random()*16)}dBm\n`;
+    for (let i = 9; i >= 0; i--) {
+      const sn = SNODES[i % SNODES.length];
+      feed.appendChild(createRawLine(sn, new Date(now - i * 10000).toISOString()));
     }
   }
   feedInterval = setInterval(() => {
-    const sn=SNODES[Math.floor(Math.random()*SNODES.length)]; const val=(sn.base+(Math.random()-.5)*sn.range).toFixed(2);
-    const ts=new Date().toISOString(); const col=parseFloat(val)<35?"#ef4444":parseFloat(val)<50?"#fbbf24":"#22c55e";
-    feed.innerHTML+=`<span style="color:#888">${ts}</span>  <span style="color:#60a5fa;font-weight:600">${sn.id}</span>  <span style="color:#a78bfa">${sn.type}</span>  val=<span style="color:${col}">${val} ${sn.unit}</span>  field=${sn.field}  rssi=-${74+Math.floor(Math.random()*16)}dBm\n`;
-    feed.scrollTop=feed.scrollHeight;
+    if (rawPaused) return;
+    const sn = SNODES[Math.floor(Math.random() * SNODES.length)];
+    feed.appendChild(createRawLine(sn, new Date().toISOString()));
+    while (feed.children.length > 120) feed.removeChild(feed.firstElementChild);
+    feed.scrollTop = feed.scrollHeight;
   }, 1200);
 }
 
@@ -816,28 +1111,133 @@ const SYS_LINES = [
   ["nodejs","INFO","GET /api/v1/market/prices · turmeric ₹14,200/q · rice ₹2,180/q"],
 ];
 let logIntervalId = null;
-function fmtLog(ts, l) {
-  const clr={INFO:"#60a5fa",DEBUG:"#a78bfa",WARN:"#fbbf24",ERROR:"#f87171"};
-  return `<span style="color:#888">${ts}</span> [<span style="color:#22c55e">${l[0].padEnd(11)}</span>] <span style="color:${clr[l[1]]||"#e0e0e0"}">${l[1].padEnd(5)}</span>  ${l[2]}\n`;
+let sysLogPaused = false;
+
+function createSysLogLine(ts, l) {
+  const clr = { INFO:"#60a5fa", DEBUG:"#a78bfa", WARN:"#fbbf24", ERROR:"#f87171" };
+  const div = document.createElement("div");
+  div.dataset.level = l[1];
+  div.innerHTML = `<span style="color:#888">${ts}</span> [<span style="color:#22c55e">${l[0].padEnd(11)}</span>] <span style="color:${clr[l[1]] || "#e0e0e0"}">${l[1].padEnd(5)}</span>  ${escapeHtml(l[2])}`;
+  if (!matchesSysLogFilter(div)) div.style.display = "none";
+  return div;
 }
+
+function matchesSysLogFilter(el) {
+  const lvl = document.getElementById("syslog-level")?.value || "ALL";
+  const q = (document.getElementById("syslog-search")?.value || "").trim().toLowerCase();
+  const lvlOk = lvl === "ALL" || el.dataset.level === lvl;
+  const qOk = !q || el.textContent.toLowerCase().includes(q);
+  return lvlOk && qOk;
+}
+
+function applySysLogFilter() {
+  document.querySelectorAll("#sys-log-stream > div").forEach(el => {
+    el.style.display = matchesSysLogFilter(el) ? "" : "none";
+  });
+}
+
+function toggleSysLogPause(btn) {
+  sysLogPaused = !sysLogPaused;
+  btn.textContent = sysLogPaused ? "Resume" : "Pause";
+  const tag = document.getElementById("syslog-tag");
+  if (tag) {
+    tag.className = sysLogPaused ? "tag-a" : "tag-g";
+    tag.innerHTML = sysLogPaused ? "⏸ Stream paused" : '<span class="live-dot"></span> Tailing /var/log/agri-combined.log';
+  }
+}
+
+function exportSysLogs() {
+  const lines = [...document.querySelectorAll("#sys-log-stream > div")]
+    .filter(el => el.style.display !== "none")
+    .map(el => el.innerText);
+  downloadBlobFile(`agri-combined-${new Date().toISOString().slice(0,10)}.log`, lines.join("\n"), "text/plain;charset=utf-8;");
+  showToast("📋 Exported system log");
+}
+
 function startSysLog() {
   const stream = document.getElementById("sys-log-stream"); if (!stream) return;
   if (logIntervalId) clearInterval(logIntervalId);
-  if (!stream.innerHTML.trim()) {
+  if (!stream.children.length) {
     SYS_LINES.forEach(l => {
-      const ts = new Date(Date.now()-Math.random()*3600000).toISOString().replace("T"," ").slice(0,19);
-      stream.innerHTML += fmtLog(ts,l);
+      const ts = new Date(Date.now() - Math.random() * 3600000).toISOString().replace("T", " ").slice(0, 19);
+      stream.appendChild(createSysLogLine(ts, l));
     });
     stream.scrollTop = stream.scrollHeight;
   }
   logIntervalId = setInterval(() => {
-    const l=SYS_LINES[Math.floor(Math.random()*SYS_LINES.length)];
-    const ts=new Date().toISOString().replace("T"," ").slice(0,19);
-    stream.innerHTML += fmtLog(ts,l); stream.scrollTop=stream.scrollHeight;
+    if (sysLogPaused) return;
+    const l = SYS_LINES[Math.floor(Math.random() * SYS_LINES.length)];
+    const ts = new Date().toISOString().replace("T", " ").slice(0, 19);
+    stream.appendChild(createSysLogLine(ts, l));
+    while (stream.children.length > 120) stream.removeChild(stream.firstElementChild);
+    stream.scrollTop = stream.scrollHeight;
   }, 1400);
 }
 
-/* ══ HONEYPOT LOG from localStorage ══ */
+/* ══ DYNAMIC BACKUP HISTORY & CONFIG PERSISTENCE ══ */
+function renderBackupRows() {
+  const wrap = document.getElementById("backup-rows");
+  if (!wrap) return;
+  const sizes = ["2.30 GB", "2.28 GB", "2.26 GB", "2.24 GB", "2.21 GB", "2.19 GB"];
+  const durs = ["4m 12s", "4m 08s", "4m 01s", "3m 58s", "3m 52s", "4m 10s"];
+  wrap.innerHTML = sizes.map((sz, i) => {
+    const dt = new Date(Date.now() - i * 86400000);
+    const iso = dt.toISOString().slice(0, 10);
+    const label = i === 0 ? `<strong>Today (${iso}) · 04:00 AM</strong>` : `${iso} · 04:00 AM`;
+    return `<div class="bk-row" style="min-width:600px"><span>${label}</span><span>${sz}</span><span>${durs[i]}</span><span style="color:var(--text-muted);font-size:.78rem">s3://agri-cloud-kl/${iso}/full.enc</span><span><span class="tag-g">✅ OK</span></span></div>`;
+  }).join("");
+}
+
+function triggerManualBackup() {
+  const wrap = document.getElementById("backup-rows");
+  if (wrap) {
+    const iso = new Date().toISOString().slice(0, 10);
+    const time = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase());
+    const row = document.createElement("div");
+    row.className = "bk-row";
+    row.style.minWidth = "600px";
+    row.innerHTML = `<span><strong>Manual (${iso}) · ${time}</strong></span><span>2.31 GB</span><span>3m 49s</span><span style="color:var(--text-muted);font-size:.78rem">s3://agri-cloud-kl/${iso}/manual.enc</span><span><span class="tag-g">✅ OK</span></span>`;
+    wrap.prepend(row);
+  }
+  showToast("💾 Manual backup completed → s3://agri-cloud-kl");
+}
+
+const SERVER_CFG_KEY = "agri_server_config";
+const CFG_FIELDS = ["cfg-hostname","cfg-poll","cfg-ml","cfg-cron","cfg-moist-crit","cfg-moist-warn","cfg-temp-max","cfg-batt-min","cfg-cpu-max","cfg-disk-max","cfg-lockout","cfg-ml-conf"];
+const CFG_TOGGLES = ["cfg-sms","cfg-wa","cfg-email","cfg-sec"];
+
+function loadServerConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SERVER_CFG_KEY) || "null");
+    if (!saved) return;
+    CFG_FIELDS.forEach(id => { const el = document.getElementById(id); if (el && saved[id] !== undefined) el.value = saved[id]; });
+    CFG_TOGGLES.forEach(id => { const el = document.getElementById(id); if (el && saved[id] !== undefined) el.checked = !!saved[id]; });
+  } catch (e) {}
+}
+
+function saveServerConfig(msg) {
+  const data = {};
+  CFG_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.value; });
+  CFG_TOGGLES.forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.checked; });
+  localStorage.setItem(SERVER_CFG_KEY, JSON.stringify(data));
+  showToast("✅ " + (msg || "Configuration saved"));
+}
+
+function resetServerConfig() {
+  localStorage.removeItem(SERVER_CFG_KEY);
+  const defaults = {
+    "cfg-hostname":"AGRI-CLUSTER-07","cfg-poll":"10","cfg-ml":"15","cfg-cron":"0 4 * * *",
+    "cfg-moist-crit":"40","cfg-moist-warn":"55","cfg-temp-max":"38","cfg-batt-min":"20",
+    "cfg-cpu-max":"80","cfg-disk-max":"85","cfg-lockout":"3","cfg-ml-conf":"75"
+  };
+  Object.entries(defaults).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
+  CFG_TOGGLES.forEach(id => { const el = document.getElementById(id); if (el) el.checked = true; });
+  showToast("♻️ Configuration reset to defaults");
+}
+
+/* ══ HONEYPOT LOG from localStorage + honeypot.py ══ */
+let cachedMergedHpLogs = [];
+
 function formatIncidentAge(ts) {
   const dt = new Date(ts || Date.now());
   const diffMs = Date.now() - dt.getTime();
@@ -850,6 +1250,51 @@ function formatIncidentAge(ts) {
   return `${days} days ago`;
 }
 
+function getSecurityPdfOptions() {
+  const logs = cachedMergedHpLogs.length ? cachedMergedHpLogs : JSON.parse(localStorage.getItem("honeypot_logs") || "[]");
+  return {
+    title: "Agri Cloud — Security & Honeypot Incident Report",
+    subtitle: "AGRI-CLUSTER-07 · Combined Authentication & Intrusion Audit",
+    filename: `security-report-${new Date().toISOString().slice(0,10)}`,
+    meta: [
+      { label: "Node", value: "AGRI-CLUSTER-07" },
+      { label: "Total Events", value: logs.length }
+    ],
+    summary: [
+      { label: "Failed Logins", value: document.getElementById("sec-fails")?.textContent || "0" },
+      { label: "Honeypot Hits", value: document.getElementById("sec-hp")?.textContent || "0" },
+      { label: "Security Events", value: document.getElementById("sec-events")?.textContent || "0" },
+      { label: "Portal Users", value: document.getElementById("sec-users")?.textContent || "10" }
+    ],
+    columns: ["Timestamp", "Event", "User", "Source / IP", "Reason", "User Agent"],
+    rows: logs.slice(0, 100).map(l => [
+      l.ts || "—", l.event || "—", l.user || "—", l.ip || "Browser", l.reason || "—", (l.ua || "—").slice(0, 50)
+    ]),
+    emptyMessage: "No security events logged yet."
+  };
+}
+
+function exportSecurityReport(mode) {
+  const opts = getSecurityPdfOptions();
+  if (mode === "print" && typeof window.printPdfReport === "function") {
+    window.printPdfReport(opts);
+    showToast("🖨️ Security report print view opened");
+  } else if (typeof window.downloadPdfReport === "function") {
+    window.downloadPdfReport(opts);
+    showToast("📄 Security report PDF downloaded");
+  }
+}
+
+function exportHoneypotCsv() {
+  const logs = cachedMergedHpLogs.length ? cachedMergedHpLogs : JSON.parse(localStorage.getItem("honeypot_logs") || "[]");
+  const rows = [
+    ["Timestamp", "Event", "User", "IP", "Reason", "User Agent"],
+    ...logs.map(l => [l.ts || "", l.event || "", l.user || "", l.ip || "Browser", l.reason || "", l.ua || ""])
+  ].map(r => r.map(csvEscape).join(",")).join("\r\n");
+  downloadBlobFile(`honeypot-logs-${new Date().toISOString().slice(0,10)}.csv`, rows, "text/csv;charset=utf-8;");
+  showToast("📄 Honeypot logs CSV exported");
+}
+
 function renderSecurityIncidents(logs) {
   const wrap = document.getElementById("security-incidents-body");
   if (!wrap) return;
@@ -859,6 +1304,12 @@ function renderSecurityIncidents(logs) {
     ["SQL_INJECTION_DETECTED","HONEYPOT_HIT","HONEYPOT_REDIRECT","ACCESS_DENIED"].includes(l.event) &&
     new Date(l.ts || 0).getTime() >= sevenDaysAgo
   ).slice(0, 6);
+
+  const actionBar =
+    '<div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">' +
+    '<button class="btn btn-outline" type="button" style="flex:1" onclick="exportSecurityReport(\'download\')">📄 Download PDF</button>' +
+    '<button class="btn btn-outline" type="button" style="flex:1" onclick="exportSecurityReport(\'print\')">🖨️ Print PDF</button>' +
+    '</div>';
 
   if (!incidents.length) {
     const activity = (logs || []).filter(l =>
@@ -873,16 +1324,15 @@ function renderSecurityIncidents(logs) {
     };
 
     const activityLines = activity.map(l => {
-      const meta = activityMap[l.event] || { tag: "INFO", level: "log-INFO", msg: l.event };
-      return `<div class="log-line"><span class="log-time">${formatIncidentAge(l.ts)}</span><span class="log-level ${meta.level}">${meta.tag}</span><span>${meta.msg} · user ${l.user || "unknown"}</span></div>`;
+      const meta = activityMap[l.event] || { tag: "INFO", level: "log-INFO", msg: escapeHtml(l.event) };
+      return `<div class="log-line"><span class="log-time">${escapeHtml(formatIncidentAge(l.ts))}</span><span class="log-level ${meta.level}">${meta.tag}</span><span>${meta.msg} · user ${escapeHtml(l.user || "unknown")}</span></div>`;
     }).join("");
 
     const fallbackLines = activityLines ||
       '<div class="log-line"><span class="log-time">just now</span><span class="log-level log-OK">OK</span><span>Security monitor active · no incidents in last 7 days.</span></div>' +
       '<div class="log-line"><span class="log-time">just now</span><span class="log-level log-INFO">INFO</span><span>Rules loaded: SQL injection + honeypot + access-denied detection.</span></div>';
 
-    wrap.innerHTML = fallbackLines +
-      '<button class="btn btn-outline" style="margin-top:1rem;width:100%" onclick="showToast(\'📤 security-report-2024-11-14.pdf exported\')">📤 Export Security Report</button>';
+    wrap.innerHTML = fallbackLines + actionBar;
     return;
   }
 
@@ -894,19 +1344,19 @@ function renderSecurityIncidents(logs) {
   };
 
   const lines = incidents.map(l => {
-    const meta = eventMap[l.event] || { tag: "INFO", level: "log-INFO", msg: l.event };
-    const user = l.user || "unknown";
-    const reason = l.reason ? ` · ${l.reason}` : "";
-    return `<div class="log-line"><span class="log-time">${formatIncidentAge(l.ts)}</span><span class="log-level ${meta.level}">${meta.tag}</span><span>${meta.msg} · user ${user}${reason}</span></div>`;
+    const meta = eventMap[l.event] || { tag: "INFO", level: "log-INFO", msg: escapeHtml(l.event) };
+    const user = escapeHtml(l.user || "unknown");
+    const reason = l.reason ? ` · ${escapeHtml(l.reason)}` : "";
+    const ip = l.ip ? ` · ${escapeHtml(l.ip)}` : "";
+    return `<div class="log-line"><span class="log-time">${escapeHtml(formatIncidentAge(l.ts))}</span><span class="log-level ${meta.level}">${meta.tag}</span><span>${meta.msg} · user ${user}${ip}${reason}</span></div>`;
   }).join("");
 
-  wrap.innerHTML = lines +
-    '<button class="btn btn-outline" style="margin-top:1rem;width:100%" onclick="showToast(\'📤 security-report-2024-11-14.pdf exported\')">📤 Export Security Report</button>';
+  wrap.innerHTML = lines + actionBar;
 }
 
-function loadHoneypotLog() {
-  const logs = JSON.parse(localStorage.getItem("honeypot_logs")||"[]");
-  const deniedStored = parseInt(localStorage.getItem("hp_denied")||"0");
+function renderHoneypotTableData(logs) {
+  cachedMergedHpLogs = logs;
+  const deniedStored = parseInt(localStorage.getItem("hp_denied") || "0", 10);
   const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
   const last7DaysLogs = logs.filter(l => new Date(l.ts || 0).getTime() >= sevenDaysAgo);
 
@@ -925,24 +1375,363 @@ function loadHoneypotLog() {
   u("sec-users", totalUsers || 0);
   u("sec-users-sub", `${Math.max(totalUsers - 1, 0)} real · 1 honeypot · ${loggedInUsers} logged in`);
 
-  u("hp-log-count", logs.length+" entries");
-  u("hp-db-count",  logs.length||"—");
+  u("hp-log-count", logs.length + " entries");
+  u("hp-db-count", logs.length || "—");
   if (logs[0]) u("hp-db-last", new Date(logs[0].ts).toLocaleTimeString("en-GB", { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase()));
   renderSecurityIncidents(logs);
   const table = document.getElementById("hp-log-table"); if (!table) return;
-  if (!logs.length) { table.innerHTML="<span style=\"color:#888\">No entries yet. Try logging in with admin/admin twice to trigger the honeypot.</span>"; return; }
-  const clr={LOGIN_ATTEMPT:"#60a5fa",LOGIN_SUCCESS:"#22c55e",ACCESS_DENIED:"#f87171",HONEYPOT_HIT:"#fbbf24",SQL_INJECTION_DETECTED:"#f87171",HONEYPOT_REDIRECT:"#fbbf24",PAGE_VISIT:"#a78bfa"};
-  table.innerHTML = logs.slice(0,100).map(l =>
-    `<span style="color:#888">${new Date(l.ts).toLocaleString("en-GB").replace(/\b(am|pm)\b/i, m => m.toUpperCase())}</span>  ` +
-    `<span style="color:${clr[l.event]||"#e0e0e0"};font-weight:600">${l.event.padEnd(30)}</span>  ` +
-    `user=<span style="color:#d0d0d0">${(l.user||"—").padEnd(20)}</span>` +
-    (l.reason?`  reason=<span style="color:#fbbf24">${l.reason}</span>`:"") +
-    `  ua=<span style="color:#888">${(l.ua||"").slice(0,40)}${(l.ua||"").length>40?"…":""}</span>`
-  ).join("\n");
+  if (!logs.length) { table.innerHTML = '<span style="color:#888">No entries yet. Try logging in with admin/admin twice to trigger the honeypot.</span>'; return; }
+  const clr = { LOGIN_ATTEMPT:"#60a5fa", LOGIN_SUCCESS:"#22c55e", ACCESS_DENIED:"#f87171", HONEYPOT_HIT:"#fbbf24", SQL_INJECTION_DETECTED:"#f87171", HONEYPOT_REDIRECT:"#fbbf24", PAGE_VISIT:"#a78bfa" };
+  table.innerHTML = logs.slice(0, 100).map(l => {
+    const ev = escapeHtml(String(l.event || "EVENT").padEnd(24));
+    const usr = escapeHtml(String(l.user || "—").padEnd(18));
+    const ip = l.ip ? `  ip=<span style="color:#60a5fa">${escapeHtml(l.ip)}</span>` : "";
+    const reason = l.reason ? `  reason=<span style="color:#fbbf24">${escapeHtml(l.reason)}</span>` : "";
+    const uaText = (l.ua || "").slice(0, 40) + ((l.ua || "").length > 40 ? "…" : "");
+    return `<span style="color:#888">${escapeHtml(new Date(l.ts).toLocaleString("en-GB").replace(/\b(am|pm)\b/i, m => m.toUpperCase()))}</span>  ` +
+      `<span style="color:${clr[l.event] || "#e0e0e0"};font-weight:600">${ev}</span>  ` +
+      `user=<span style="color:#d0d0d0">${usr}</span>` +
+      ip + reason +
+      `  ua=<span style="color:#888">${escapeHtml(uaText)}</span>`;
+  }).join("\n");
+}
 
+function loadHoneypotLog() {
+  const localLogs = JSON.parse(localStorage.getItem("honeypot_logs") || "[]");
+  renderHoneypotTableData(localLogs);
+  fetch("http://127.0.0.1:8889/api/logs")
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      if (!data || !Array.isArray(data.logs) || !data.logs.length) return;
+      const tcpMapped = data.logs.slice().reverse().map(e => ({
+        ts: e.ts, event: e.event || "ACCESS_DENIED", user: e.user || "TCP-PROBE",
+        ip: e.ip, reason: `TCP:${e.port || 8888}`, ua: "honeypot.py"
+      }));
+      renderHoneypotTableData([...tcpMapped, ...localLogs]);
+    })
+    .catch(() => {});
+}
+
+function exportRegistrationsCsv() {
+  const regs = JSON.parse(localStorage.getItem("agri_registrations") || "[]");
+  const rows = [
+    ["#", "Name", "Phone", "Location", "Created At"],
+    ...regs.map((r, i) => [i + 1, r.name || "—", r.phone || "—", r.location || "—", r.createdAt || "—"])
+  ].map(r => r.map(csvEscape).join(",")).join("\r\n");
+  downloadBlobFile(`agri-registrations-${new Date().toISOString().slice(0,10)}.csv`, rows, "text/csv;charset=utf-8;");
+  showToast("📄 Registrations CSV exported");
+}
+
+function exportRegistrationsPdf(mode) {
+  const regs = JSON.parse(localStorage.getItem("agri_registrations") || "[]");
+  const opts = {
+    title: "Agri Cloud — Trial Registrations Report",
+    subtitle: "Website Signup & Onboarding Submissions",
+    filename: `agri-registrations-${new Date().toISOString().slice(0,10)}`,
+    meta: [{ label: "Total Signups", value: regs.length }],
+    columns: ["#", "Name", "Phone", "Location", "Timestamp"],
+    rows: regs.map((r, i) => [
+      String(i + 1).padStart(2, "0"),
+      r.name || "—",
+      r.phone || "—",
+      r.location || "—",
+      new Date(r.createdAt || Date.now()).toLocaleString("en-GB")
+    ]),
+    emptyMessage: "No registrations recorded yet."
+  };
+  if (mode === "print" && typeof window.printPdfReport === "function") {
+    window.printPdfReport(opts);
+    showToast("🖨️ Registrations print view opened");
+  } else if (typeof window.downloadPdfReport === "function") {
+    window.downloadPdfReport(opts);
+    showToast("📄 Registrations PDF downloaded");
+  }
+}
+
+const CUSTOM_USERS_KEY = "agri_custom_users";
+
+function getCustomUsers() {
+  try {
+    const data = JSON.parse(localStorage.getItem(CUSTOM_USERS_KEY) || "{}");
+    return (data && typeof data === "object" && !Array.isArray(data)) ? data : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveCustomUsers(map) {
+  localStorage.setItem(CUSTOM_USERS_KEY, JSON.stringify(map));
+}
+
+function generateUserKey() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#$";
+  let out = "Agri#";
+  for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  const passEl = document.getElementById("nu-pass");
+  if (passEl) passEl.value = out;
+}
+
+const ROLE_PRESETS = {
+  Owner: {
+    dest: "farm-details.html", plan: "Pro",
+    perms: ["View Dashboard", "Irrigation Control", "Raw Sensors", "Export Reports"]
+  },
+  Operator: {
+    dest: "farm-details.html", plan: "Basic",
+    perms: ["View Dashboard", "Irrigation Control", "Raw Sensors"]
+  },
+  Viewer: {
+    dest: "farm-details.html", plan: "Trial",
+    perms: ["View Dashboard"]
+  },
+  Admin: {
+    dest: "honeypot_dashboard.html", plan: "Admin",
+    perms: ["View Dashboard", "Raw Sensors", "Export Reports", "Security Logs"]
+  },
+  Root: {
+    dest: "server-data.html", plan: "Admin",
+    perms: ["View Dashboard", "Irrigation Control", "Raw Sensors", "Export Reports", "Manage Users", "Security Logs"]
+  }
+};
+
+function applyRolePreset(role) {
+  const preset = ROLE_PRESETS[role];
+  if (!preset) return;
+  const destEl = document.getElementById("nu-dest");
+  const planEl = document.getElementById("nu-plan");
+  if (destEl) destEl.value = preset.dest;
+  if (planEl) planEl.value = preset.plan;
+  document.querySelectorAll("#nu-perms input[type='checkbox']").forEach(cb => {
+    cb.checked = preset.perms.includes(cb.value);
+  });
+}
+
+function getSelectedPermissions() {
+  return [...document.querySelectorAll("#nu-perms input[type='checkbox']:checked")].map(cb => cb.value);
+}
+
+function resetUserProvisionForm() {
+  const form = document.getElementById("user-provision-form");
+  if (form) form.reset();
+  const editKey = document.getElementById("nu-edit-key");
+  if (editKey) editKey.value = "";
+  const userEl = document.getElementById("nu-username");
+  if (userEl) userEl.disabled = false;
+  const titleEl = document.getElementById("nu-form-title");
+  if (titleEl) titleEl.textContent = "➕ Add New User & Permissions";
+  const btnEl = document.getElementById("nu-submit-btn");
+  if (btnEl) btnEl.textContent = "➕ Add User & Save Permissions";
+  applyRolePreset("Owner");
+}
+
+function saveProvisionedUser(ev) {
+  ev.preventDefault();
+  const editKey = (document.getElementById("nu-edit-key")?.value || "").trim();
+  const username = (editKey || document.getElementById("nu-username")?.value || "").trim();
+  const name = (document.getElementById("nu-name")?.value || "").trim();
+  const pass = document.getElementById("nu-pass")?.value || "";
+  if (!username || !name || !pass) {
+    showToast("⚠ User ID, Name, and Access Key are required");
+    return;
+  }
+
+  const users = getCustomUsers();
+  const existing = users[username];
+  const initials = name.split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "AC";
+  const farmIdInput = (document.getElementById("nu-farmid")?.value || "").trim();
+  const farmId = farmIdInput || (existing && existing.farmId) || ("AC-KL-" + Math.floor(4000 + Math.random() * 5999));
+
+  users[username] = {
+    username,
+    pass,
+    name,
+    initials,
+    role: document.getElementById("nu-role")?.value || "Owner",
+    dest: document.getElementById("nu-dest")?.value || "farm-details.html",
+    plan: document.getElementById("nu-plan")?.value || "Pro",
+    farmId,
+    phone: (document.getElementById("nu-phone")?.value || "").trim() || "—",
+    district: (document.getElementById("nu-district")?.value || "").trim() || "Tiruvalla, Kerala",
+    area: (existing && existing.area) || "5.0 ha",
+    crops: (existing && existing.crops) || "Rice, Vegetables",
+    permissions: getSelectedPermissions(),
+    status: (existing && existing.status) || "Active",
+    createdAt: (existing && existing.createdAt) || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  saveCustomUsers(users);
+  resetUserProvisionForm();
+  renderProvisionedUsers();
+  syncPortalUsersList();
+  showToast(editKey ? `✅ Updated user "${username}"` : `✅ Added user "${username}" (${farmId})`);
+}
+
+function editProvisionedUser(username) {
+  const users = getCustomUsers();
+  const uRec = users[username];
+  if (!uRec) return;
+
+  document.getElementById("nu-edit-key").value = username;
+  const userEl = document.getElementById("nu-username");
+  userEl.value = username;
+  userEl.disabled = true;
+  document.getElementById("nu-name").value = uRec.name || "";
+  document.getElementById("nu-pass").value = uRec.pass || "";
+  document.getElementById("nu-role").value = uRec.role || "Owner";
+  document.getElementById("nu-dest").value = uRec.dest || "farm-details.html";
+  document.getElementById("nu-plan").value = uRec.plan || "Pro";
+  document.getElementById("nu-farmid").value = uRec.farmId || "";
+  document.getElementById("nu-phone").value = uRec.phone === "—" ? "" : (uRec.phone || "");
+  document.getElementById("nu-district").value = uRec.district || "";
+
+  const perms = Array.isArray(uRec.permissions) ? uRec.permissions : [];
+  document.querySelectorAll("#nu-perms input[type='checkbox']").forEach(cb => {
+    cb.checked = perms.includes(cb.value);
+  });
+
+  document.getElementById("nu-form-title").textContent = `✏️ Edit User: ${username}`;
+  document.getElementById("nu-submit-btn").textContent = "💾 Save User Changes";
+  document.getElementById("user-provision-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function toggleProvisionedUserStatus(username) {
+  const users = getCustomUsers();
+  if (!users[username]) return;
+  users[username].status = users[username].status === "Suspended" ? "Active" : "Suspended";
+  saveCustomUsers(users);
+  renderProvisionedUsers();
+  syncPortalUsersList();
+  showToast(`🔒 ${username} marked ${users[username].status}`);
+}
+
+function deleteProvisionedUser(username) {
+  const users = getCustomUsers();
+  if (!users[username]) return;
+  delete users[username];
+  saveCustomUsers(users);
+  if (document.getElementById("nu-edit-key")?.value === username) resetUserProvisionForm();
+  renderProvisionedUsers();
+  syncPortalUsersList();
+  showToast(`🗑️ Removed user "${username}"`);
+}
+
+function approveRegistrationToForm(idx) {
+  const regs = JSON.parse(localStorage.getItem("agri_registrations") || "[]");
+  const r = regs[idx];
+  if (!r) return;
+  resetUserProvisionForm();
+  const slug = String(r.name || "farmer").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "") || "farmer";
+  document.getElementById("nu-username").value = `${slug}.${String(r.phone || "01").slice(-2)}`;
+  document.getElementById("nu-name").value = r.name || "";
+  document.getElementById("nu-phone").value = r.phone || "";
+  document.getElementById("nu-district").value = r.location || "";
+  generateUserKey();
+  applyRolePreset("Owner");
+  document.getElementById("nu-plan").value = "Trial";
+  document.getElementById("user-provision-form").scrollIntoView({ behavior: "smooth", block: "start" });
+  showToast(`📝 Pre-filled provisioning form for ${r.name || "signup"}`);
+}
+
+function renderProvisionedUsers() {
+  const tbody = document.getElementById("provisioned-users-tbody");
+  const countTag = document.getElementById("prov-count");
+  const statTotal = document.getElementById("prov-total");
+  const statSub = document.getElementById("prov-active-sub");
+  if (!tbody) return;
+
+  const list = Object.values(getCustomUsers());
+  const activeCount = list.filter(u => u.status !== "Suspended").length;
+  if (countTag) countTag.textContent = `${list.length} ${list.length === 1 ? "user" : "users"}`;
+  if (statTotal) statTotal.textContent = list.length;
+  if (statSub) statSub.textContent = `${activeCount} active · ${list.length - activeCount} suspended`;
+
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:1.25rem">No custom users provisioned yet. Use the form above or click "Approve" on a signup below.</td></tr>';
+    return;
+  }
+
+  const roleTag = { Root:"tag-r", Admin:"tag-r", Owner:"tag-g", Operator:"tag-b", Viewer:"tag-a" };
+  tbody.innerHTML = list.map(uRec => {
+    const perms = (uRec.permissions || []).map(p => `<span class="perm-pill">${escapeHtml(p)}</span>`).join("") || '<span style="color:var(--text-muted)">None</span>';
+    const isActive = uRec.status !== "Suspended";
+    const statusBadge = isActive
+      ? '<span class="tag-g">● Active</span>'
+      : '<span class="tag-r">● Suspended</span>';
+    return `<tr>
+      <td><strong>${escapeHtml(uRec.username)}</strong></td>
+      <td>${escapeHtml(uRec.name)}<div style="font-size:.72rem;color:var(--text-muted)">${escapeHtml(uRec.farmId)} · ${escapeHtml(uRec.district || "—")}</div></td>
+      <td><span class="${roleTag[uRec.role] || "tag-b"}">${escapeHtml(uRec.role)}</span> <span style="font-size:.72rem;color:var(--text-muted)">· ${escapeHtml(uRec.plan)}</span></td>
+      <td style="font-family:monospace;font-size:.74rem">${escapeHtml(uRec.dest)}</td>
+      <td style="white-space:normal;min-width:190px">${perms}</td>
+      <td>${statusBadge}</td>
+      <td>
+        <div class="card-tools">
+          <button class="mini-btn" type="button" onclick="editProvisionedUser('${escapeHtml(uRec.username)}')">Edit</button>
+          <button class="mini-btn" type="button" onclick="toggleProvisionedUserStatus('${escapeHtml(uRec.username)}')">${isActive ? "Suspend" : "Activate"}</button>
+          <button class="mini-btn" type="button" style="color:var(--red)" onclick="deleteProvisionedUser('${escapeHtml(uRec.username)}')">Remove</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function syncPortalUsersList() {
+  const container = document.getElementById("portal-users-list");
+  if (!container) return;
+  container.querySelectorAll(".custom-portal-user").forEach(el => el.remove());
+
+  const roleTag = { Root:"tag-r", Admin:"tag-r", Owner:"tag-g", Operator:"tag-b", Viewer:"tag-a" };
+  Object.values(getCustomUsers()).forEach(uRec => {
+    const row = document.createElement("div");
+    row.className = "user-row custom-portal-user";
+    const permText = (uRec.permissions || []).slice(0, 3).join(", ") || "Standard access";
+    row.innerHTML = `<div class="user-avatar" style="background:#15803d">${escapeHtml(uRec.initials || "AC")}</div>` +
+      `<div style="flex:1"><div style="font-weight:600">${escapeHtml(uRec.username)} <span style="font-size:.68rem;color:var(--green)">(Custom)</span></div>` +
+      `<div style="font-size:.75rem;color:var(--text-muted)">${escapeHtml(uRec.role)} · ${escapeHtml(permText)} · ${escapeHtml(uRec.status)}</div></div>` +
+      `<span class="${roleTag[uRec.role] || "tag-b"}">${escapeHtml(uRec.role)}</span>`;
+    container.appendChild(row);
+  });
+}
+
+function exportProvisionedUsersCsv() {
+  const list = Object.values(getCustomUsers());
+  const rows = [
+    ["User ID", "Full Name", "Farm ID", "Role", "Plan", "Portal", "Phone", "District", "Permissions", "Status"],
+    ...list.map(uRec => [
+      uRec.username, uRec.name, uRec.farmId, uRec.role, uRec.plan, uRec.dest,
+      uRec.phone, uRec.district, (uRec.permissions || []).join("; "), uRec.status
+    ])
+  ].map(r => r.map(csvEscape).join(",")).join("\r\n");
+  downloadBlobFile(`agri-provisioned-users-${new Date().toISOString().slice(0,10)}.csv`, rows, "text/csv;charset=utf-8;");
+  showToast("📄 Provisioned users CSV exported");
+}
+
+function exportProvisionedUsersPdf(mode) {
+  const list = Object.values(getCustomUsers());
+  const opts = {
+    title: "Agri Cloud — Provisioned Users & Permissions",
+    subtitle: "Portal Accounts, Roles & Access Scopes",
+    filename: `agri-users-permissions-${new Date().toISOString().slice(0,10)}`,
+    meta: [{ label: "Provisioned Accounts", value: list.length }],
+    columns: ["User ID", "Name", "Farm ID", "Role", "Portal", "Permissions", "Status"],
+    rows: list.map(uRec => [
+      uRec.username, uRec.name, uRec.farmId, `${uRec.role} (${uRec.plan})`,
+      uRec.dest, (uRec.permissions || []).join(", ") || "None", uRec.status
+    ]),
+    emptyMessage: "No custom users provisioned yet."
+  };
+  if (mode === "print" && typeof window.printPdfReport === "function") {
+    window.printPdfReport(opts);
+    showToast("🖨️ Users & permissions print view opened");
+  } else if (typeof window.downloadPdfReport === "function") {
+    window.downloadPdfReport(opts);
+    showToast("📄 Users & permissions PDF downloaded");
+  }
 }
 
 function loadRegistrations() {
+  renderProvisionedUsers();
   const wrap = document.getElementById("reg-table-wrap");
   const countEl = document.getElementById("reg-count");
   const totalEl = document.getElementById("reg-total");
@@ -975,6 +1764,7 @@ function loadRegistrations() {
       <div class="reg-col phone">Phone</div>
       <div class="reg-col place">Location</div>
       <div class="reg-col time">Time</div>
+      <div class="reg-col">Action</div>
     </div>`;
 
   const rows = regs.slice(0, 40).map((r, i) => {
@@ -982,15 +1772,22 @@ function loadRegistrations() {
     const when = `${whenDate.toLocaleDateString("en-GB")} ${whenDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase())}`;
     return `<div class="reg-row">
       <div class="reg-col id">${String(i + 1).padStart(2, "0")}</div>
-      <div class="reg-col name">${r.name || "—"}</div>
-      <div class="reg-col phone">${r.phone || "—"}</div>
-      <div class="reg-col place">${r.location || "—"}</div>
-      <div class="reg-col time">${when}</div>
+      <div class="reg-col name">${escapeHtml(r.name || "—")}</div>
+      <div class="reg-col phone">${escapeHtml(r.phone || "—")}</div>
+      <div class="reg-col place">${escapeHtml(r.location || "—")}</div>
+      <div class="reg-col time">${escapeHtml(when)}</div>
+      <div class="reg-col"><button class="mini-btn" type="button" onclick="approveRegistrationToForm(${i})">Approve</button></div>
     </div>`;
   }).join("");
 
   wrap.innerHTML = header + rows;
 }
+
+renderBackupRows();
+loadServerConfig();
+syncPortalUsersList();
+renderProvisionedUsers();
+loadHoneypotLog();
 
 /* ══ MOBILE ══ */
 const sidebar = document.getElementById("dashSidebar");

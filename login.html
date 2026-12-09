@@ -350,17 +350,27 @@ function saveLog(entry) {
 
 function addTicker() {} // stub (ticker removed)
 
+function getMergedUsers() {
+  let custom = {};
+  try {
+    const parsed = JSON.parse(localStorage.getItem('agri_custom_users') || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) custom = parsed;
+  } catch (e) {}
+  return Object.assign({}, VALID_USERS, custom);
+}
+
 function findUserByLoginId(loginId) {
   if (!loginId) return null;
+  const users = getMergedUsers();
 
-  const directRecord = VALID_USERS[loginId];
+  const directRecord = users[loginId];
   if (directRecord) {
     return { username: loginId, record: directRecord };
   }
 
   const lookup = loginId.toLowerCase();
-  for (const [username, record] of Object.entries(VALID_USERS)) {
-    if (String(record.farmId || '').toLowerCase() === lookup) {
+  for (const [username, record] of Object.entries(users)) {
+    if (username.toLowerCase() === lookup || String(record.farmId || '').toLowerCase() === lookup) {
       return { username, record };
     }
   }
@@ -403,20 +413,30 @@ function attemptLogin() {
     const match = findUserByLoginId(rawUser);
     const record = match ? match.record : null;
     const resolvedUsername = match ? match.username : rawUser;
+    if (record && record.pass === rawPass && record.status === 'Suspended') {
+      saveLog({ event:'ACCESS_DENIED', reason:'ACCOUNT_SUSPENDED', ts: new Date().toISOString(), user: resolvedUsername, ua: navigator.userAgent });
+      errEl.textContent = '⛔ ACCOUNT SUSPENDED — CONTACT SYSTEM ADMIN';
+      errEl.style.display = 'block';
+      flashRed();
+      document.getElementById('password').value = '';
+      return;
+    }
     if (record && record.pass === rawPass) {
-      saveLog({ event:'LOGIN_SUCCESS', ts: new Date().toISOString(), user });
+      saveLog({ event:'LOGIN_SUCCESS', ts: new Date().toISOString(), user: resolvedUsername });
 
       // ── SAVE SESSION ─────────────────────────────────
       const session = {
-        username:  resolvedUsername,
-        name:      record.name,
-        initials:  record.initials,
-        farmId:    record.farmId,
-        district:  record.district,
-        area:      record.area,
-        plan:      record.plan,
-        crops:     record.crops,
-        loginTime: new Date().toISOString(),
+        username:    resolvedUsername,
+        name:        record.name,
+        initials:    record.initials,
+        farmId:      record.farmId,
+        district:    record.district,
+        area:        record.area,
+        plan:        record.plan,
+        crops:       record.crops,
+        role:        record.role || 'User',
+        permissions: record.permissions || [],
+        loginTime:   new Date().toISOString(),
       };
       sessionStorage.setItem('agri_session', JSON.stringify(session));
 

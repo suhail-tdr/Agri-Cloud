@@ -70,7 +70,7 @@
     <div class="dash-topbar-actions">
       <button id="themeToggle" class="theme-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙 Dark</button>
       <span style="font-size:0.78rem;color:var(--text-muted)">Synced: <span style="color:var(--green);font-weight:600" id="sync-time">2 min ago</span></span>
-      <button class="dash-notif-btn">🔔<span class="dash-notif-badge"></span></button>
+      <button class="dash-notif-btn" type="button" onclick="show('logs',null); showToast('🔔 Viewing recent farm activity & alerts')" title="Recent alerts">🔔<span class="dash-notif-badge"></span></button>
       <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem">
         <div class="dash-avatar" id="tb-avatar" style="width:30px;height:30px;font-size:0.75rem" aria-label="User avatar"><i data-lucide="circle-user-round" aria-hidden="true"></i></div>
         <span id="tb-firstname">Suresh</span>
@@ -173,7 +173,7 @@
   </div>
   <div class="dash-card" style="margin-bottom:1.5rem">
     <div class="dash-card-head"><h3>🌾 All Crops — Full Status</h3></div>
-    <div class="dash-card-body" style="padding:0">
+    <div class="dash-card-body table-scroll" style="padding:0">
       <table class="threat-table" style="width:100%">
         <thead><tr><th>Crop</th><th>Field</th><th>Area</th><th>Stage</th><th>Harvest</th><th>Yield Est.</th><th>Health</th><th>Water</th><th>Status</th></tr></thead>
         <tbody>
@@ -222,7 +222,7 @@
   <div class="dash-grid2">
     <div class="dash-card">
       <div class="dash-card-head"><h3>📡 All Sensors — Live Readings</h3></div>
-      <div class="dash-card-body" style="padding:0">
+      <div class="dash-card-body table-scroll" style="padding:0">
         <table class="threat-table" style="width:100%">
           <thead><tr><th>ID</th><th>Type</th><th>Field</th><th>Reading</th><th>Battery</th><th>Status</th></tr></thead>
           <tbody>
@@ -251,11 +251,11 @@
         <div class="dash-card-head"><h3>⚙️ Sensor Settings</h3></div>
         <div class="dash-card-body">
           <div class="fg"><label class="fl">Reading Interval</label>
-            <select class="fi"><option>Every 10 seconds</option><option>Every 30 seconds</option><option>Every 1 minute</option></select>
+            <select class="fi" id="sen-interval"><option>Every 10 seconds</option><option>Every 30 seconds</option><option>Every 1 minute</option></select>
           </div>
-          <div class="fg"><label class="fl">Moisture Alert Threshold (%)</label><input class="fi" type="number" value="40"></div>
-          <div class="fg"><label class="fl">Temperature Alert (°C)</label><input class="fi" type="number" value="38"></div>
-          <button class="btn btn-primary" onclick="showToast('✅ Sensor settings saved!')">Save Settings</button>
+          <div class="fg"><label class="fl">Moisture Alert Threshold (%)</label><input class="fi" id="sen-moist" type="number" value="40"></div>
+          <div class="fg"><label class="fl">Temperature Alert (°C)</label><input class="fi" id="sen-temp" type="number" value="38"></div>
+          <button class="btn btn-primary" type="button" onclick="saveSensorSettings()">Save Settings</button>
         </div>
       </div>
     </div>
@@ -326,8 +326,8 @@
           <select class="fi"><option>Drip</option><option>Sprinkler</option><option>Flood</option></select>
         </div>
         <div style="display:flex;gap:0.75rem">
-          <button class="btn btn-primary" style="flex:1" onclick="startIrrigation()">▶ Start Now</button>
-          <button class="btn btn-outline" style="flex:1" onclick="showToast('⏸ All irrigation paused')">⏸ Pause All</button>
+          <button class="btn btn-primary" type="button" style="flex:1" onclick="startIrrigation()">▶ Start Now</button>
+          <button class="btn btn-outline" type="button" style="flex:1" onclick="pauseAllIrrigation()">⏸ Pause All</button>
         </div>
       </div>
     </div>
@@ -380,7 +380,7 @@
         <div class="prog-row"><div class="prog-label"><span>Field 4 — Turmeric</span><span style="color:var(--green)">0.78</span></div><div class="prog-track"><div class="prog-fill" style="width:78%;background:var(--green)"></div></div></div>
         <div class="prog-row"><div class="prog-label"><span>Field 6 — Banana</span><span style="color:var(--amber)">0.63</span></div><div class="prog-track"><div class="prog-fill" style="width:63%;background:var(--amber)"></div></div></div>
         <div class="prog-row"><div class="prog-label"><span>Field 3 — Coconut</span><span style="color:var(--red)">0.41</span></div><div class="prog-track"><div class="prog-fill" style="width:41%;background:var(--red)"></div></div></div>
-        <button class="btn btn-outline" style="width:100%;margin-top:0.5rem" onclick="showToast('📄 PDF report queued for download')">📄 Download Report</button>
+        <button class="btn btn-outline" type="button" style="width:100%;margin-top:0.5rem" onclick="downloadSatellitePdf()">📄 Download NDVI PDF Report</button>
       </div>
     </div>
   </div>
@@ -394,7 +394,7 @@
   <div class="sec-s">KAU Soil Testing Laboratory, Thrissur · Nov 10, 2024</div>
   <div class="dash-card" style="margin-bottom:1.5rem">
     <div class="dash-card-head"><h3>🧪 N-P-K Analysis — All Fields</h3></div>
-    <div class="dash-card-body" style="padding:0">
+    <div class="dash-card-body table-scroll" style="padding:0">
       <table class="threat-table" style="width:100%">
         <thead><tr><th>Field</th><th>Crop</th><th>pH</th><th>Nitrogen (N)</th><th>Phosphorus (P)</th><th>Potassium (K)</th><th>Organic C%</th><th>Recommendation</th></tr></thead>
         <tbody>
@@ -416,11 +416,11 @@
     <div class="dash-card">
       <div class="dash-card-head"><h3>📅 Schedule New Soil Test</h3></div>
       <div class="dash-card-body">
-        <div class="fg"><label class="fl">Select Field</label><select class="fi"><option>Field 1</option><option>Field 2</option><option>Field 3</option><option>Field 4</option><option>Field 5</option><option>Field 7</option></select></div>
-        <div class="fg"><label class="fl">Test Type</label><select class="fi"><option>Full N-P-K + pH</option><option>Micronutrient Analysis</option><option>Complete Soil Profile</option></select></div>
-        <div class="fg"><label class="fl">Preferred Date</label><input class="fi" type="date"></div>
-        <div class="fg"><label class="fl">Lab</label><select class="fi"><option>KAU Lab, Thrissur</option><option>ICAR Lab, Trivandrum</option><option>State Soil Lab, Palakkad</option></select></div>
-        <button class="btn btn-primary" style="width:100%" onclick="showToast('📩 Soil test request submitted!')">Submit Request</button>
+        <div class="fg"><label class="fl">Select Field</label><select class="fi" id="soil-field"><option>Field 1</option><option>Field 2</option><option>Field 3</option><option>Field 4</option><option>Field 5</option><option>Field 7</option></select></div>
+        <div class="fg"><label class="fl">Test Type</label><select class="fi" id="soil-test-type"><option>Full N-P-K + pH</option><option>Micronutrient Analysis</option><option>Complete Soil Profile</option></select></div>
+        <div class="fg"><label class="fl">Preferred Date</label><input class="fi" id="soil-date" type="date"></div>
+        <div class="fg"><label class="fl">Lab</label><select class="fi" id="soil-lab"><option>KAU Lab, Thrissur</option><option>ICAR Lab, Trivandrum</option><option>State Soil Lab, Palakkad</option></select></div>
+        <button class="btn btn-primary" type="button" style="width:100%" onclick="submitSoilTest()">Submit Request</button>
       </div>
     </div>
   </div>
@@ -484,33 +484,45 @@
   <div class="sec-h">Farm Inventory</div>
   <div class="sec-s">Seeds, fertilizers, pesticides and equipment stock levels</div>
   <div class="dash-stats">
-    <div class="dstat red"><div class="dstat-label">Low Stock</div><div class="dstat-num">3</div><div class="dstat-sub">Need reordering</div><div class="dstat-icon">📦</div></div>
-    <div class="dstat"><div class="dstat-label">Total SKUs</div><div class="dstat-num">24</div><div class="dstat-sub">Tracked items</div><div class="dstat-icon">📋</div></div>
-    <div class="dstat amber"><div class="dstat-label">Expiring Soon</div><div class="dstat-num">2</div><div class="dstat-sub">Within 30 days</div><div class="dstat-icon">⏰</div></div>
+    <div class="dstat red"><div class="dstat-label">Low Stock</div><div class="dstat-num" id="inv-low-count">5</div><div class="dstat-sub">Need reordering</div><div class="dstat-icon">📦</div></div>
+    <div class="dstat"><div class="dstat-label">Total SKUs</div><div class="dstat-num" id="inv-total-count">14</div><div class="dstat-sub">Tracked items</div><div class="dstat-icon">📋</div></div>
+    <div class="dstat amber"><div class="dstat-label">Expiring Soon</div><div class="dstat-num" id="inv-exp-count">3</div><div class="dstat-sub">Within 30 days</div><div class="dstat-icon">⏰</div></div>
     <div class="dstat blue"><div class="dstat-label">Stock Value</div><div class="dstat-num">₹82K</div><div class="dstat-sub">Current inventory</div><div class="dstat-icon">💰</div></div>
   </div>
   <div class="dash-card">
     <div class="dash-card-head"><h3>📦 Inventory Stock</h3>
-      <button class="btn btn-primary btn-sm" onclick="showToast('📝 Add item form coming soon')">+ Add Item</button>
+      <div class="card-tools">
+        <input class="fi" id="inv-search" type="search" placeholder="Search inventory..." oninput="filterInventoryRows()" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:170px">
+        <button class="btn btn-outline btn-sm" type="button" onclick="exportInventoryCsv()">Export CSV</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toggleAddInventoryBox()">+ Add Item</button>
+      </div>
     </div>
-    <div class="dash-card-body" style="padding:0">
+    <div class="inline-add-box" id="inv-add-box">
+      <form class="inv-form-grid" onsubmit="addInventoryItem(event)">
+        <div><label class="fl">Item Name *</label><input class="fi" id="inv-new-name" type="text" required placeholder="e.g. Neem Cake"></div>
+        <div><label class="fl">Category</label><select class="fi" id="inv-new-cat"><option>Fertilizer</option><option>Seeds</option><option>Fungicide</option><option>Insecticide</option><option>Bio-input</option><option>Equipment</option></select></div>
+        <div><label class="fl">Stock Qty &amp; Min</label><div style="display:flex;gap:0.4rem"><input class="fi" id="inv-new-qty" type="number" step="0.1" min="0" required placeholder="Qty"><input class="fi" id="inv-new-min" type="number" step="0.1" min="0" required placeholder="Min"></div></div>
+        <div style="display:flex;gap:0.4rem"><input class="fi" id="inv-new-unit" type="text" value="kg" placeholder="Unit" style="width:70px"><button class="btn btn-primary btn-sm" type="submit">Save</button></div>
+      </form>
+    </div>
+    <div class="dash-card-body table-scroll" style="padding:0">
       <table class="market-table" style="font-size:0.85rem">
         <thead><tr><th>Item</th><th>Category</th><th>Stock</th><th>Unit</th><th>Min Level</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Urea (46%)</strong></td><td>Fertilizer</td><td style="color:var(--red);font-weight:700">18 kg</td><td>kg</td><td>25 kg</td><td>Dec 2025</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="showToast('🛒 Reorder placed for Urea')" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
-          <tr><td><strong>MOP (60% K₂O)</strong></td><td>Fertilizer</td><td style="color:var(--red);font-weight:700">12 kg</td><td>kg</td><td>20 kg</td><td>Jun 2025</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="showToast('🛒 Reorder placed for MOP')" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
+        <tbody id="inv-tbody">
+          <tr><td><strong>Urea (46%)</strong></td><td>Fertilizer</td><td style="color:var(--red);font-weight:700">18 kg</td><td>kg</td><td>25 kg</td><td>Dec 2025</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="reorderItem(this,'Urea (46%)',25,'kg');return false" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
+          <tr><td><strong>MOP (60% K₂O)</strong></td><td>Fertilizer</td><td style="color:var(--red);font-weight:700">12 kg</td><td>kg</td><td>20 kg</td><td>Jun 2025</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="reorderItem(this,'MOP (60% K₂O)',20,'kg');return false" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
           <tr><td><strong>Mancozeb 75% WP</strong></td><td>Fungicide</td><td>2.4 kg</td><td>kg</td><td>1 kg</td><td style="color:var(--amber);font-weight:600">Dec 2024 ⚠</td><td><span class="tbadge tbadge-attempt">Exp. Soon</span></td><td>—</td></tr>
           <tr><td><strong>Chlorpyriphos 20 EC</strong></td><td>Insecticide</td><td>3.8 L</td><td>litres</td><td>1 L</td><td>Mar 2025</td><td><span class="tbadge" style="background:var(--green-pale);color:var(--green)">OK</span></td><td>—</td></tr>
           <tr><td><strong>NPK 17:17:17</strong></td><td>Fertilizer</td><td>85 kg</td><td>kg</td><td>30 kg</td><td>Aug 2025</td><td><span class="tbadge" style="background:var(--green-pale);color:var(--green)">OK</span></td><td>—</td></tr>
           <tr><td><strong>Rice Seeds (Kuruvai)</strong></td><td>Seeds</td><td>22 kg</td><td>kg</td><td>5 kg</td><td>Apr 2025</td><td><span class="tbadge" style="background:var(--green-pale);color:var(--green)">OK</span></td><td>—</td></tr>
-          <tr><td><strong>Drip Emitters (4 LPH)</strong></td><td>Equipment</td><td style="color:var(--red);font-weight:700">8 pcs</td><td>pcs</td><td>20 pcs</td><td>N/A</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="showToast('🛒 Reorder placed for Emitters')" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
+          <tr><td><strong>Drip Emitters (4 LPH)</strong></td><td>Equipment</td><td style="color:var(--red);font-weight:700">8 pcs</td><td>pcs</td><td>20 pcs</td><td>N/A</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="reorderItem(this,'Drip Emitters (4 LPH)',30,'pcs');return false" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
           <tr><td><strong>Neem Oil (Cold-pressed)</strong></td><td>Bio-pesticide</td><td>4.5 L</td><td>litres</td><td>2 L</td><td style="color:var(--amber);font-weight:600">Jan 2025 ⚠</td><td><span class="tbadge tbadge-attempt">Exp. Soon</span></td><td>—</td></tr>
           <tr><td><strong>DAP Fertilizer (18:46:0)</strong></td><td>Fertilizer</td><td>46 kg</td><td>kg</td><td>25 kg</td><td>Nov 2026</td><td><span class="tbadge" style="background:var(--green-pale);color:var(--green)">OK</span></td><td>—</td></tr>
-          <tr><td><strong>Potash (Muriate, Granular)</strong></td><td>Fertilizer</td><td style="color:var(--red);font-weight:700">9 kg</td><td>kg</td><td>20 kg</td><td>Sep 2026</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="showToast('🛒 Reorder placed for Potash')" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
+          <tr><td><strong>Potash (Muriate, Granular)</strong></td><td>Fertilizer</td><td style="color:var(--red);font-weight:700">9 kg</td><td>kg</td><td>20 kg</td><td>Sep 2026</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="reorderItem(this,'Potash (Muriate)',25,'kg');return false" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
           <tr><td><strong>Yellow Sticky Traps</strong></td><td>Pest Control</td><td>64 pcs</td><td>pcs</td><td>30 pcs</td><td>N/A</td><td><span class="tbadge" style="background:var(--green-pale);color:var(--green)">OK</span></td><td>—</td></tr>
           <tr><td><strong>Trichoderma Bio-fungicide</strong></td><td>Bio-input</td><td>1.1 kg</td><td>kg</td><td>1 kg</td><td style="color:var(--amber);font-weight:600">Feb 2025 ⚠</td><td><span class="tbadge tbadge-attempt">Exp. Soon</span></td><td>—</td></tr>
           <tr><td><strong>Mulch Film (Black Silver)</strong></td><td>Equipment</td><td>12 rolls</td><td>rolls</td><td>6 rolls</td><td>N/A</td><td><span class="tbadge" style="background:var(--green-pale);color:var(--green)">OK</span></td><td>—</td></tr>
-          <tr><td><strong>Sprayer Nozzles (Cone Type)</strong></td><td>Equipment</td><td style="color:var(--red);font-weight:700">6 pcs</td><td>pcs</td><td>15 pcs</td><td>N/A</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="showToast('🛒 Reorder placed for Sprayer Nozzles')" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
+          <tr><td><strong>Sprayer Nozzles (Cone Type)</strong></td><td>Equipment</td><td style="color:var(--red);font-weight:700">6 pcs</td><td>pcs</td><td>15 pcs</td><td>N/A</td><td><span class="tbadge tbadge-denied">Low Stock</span></td><td><a href="#" onclick="reorderItem(this,'Sprayer Nozzles',20,'pcs');return false" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -532,7 +544,7 @@
   <div class="dash-grid2">
     <div class="dash-card">
       <div class="dash-card-head"><h3>📊 All Commodity Prices</h3></div>
-      <div class="dash-card-body" style="padding:0">
+      <div class="dash-card-body table-scroll" style="padding:0">
         <table class="market-table">
           <thead><tr><th>Commodity</th><th>Variety</th><th>Price</th><th>Change</th><th>Mandi</th><th>MSP</th></tr></thead>
           <tbody>
@@ -571,7 +583,7 @@
       <div class="dash-card-head"><h3 id="dash-hourly-title">🌡️ Hourly Forecast — Today</h3></div>
       <div class="dash-card-body">
         <div class="canvas-wrap" style="margin-bottom:1rem"><canvas id="hourly-chart" height="130"></canvas></div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.6rem;font-size:0.8rem">
+        <div class="weather-metrics-grid">
           <div style="background:var(--bg-alt);padding:0.6rem;border-radius:8px;text-align:center">💧<br><strong>68%</strong><br><span style="color:var(--text-muted)">Humidity</span></div>
           <div style="background:var(--bg-alt);padding:0.6rem;border-radius:8px;text-align:center">🌬️<br><strong>14 km/h</strong><br><span style="color:var(--text-muted)">Wind NE</span></div>
           <div style="background:var(--bg-alt);padding:0.6rem;border-radius:8px;text-align:center">☀️<br><strong>8 High</strong><br><span style="color:var(--text-muted)">UV Index</span></div>
@@ -642,16 +654,17 @@
   <div class="dash-card">
     <div class="dash-card-head">
       <h3>📋 Full Activity Log <span class="tag-g" style="margin-left:0.5rem;font-size:0.72rem">● Live</span></h3>
-      <div style="display:flex;gap:0.5rem">
-        <select class="fi" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:auto">
-          <option>All Events</option><option>Irrigation</option><option>AI Alerts</option><option>Security</option><option>System</option>
+      <div class="card-tools">
+        <input class="fi" id="log-search" type="search" placeholder="Search logs..." oninput="renderActivityLogs()" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:165px">
+        <select class="fi" id="log-filter-type" onchange="renderActivityLogs()" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:auto">
+          <option value="ALL">All Events</option><option value="Irrigation">Irrigation</option><option value="Disease Alert">AI Alerts</option><option value="Security">Security</option><option value="System">System</option><option value="Inventory">Inventory</option>
         </select>
         <button class="btn btn-outline btn-sm" type="button" onclick="exportActivityCsv()">Export CSV</button>
         <button class="btn btn-outline btn-sm" type="button" onclick="printActivityPdf()">Print PDF</button>
         <button class="btn btn-outline btn-sm" type="button" onclick="downloadActivityPdf()">Download PDF</button>
       </div>
     </div>
-    <div class="dash-card-body" style="padding:0">
+    <div class="dash-card-body table-scroll" style="padding:0">
       <table class="threat-table" style="width:100%">
         <thead><tr><th>Timestamp</th><th>Type</th><th>Description</th><th>Field</th><th>Source</th><th>Status</th></tr></thead>
         <tbody id="log-tbody"></tbody>
@@ -676,16 +689,16 @@
           <div class="fg"><label class="fl">District / State</label><input class="fi" type="text" id="set-district" value="Tiruvalla, Kerala"></div>
           <div class="fg"><label class="fl">Total Area (hectares)</label><input class="fi" type="number" id="set-area" value="14.5"></div>
           <div class="fg"><label class="fl">Primary Crops</label><input class="fi" type="text" id="set-crops" value="Rice, Coconut, Turmeric, Banana"></div>
-          <button class="btn btn-primary" onclick="showToast('✅ Profile saved!')">Save Profile</button>
+          <button class="btn btn-primary" type="button" onclick="saveFarmProfile()">Save Profile</button>
         </div>
       </div>
       <div class="dash-card">
         <div class="dash-card-head"><h3>🔒 Change Password</h3></div>
         <div class="dash-card-body">
-          <div class="fg"><label class="fl">Current Password</label><input class="fi" type="password" placeholder="••••••••"></div>
-          <div class="fg"><label class="fl">New Password</label><input class="fi" type="password" placeholder="••••••••"></div>
-          <div class="fg"><label class="fl">Confirm Password</label><input class="fi" type="password" placeholder="••••••••"></div>
-          <button class="btn btn-primary" onclick="showToast('🔒 Password updated!')">Update Password</button>
+          <div class="fg"><label class="fl">Current Password</label><input class="fi" id="pw-current" type="password" placeholder="••••••••"></div>
+          <div class="fg"><label class="fl">New Password</label><input class="fi" id="pw-new" type="password" placeholder="••••••••"></div>
+          <div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="pw-confirm" type="password" placeholder="••••••••"></div>
+          <button class="btn btn-primary" type="button" onclick="updateFarmPassword()">Update Password</button>
           <div style="margin-top:1rem;padding:0.75rem;background:var(--red-light);border:1px solid #fca5a5;border-radius:8px;font-size:0.82rem;color:var(--red)">
             ⚠ Suspicious login from 45.76.184.32 (Netherlands) 4 days ago. <a href="fake-page.html" style="color:var(--red);font-weight:600;text-decoration:underline">View security log →</a>
           </div>
@@ -695,22 +708,22 @@
     <div class="dash-card">
       <div class="dash-card-head"><h3>🔔 Notification Preferences</h3></div>
       <div class="dash-card-body">
-        <div class="settings-section">
+        <div class="settings-section" id="notif-prefs-wrap">
           <h4>Alert Channels</h4>
-          <div class="settings-item"><div><div class="sitem-label">SMS Alerts</div><div class="sitem-sub">+91 98765 43210</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-          <div class="settings-item"><div><div class="sitem-label">WhatsApp</div><div class="sitem-sub">Critical alerts via WhatsApp</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-          <div class="settings-item"><div><div class="sitem-label">Email Reports</div><div class="sitem-sub">suresh@example.com</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-          <div class="settings-item"><div><div class="sitem-label">Push Notifications</div><div class="sitem-sub">Mobile app alerts</div></div><label class="toggle"><input type="checkbox"><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">SMS Alerts</div><div class="sitem-sub">+91 98765 43210</div></div><label class="toggle"><input type="checkbox" id="pref-sms" checked><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">WhatsApp</div><div class="sitem-sub">Critical alerts via WhatsApp</div></div><label class="toggle"><input type="checkbox" id="pref-wa" checked><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">Email Reports</div><div class="sitem-sub">suresh@example.com</div></div><label class="toggle"><input type="checkbox" id="pref-email" checked><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">Push Notifications</div><div class="sitem-sub">Mobile app alerts</div></div><label class="toggle"><input type="checkbox" id="pref-push"><span class="toggle-sl"></span></label></div>
         </div>
         <div class="settings-section">
           <h4>Alert Types</h4>
-          <div class="settings-item"><div><div class="sitem-label">Irrigation Alerts</div><div class="sitem-sub">Low moisture & schedule triggers</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-          <div class="settings-item"><div><div class="sitem-label">Disease & Pest</div><div class="sitem-sub">AI detection alerts</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-          <div class="settings-item"><div><div class="sitem-label">Weather Alerts</div><div class="sitem-sub">Rain, frost, wind warnings</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
-          <div class="settings-item"><div><div class="sitem-label">Market Price Alerts</div><div class="sitem-sub">When crops hit target price</div></div><label class="toggle"><input type="checkbox"><span class="toggle-sl"></span></label></div>
-          <div class="settings-item"><div><div class="sitem-label">Security Alerts</div><div class="sitem-sub">Suspicious login attempts</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">Irrigation Alerts</div><div class="sitem-sub">Low moisture &amp; schedule triggers</div></div><label class="toggle"><input type="checkbox" id="pref-irr" checked><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">Disease &amp; Pest</div><div class="sitem-sub">AI detection alerts</div></div><label class="toggle"><input type="checkbox" id="pref-pest" checked><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">Weather Alerts</div><div class="sitem-sub">Rain, frost, wind warnings</div></div><label class="toggle"><input type="checkbox" id="pref-wx" checked><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">Market Price Alerts</div><div class="sitem-sub">When crops hit target price</div></div><label class="toggle"><input type="checkbox" id="pref-mkt"><span class="toggle-sl"></span></label></div>
+          <div class="settings-item"><div><div class="sitem-label">Security Alerts</div><div class="sitem-sub">Suspicious login attempts</div></div><label class="toggle"><input type="checkbox" id="pref-sec" checked><span class="toggle-sl"></span></label></div>
         </div>
-        <button class="btn btn-primary" style="width:100%" onclick="showToast('✅ Notifications saved!')">Save Preferences</button>
+        <button class="btn btn-primary" type="button" style="width:100%" onclick="saveNotifPrefs()">Save Preferences</button>
       </div>
     </div>
   </div>
@@ -799,7 +812,7 @@ function applySession() {
   const sb_rl = document.getElementById('sb-role');
   if (sb_av) sb_av.innerHTML = '<i data-lucide="circle-user-round" aria-hidden="true"></i>';
   if (sb_nm) sb_nm.textContent = SESSION.name;
-  if (sb_rl) sb_rl.textContent = 'Farm Owner · ' + SESSION.plan + ' Plan';
+  if (sb_rl) sb_rl.textContent = (SESSION.role || 'Farm Owner') + ' · ' + SESSION.plan + ' Plan';
 
   // Topbar avatar + first name
   const tb_av = document.getElementById('tb-avatar');
@@ -926,21 +939,42 @@ function statusHtml(text, tone) {
   return `<span class="tbadge" style="background:#e0f2fe;color:var(--blue)">${text}</span>`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
 function renderActivityRow(log) {
   return `<tr>
-    <td style="color:var(--text-muted);font-size:0.75rem">${log.ts}</td>
-    <td>${badgeHtml(log.type, log.typeTone)}</td>
-    <td>${log.desc}</td>
-    <td style="color:var(--text-muted)">${log.field}</td>
-    <td style="color:var(--text-muted)">${log.src}</td>
-    <td>${statusHtml(log.status, log.statusTone)}</td>
+    <td style="color:var(--text-muted);font-size:0.75rem">${escapeHtml(log.ts)}</td>
+    <td>${badgeHtml(escapeHtml(log.type), log.typeTone)}</td>
+    <td>${escapeHtml(log.desc)}</td>
+    <td style="color:var(--text-muted)">${escapeHtml(log.field)}</td>
+    <td style="color:var(--text-muted)">${escapeHtml(log.src)}</td>
+    <td>${statusHtml(escapeHtml(log.status), log.statusTone)}</td>
   </tr>`;
+}
+
+function getFilteredActivityLogs() {
+  const typeFilter = document.getElementById('log-filter-type')?.value || 'ALL';
+  const q = (document.getElementById('log-search')?.value || '').trim().toLowerCase();
+  return ACTIVITY_LOGS.filter(log => {
+    const typeOk = typeFilter === 'ALL' || String(log.type || '').toLowerCase().includes(typeFilter.toLowerCase());
+    const qOk = !q || `${log.ts} ${log.type} ${log.desc} ${log.field} ${log.src} ${log.status}`.toLowerCase().includes(q);
+    return typeOk && qOk;
+  });
 }
 
 function renderActivityLogs() {
   const tbody = document.getElementById('log-tbody');
   if (!tbody) return;
-  tbody.innerHTML = ACTIVITY_LOGS.map(renderActivityRow).join('');
+  const rows = getFilteredActivityLogs();
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.25rem">No matching activity logs.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(renderActivityRow).join('');
 }
 
 function addActivityLog(entry) {
@@ -954,9 +988,10 @@ function csvEscape(value) {
 }
 
 function exportActivityCsv() {
+  const list = getFilteredActivityLogs();
   const rows = [
     ['Timestamp', 'Type', 'Description', 'Field', 'Source', 'Status'],
-    ...ACTIVITY_LOGS.map(log => [log.ts, log.type, log.desc, log.field, log.src, log.status]),
+    ...list.map(log => [log.ts, log.type, log.desc, log.field, log.src, log.status]),
   ].map(row => row.map(csvEscape).join(',')).join('\r\n');
 
   const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });
@@ -972,6 +1007,7 @@ function exportActivityCsv() {
 }
 
 function getActivityPdfOptions() {
+  const list = getFilteredActivityLogs();
   return {
     title: 'Farm Activity Log Report',
     subtitle: 'Complete audit trail — all farm events, alerts and system actions',
@@ -979,10 +1015,10 @@ function getActivityPdfOptions() {
     meta: [
       { label: 'Farm ID', value: SESSION.farmId || '—' },
       { label: 'Farmer', value: SESSION.name || SESSION.owner || '—' },
-      { label: 'Entries', value: ACTIVITY_LOGS.length }
+      { label: 'Entries', value: list.length }
     ],
     columns: ['Timestamp', 'Type', 'Description', 'Field', 'Source', 'Status'],
-    rows: ACTIVITY_LOGS.map(log => [log.ts, log.type, log.desc, log.field, log.src, log.status]),
+    rows: list.map(log => [log.ts, log.type, log.desc, log.field, log.src, log.status]),
     emptyMessage: 'No farm activity logs recorded yet.'
   };
 }
@@ -1097,17 +1133,25 @@ setInterval(()=>{
 },1000);
 
 /* ══════════════════════════════════════════════════
-   CANVAS CHART HELPER
+   CANVAS CHART HELPER (DPI-safe)
 ══════════════════════════════════════════════════ */
+function prepareChartCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth || 400;
+  const H = Number(canvas.dataset.logicalHeight || canvas.getAttribute('height') || 160);
+  canvas.dataset.logicalHeight = String(H);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W, H };
+}
+
 function drawLineChart(id, labels, datasets, opts={}) {
   const canvas = document.getElementById(id);
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.offsetWidth || 400;
-  const H = canvas.height;
-  canvas.width = W * window.devicePixelRatio;
-  canvas.height = H * window.devicePixelRatio;
-  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const { ctx, W, H } = prepareChartCanvas(canvas);
   const pad = {t:16,r:16,b:32,l:40};
   const cw = W-pad.l-pad.r, ch = H-pad.t-pad.b;
   ctx.clearRect(0,0,W,H);
@@ -1170,12 +1214,7 @@ function drawLineChart(id, labels, datasets, opts={}) {
 function drawBarChart(id, labels, data, colors, opts={}) {
   const canvas = document.getElementById(id);
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.offsetWidth || 400;
-  const H = canvas.height;
-  canvas.width = W * window.devicePixelRatio;
-  canvas.height = H * window.devicePixelRatio;
-  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const { ctx, W, H } = prepareChartCanvas(canvas);
   const pad={t:12,r:16,b:30,l:44};
   const cw=W-pad.l-pad.r, ch=H-pad.t-pad.b;
   const dark = document.body.classList.contains('dark-mode');
@@ -1363,9 +1402,25 @@ function toggleZone(f, el){
   });
   showToast(el.checked ? `💧 ${f} irrigation enabled` : `⏸ ${f} irrigation disabled`);
 }
+let irrigationTimer = null;
+function pauseAllIrrigation() {
+  if (irrigationTimer) { clearTimeout(irrigationTimer); irrigationTimer = null; }
+  document.querySelectorAll('#sec-irrigation .zone-card input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+  u('pump-status', 'PAUSED');
+  u('pump-sub', 'Manual pause active');
+  const ps = document.getElementById('pump-status');
+  if (ps) ps.style.color = 'var(--red)';
+  addActivityLog({
+    ts: formatTime(new Date()), type: 'Irrigation', typeTone: 'attempt',
+    desc: 'All irrigation zones paused manually', field: 'All', src: 'Manual', status: 'Paused', statusTone: 'warning'
+  });
+  showToast('⏸ All irrigation paused');
+}
+
 function startIrrigation(){
+  if (irrigationTimer) clearTimeout(irrigationTimer);
   const field=document.getElementById('irr-field').value;
-  const dur=document.getElementById('irr-dur').value;
+  const dur=Math.max(1, parseInt(document.getElementById('irr-dur').value, 10) || 30);
   u('pump-status','RUNNING'); u('pump-sub',`${field} · ${dur} min`);
   document.getElementById('pump-status').style.color='var(--amber)';
   addActivityLog({
@@ -1379,7 +1434,8 @@ function startIrrigation(){
     statusTone: 'warning',
   });
   showToast(`▶ Irrigation started — ${field} · ${dur} min`);
-  setTimeout(()=>{
+  irrigationTimer = setTimeout(()=>{
+    irrigationTimer = null;
     u('pump-status','IDLE'); u('pump-sub','Next run 06:00 AM');
     document.getElementById('pump-status').style.color='var(--green)';
     addActivityLog({
@@ -1393,8 +1449,217 @@ function startIrrigation(){
       statusTone: 'success',
     });
     showToast(`✅ Irrigation complete — ${field}`);
-  }, parseInt(dur)*1000);
+  }, Math.min(dur, 120)*1000);
 }
+
+/* ══════════════════════════════════════════════════
+   INVENTORY, SATELLITE PDF, SOIL & SETTINGS
+══════════════════════════════════════════════════ */
+function updateInventoryStats() {
+  const rows = [...document.querySelectorAll('#inv-tbody tr')];
+  const low = rows.filter(r => r.innerText.includes('Low Stock')).length;
+  const exp = rows.filter(r => r.innerText.includes('Exp. Soon')).length;
+  u('inv-low-count', low);
+  u('inv-total-count', rows.length);
+  u('inv-exp-count', exp);
+}
+
+function toggleAddInventoryBox() {
+  document.getElementById('inv-add-box')?.classList.toggle('show');
+}
+
+function addInventoryItem(ev) {
+  ev.preventDefault();
+  const name = document.getElementById('inv-new-name')?.value.trim();
+  const cat = document.getElementById('inv-new-cat')?.value || 'Fertilizer';
+  const qty = parseFloat(document.getElementById('inv-new-qty')?.value || '0');
+  const min = parseFloat(document.getElementById('inv-new-min')?.value || '0');
+  const unit = document.getElementById('inv-new-unit')?.value.trim() || 'kg';
+  if (!name) return;
+
+  const isLow = qty < min;
+  const tbody = document.getElementById('inv-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><strong>${escapeHtml(name)}</strong></td><td>${escapeHtml(cat)}</td>` +
+    `<td style="${isLow ? 'color:var(--red);font-weight:700' : ''}">${qty} ${escapeHtml(unit)}</td>` +
+    `<td>${escapeHtml(unit)}</td><td>${min} ${escapeHtml(unit)}</td><td>N/A</td>` +
+    `<td>${isLow ? '<span class="tbadge tbadge-denied">Low Stock</span>' : '<span class="tbadge" style="background:var(--green-pale);color:var(--green)">OK</span>'}</td>` +
+    `<td>${isLow ? `<a href="#" onclick="reorderItem(this,'${escapeHtml(name)}',${Math.max(min, qty + 10)},'${escapeHtml(unit)}');return false" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a>` : '—'}</td>`;
+  tbody.prepend(tr);
+  ev.target.reset();
+  document.getElementById('inv-new-unit').value = 'kg';
+  document.getElementById('inv-add-box')?.classList.remove('show');
+  updateInventoryStats();
+  addActivityLog({
+    ts: formatTime(new Date()), type: 'Inventory', typeTone: 'visit',
+    desc: `Added inventory item: ${name} (${qty} ${unit})`, field: 'Store', src: 'Manual', status: 'Recorded', statusTone: 'success'
+  });
+  showToast(`📦 Added ${name} (${qty} ${unit})`);
+}
+
+function reorderItem(linkEl, name, restockQty, unit) {
+  const tr = linkEl.closest('tr');
+  if (tr) {
+    const cells = tr.children;
+    cells[2].textContent = `${restockQty} ${unit}`;
+    cells[2].style.color = 'var(--green)';
+    cells[6].innerHTML = '<span class="tbadge" style="background:var(--green-pale);color:var(--green)">Ordered</span>';
+    cells[7].textContent = '✓ Queued';
+  }
+  updateInventoryStats();
+  addActivityLog({
+    ts: formatTime(new Date()), type: 'Inventory', typeTone: 'attempt',
+    desc: `Reorder placed for ${name} (${restockQty} ${unit})`, field: 'Store', src: 'Manual', status: 'Ordered', statusTone: 'success'
+  });
+  showToast(`🛒 Reorder placed for ${name} (${restockQty} ${unit})`);
+}
+
+function filterInventoryRows() {
+  const q = (document.getElementById('inv-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#inv-tbody tr').forEach(tr => {
+    tr.style.display = !q || tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function exportInventoryCsv() {
+  const rows = [['Item', 'Category', 'Stock', 'Unit', 'Min Level', 'Expiry', 'Status']];
+  document.querySelectorAll('#inv-tbody tr').forEach(tr => {
+    if (tr.style.display === 'none') return;
+    rows.push([...tr.children].slice(0, 7).map(td => td.innerText.trim()));
+  });
+  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `agri-inventory-${SESSION.farmId}-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  showToast('📄 Inventory CSV exported');
+}
+
+function downloadSatellitePdf() {
+  if (typeof window.downloadPdfReport === 'function') {
+    window.downloadPdfReport({
+      title: 'ISRO ResourceSat-2A — NDVI Satellite Report',
+      subtitle: `Farm ${SESSION.farmId} (${SESSION.area} ha) · Vegetation & Moisture Stress`,
+      filename: `agri-ndvi-report-${SESSION.farmId}-${new Date().toISOString().slice(0,10)}`,
+      meta: [
+        { label: 'Farm ID', value: SESSION.farmId },
+        { label: 'Coverage', value: `${SESSION.area} ha (100%)` },
+        { label: 'Avg NDVI', value: '0.74' }
+      ],
+      columns: ['Field', 'Crop', 'NDVI', 'Health Band', 'Action'],
+      rows: [
+        ['Field 1', 'Rice', '0.82', 'High (>0.8)', 'Maintain current schedule'],
+        ['Field 4', 'Turmeric', '0.78', 'Good (0.7-0.8)', 'Nominal growth'],
+        ['Field 6', 'Banana', '0.63', 'Moderate (0.5-0.7)', 'Monitor leaf spot risk'],
+        ['Field 3', 'Coconut', '0.41', 'Stressed (<0.5)', 'Immediate drip irrigation']
+      ]
+    });
+    showToast('📄 NDVI Satellite PDF downloaded');
+  }
+}
+
+function submitSoilTest() {
+  const field = document.getElementById('soil-field')?.value || 'Field 1';
+  const testType = document.getElementById('soil-test-type')?.value || 'Full N-P-K + pH';
+  const lab = document.getElementById('soil-lab')?.value || 'KAU Lab';
+  const date = document.getElementById('soil-date')?.value || 'Next available slot';
+  addActivityLog({
+    ts: formatTime(new Date()), type: 'Soil Report', typeTone: 'visit',
+    desc: `Soil test scheduled (${testType}) at ${lab} for ${date}`, field, src: 'Manual', status: 'Scheduled', statusTone: 'success'
+  });
+  showToast(`📩 Soil test scheduled for ${field} (${lab})`);
+}
+
+const FARM_SETTINGS_KEY = 'agri_farm_settings';
+function loadFarmSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FARM_SETTINGS_KEY) || 'null');
+    if (!saved) return;
+    if (saved.sensor) {
+      if (saved.sensor.interval) document.getElementById('sen-interval').value = saved.sensor.interval;
+      if (saved.sensor.moist) document.getElementById('sen-moist').value = saved.sensor.moist;
+      if (saved.sensor.temp) document.getElementById('sen-temp').value = saved.sensor.temp;
+    }
+    if (saved.profile) {
+      if (saved.profile.farmName) document.getElementById('set-farmname').value = saved.profile.farmName;
+      if (saved.profile.district) { document.getElementById('set-district').value = saved.profile.district; SESSION.district = saved.profile.district; }
+      if (saved.profile.area) { document.getElementById('set-area').value = saved.profile.area; SESSION.area = saved.profile.area; }
+      if (saved.profile.crops) { document.getElementById('set-crops').value = saved.profile.crops; SESSION.crops = saved.profile.crops; }
+      u('hdr-area', SESSION.area + ' ha');
+      u('crop-area', SESSION.area + ' ha');
+    }
+    if (saved.notifs) {
+      Object.entries(saved.notifs).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!val;
+      });
+    }
+  } catch (e) {}
+}
+
+function readFarmSettingsStore() {
+  try { return JSON.parse(localStorage.getItem(FARM_SETTINGS_KEY) || '{}') || {}; }
+  catch (e) { return {}; }
+}
+
+function saveSensorSettings() {
+  const store = readFarmSettingsStore();
+  store.sensor = {
+    interval: document.getElementById('sen-interval')?.value,
+    moist: document.getElementById('sen-moist')?.value,
+    temp: document.getElementById('sen-temp')?.value
+  };
+  localStorage.setItem(FARM_SETTINGS_KEY, JSON.stringify(store));
+  showToast('✅ Sensor settings saved!');
+}
+
+function saveFarmProfile() {
+  const store = readFarmSettingsStore();
+  store.profile = {
+    farmName: document.getElementById('set-farmname')?.value,
+    district: document.getElementById('set-district')?.value,
+    area: document.getElementById('set-area')?.value,
+    crops: document.getElementById('set-crops')?.value
+  };
+  localStorage.setItem(FARM_SETTINGS_KEY, JSON.stringify(store));
+  if (store.profile.area) {
+    SESSION.area = store.profile.area;
+    u('hdr-area', SESSION.area + ' ha');
+    u('crop-area', SESSION.area + ' ha');
+  }
+  showToast('✅ Farm profile saved!');
+}
+
+function updateFarmPassword() {
+  const cur = document.getElementById('pw-current')?.value || '';
+  const nw = document.getElementById('pw-new')?.value || '';
+  const cf = document.getElementById('pw-confirm')?.value || '';
+  if (!cur || !nw) { showToast('⚠ Enter current and new password'); return; }
+  if (nw.length < 6) { showToast('⚠ New password must be at least 6 characters'); return; }
+  if (nw !== cf) { showToast('⚠ New passwords do not match'); return; }
+  document.getElementById('pw-current').value = '';
+  document.getElementById('pw-new').value = '';
+  document.getElementById('pw-confirm').value = '';
+  addActivityLog({
+    ts: formatTime(new Date()), type: 'Security', typeTone: 'visit',
+    desc: 'Account access key updated from Settings', field: '—', src: 'Profile', status: 'Updated', statusTone: 'success'
+  });
+  showToast('🔒 Password updated!');
+}
+
+function saveNotifPrefs() {
+  const ids = ['pref-sms','pref-wa','pref-email','pref-push','pref-irr','pref-pest','pref-wx','pref-mkt','pref-sec'];
+  const store = readFarmSettingsStore();
+  store.notifs = {};
+  ids.forEach(id => { const el = document.getElementById(id); if (el) store.notifs[id] = el.checked; });
+  localStorage.setItem(FARM_SETTINGS_KEY, JSON.stringify(store));
+  showToast('✅ Notification preferences saved!');
+}
+
+updateInventoryStats();
+loadFarmSettings();
 
 /* ══════════════════════════════════════════════════
    AI ADVISOR
