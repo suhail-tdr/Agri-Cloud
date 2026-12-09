@@ -22,6 +22,7 @@
   <div class="topbar-right">
     <div><span class="ui-label">NODE:</span> AGRI-CLUSTER-07</div>
     <div><span class="ui-label">PORT:</span> <span class="ui-amber">8888</span></div>
+    <span class="tcp-status-pill" id="tcp-feed-pill" title="Python honeypot JSON feed on port 8889">TCP FEED: LOCAL</span>
     <div id="clock-top" class="ui-clock">--:--:--</div>
     <div class="live-badge"><div class="pulse-dot"></div>LIVE</div>
   </div>
@@ -33,10 +34,14 @@
     <div>
       <div class="hero-kicker">AGRICULTURE THREAT INTELLIGENCE</div>
       <h1 class="hero-title">Honeypot Dashboard</h1>
-      <p class="hero-copy">Monitor active connections, measure attack pressure, and export a clean trail of activity with one click.</p>
+      <p class="hero-copy">Monitor active connections, measure attack pressure, inspect source threat origins, and export activity trails in CSV or PDF.</p>
     </div>
     <div class="hero-actions">
-      <button class="open-trap-btn compact" onclick="openTrap()">▶ OPEN MONITORING</button>
+      <div class="hero-btn-row">
+        <a class="nav-pill-link" href="server-data.html">SERVER DATA</a>
+        <a class="nav-pill-link" href="fake-page.html" target="_blank">OPEN TRAP ↗</a>
+        <button class="open-trap-btn compact" onclick="openTrap()">▶ OPEN MONITORING</button>
+      </div>
       <div class="hero-meta">
         <span class="hero-chip">LIVE FEED</span>
         <span class="hero-chip amber">CSV EXPORT</span>
@@ -86,6 +91,17 @@
         </div>
       </div>
       <div class="panel-body panel-body-compact">
+        <div class="log-toolbar">
+          <input class="log-search" id="log-search" type="search" placeholder="Filter by IP, operator, or event..." oninput="setLogSearch(this.value)">
+          <div class="log-filter-tabs" role="tablist" aria-label="Filter connection events">
+            <button class="log-filter-btn active" type="button" onclick="setLogFilter('ALL', this)">ALL</button>
+            <button class="log-filter-btn" type="button" onclick="setLogFilter('DENIED', this)">DENIED</button>
+            <button class="log-filter-btn" type="button" onclick="setLogFilter('SQLi', this)">SQLi</button>
+            <button class="log-filter-btn" type="button" onclick="setLogFilter('ATTEMPT', this)">ATTEMPT</button>
+            <button class="log-filter-btn" type="button" onclick="setLogFilter('VISIT', this)">VISIT</button>
+          </div>
+          <span class="log-filter-count" id="log-filter-count">0 / 0</span>
+        </div>
         <div class="log-scroll">
           <table class="log-table">
             <thead><tr>
@@ -93,10 +109,11 @@
               <th>TIMESTAMP</th>
               <th>EVENT</th>
               <th>OPERATOR ID</th>
+              <th>SOURCE IP</th>
               <th>STATUS</th>
             </tr></thead>
             <tbody id="log-body">
-              <tr><td colspan="5" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>
+              <tr><td colspan="6" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>
             </tbody>
           </table>
         </div>
@@ -197,6 +214,8 @@
   let ipStats = {};
   let selectedIP = null;
   let rowCounter = 0;
+  let logFilterType = 'ALL';
+  let logSearchQuery = '';
 
   // ── IP GEO DATABASE & MAP ────────────────────────────────
   const MAP_W = 800;
@@ -535,6 +554,7 @@
     hideMapTooltip();
     updateMap();
     updateIPList();
+    renderTable();
   }
 
   function toggleCountryFilter(cc) {
@@ -545,6 +565,7 @@
     }
     updateMap();
     updateIPList();
+    renderTable();
   }
 
   function selectIP(ip) {
@@ -552,6 +573,7 @@
     selectedIP = selectedIP === ip ? null : ip;
     updateMap();
     updateIPList();
+    renderTable();
     if (selectedIP && ipStats[selectedIP]) {
       const stat = ipStats[selectedIP];
       showMapTooltip(selectedIP, stat, project(stat.geo.lat, stat.geo.lng));
@@ -708,22 +730,76 @@
   }
 
   // ── RENDER TABLE ─────────────────────────────────────────
+  function showDashToast(msg, variant = '') {
+    let wrap = document.getElementById('dash-toast-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'dash-toast-wrap';
+      wrap.className = 'dash-toast-wrap';
+      document.body.appendChild(wrap);
+    }
+    const toast = document.createElement('div');
+    toast.className = `dash-toast${variant ? ' ' + variant : ''}`;
+    toast.textContent = msg;
+    wrap.appendChild(toast);
+    setTimeout(() => toast.remove(), 3200);
+  }
+
+  function setLogFilter(type, btn) {
+    logFilterType = type;
+    document.querySelectorAll('.log-filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderTable();
+  }
+
+  function setLogSearch(val) {
+    logSearchQuery = String(val || '').trim().toLowerCase();
+    renderTable();
+  }
+
+  function matchesLogFilter(entry) {
+    if (logFilterType === 'DENIED' && !['ACCESS_DENIED', 'HONEYPOT_REDIRECT'].includes(entry.event)) return false;
+    if (logFilterType === 'SQLi' && entry.event !== 'SQL_INJECTION_DETECTED') return false;
+    if (logFilterType === 'ATTEMPT' && !['LOGIN_ATTEMPT', 'HONEYPOT_HIT'].includes(entry.event)) return false;
+    if (logFilterType === 'VISIT' && entry.event !== 'PAGE_VISIT') return false;
+    if (logSearchQuery) {
+      const hay = `${entry.ts} ${entry.event} ${entry.user} ${entry.ip}`.toLowerCase();
+      if (!hay.includes(logSearchQuery)) return false;
+    }
+    return true;
+  }
+
   function renderTable() {
     const tbody = document.getElementById('log-body');
+    const countEl = document.getElementById('log-filter-count');
+    const filtered = logs.filter(matchesLogFilter);
+    if (countEl) countEl.textContent = `${filtered.length} / ${logs.length}`;
+
     if (logs.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>';
       return;
     }
-    tbody.innerHTML = logs.slice(0, 30).map((e, i) => {
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">NO EVENTS MATCH CURRENT FILTER</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.slice(0, 50).map((e, i) => {
       const meta = getEventMeta(e.event);
-      return `<tr class="${i === 0 ? 'new-entry' : ''}">
+      const isSelectedIp = selectedIP && e.ip === selectedIP;
+      const safeIp = escapeHtml(e.ip || '—');
+      return `<tr class="${i === 0 ? 'new-entry' : ''}${isSelectedIp ? ' selected-ip-row' : ''}">
         <td style="color:var(--text-dim)">${e.id.toString().padStart(3,'0')}</td>
         <td style="color:var(--text-dim)">${escapeHtml(e.ts)}</td>
         <td>${meta.badge}</td>
         <td>${escapeHtml(e.user)}</td>
+        <td>${e.ip ? `<span class="log-row-ip" data-ip="${safeIp}" title="Click to focus IP on threat map">${safeIp}</span>` : '—'}</td>
         <td style="color:${meta.color}">${meta.status}</td>
       </tr>`;
     }).join('');
+
+    tbody.querySelectorAll('.log-row-ip').forEach(el => {
+      el.addEventListener('click', () => selectIP(el.dataset.ip));
+    });
   }
 
   function csvEscape(value) {
@@ -748,6 +824,7 @@
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+    showDashToast(`CSV EXPORTED (${logs.length} EVENTS)`);
   }
 
   function buildDashboardPdfOptions() {
@@ -791,10 +868,12 @@
 
   function printPdfReportView() {
     window.printPdfReport(buildDashboardPdfOptions());
+    showDashToast('PRINT DIALOG OPENED FOR PDF');
   }
 
   function downloadPdfReportView() {
     window.downloadPdfReport(buildDashboardPdfOptions());
+    showDashToast('PDF REPORT DOWNLOADED');
   }
 
   // ── UPDATE STATS ─────────────────────────────────────────
@@ -888,17 +967,24 @@
   function pollServerLogs() {
     if (serverPollPending) return;
     serverPollPending = true;
+    const pill = document.getElementById('tcp-feed-pill');
     fetch(SERVER_FEED_URL)
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
-        if (!data || !Array.isArray(data.logs)) return;
+        if (!data || !Array.isArray(data.logs)) {
+          if (pill) { pill.classList.remove('online'); pill.textContent = 'TCP FEED: LOCAL'; }
+          return;
+        }
+        if (pill) { pill.classList.add('online'); pill.textContent = `TCP 8889: LIVE (${data.logs.length})`; }
         data.logs.forEach(entry => {
           if (!entry.id || seenServerIds.has(entry.id)) return;
           seenServerIds.add(entry.id);
           addEntry(entry.event || 'ACCESS_DENIED', entry.user || 'TCP-PROBE', entry.ip, entry.ts);
         });
       })
-      .catch(() => {})
+      .catch(() => {
+        if (pill) { pill.classList.remove('online'); pill.textContent = 'TCP FEED: LOCAL'; }
+      })
       .finally(() => { serverPollPending = false; });
   }
 
@@ -923,18 +1009,20 @@
     localStorage.setItem('honeypot_logs', JSON.stringify(all));
 
     addEntry('PAGE_VISIT', '—', attackIP);
+    showDashToast(`SIMULATED PROBE: ${attackIP} (${user})`, 'amber');
     setTimeout(() => { addEntry('LOGIN_ATTEMPT', user, attackIP); }, 400);
     setTimeout(() => { addEntry('ACCESS_DENIED', user, attackIP); }, 800);
   }
 
   // ── CLEAR LOGS ────────────────────────────────────────────
   function clearLogs() {
-    logs = []; ipCounts = {}; ipStats = {}; selectedIP = null; rowCounter = 0; simIPIdx = 0;
+    logs = []; ipCounts = {}; ipStats = {}; selectedIP = null; selectedCountryFilter = null; rowCounter = 0; simIPIdx = 0;
     seenLocalKeys.clear();
     seenServerIds.clear();
     localStorage.removeItem('honeypot_logs');
     fetch('http://127.0.0.1:8889/api/clear', { method: 'POST' }).catch(() => {});
     renderTable(); updateStats(); updateGauge(); updateIPList(); updateMap();
+    showDashToast('ALL HONEYPOT LOGS CLEARED', 'red');
   }
 
   // ── OPEN TRAP ─────────────────────────────────────────────

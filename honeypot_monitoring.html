@@ -29,6 +29,7 @@
     <button class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
     <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
     <button class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
+    <button class="ctrl-btn" onclick="simulateTrapEvent()">SIM TRAP</button>
     <button class="ctrl-btn danger" onclick="clearAll()">CLEAR</button>
     <a href="fake-page.html" target="_blank" class="ctrl-btn">OPEN TRAP ↗</a>
   </div>
@@ -38,10 +39,13 @@
   <div>
     <div class="hero-kicker">AGRICULTURE THREAT INTELLIGENCE</div>
     <h1 class="hero-title">Visitor Activity Monitor</h1>
-    <p class="hero-copy">Track attacks in real time, inspect the fingerprint trail, and export the active feed whenever you need a clean CSV.</p>
+    <p class="hero-copy">Track attacker behavior inside the decoy cluster in real time, filter high-risk actions, inspect fingerprints, and export feeds cleanly.</p>
   </div>
   <div class="hero-actions">
-    <button class="open-trap-btn compact" onclick="openDashboard()">← OPEN DASHBOARD</button>
+    <div class="hero-btn-row">
+      <a class="nav-pill-link" href="server-data.html">SERVER DATA</a>
+      <button class="open-trap-btn compact" onclick="openDashboard()">← OPEN DASHBOARD</button>
+    </div>
     <div class="hero-meta">
       <span class="hero-chip">LIVE FEED</span>
       <span class="hero-chip amber">EMAIL ALERTS</span>
@@ -108,19 +112,19 @@
       <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
     </div>
 
-    <div class="sb-head" style="margin-top:.25rem">Sections Visited</div>
+    <div class="sb-head" style="margin-top:.25rem">Sections Visited (Click Filter)</div>
     <div class="sec-list">
-      <div class="sec-row" id="rs-db">      <span class="si">🗃️</span>DB Config       <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-api">     <span class="si">🔑</span>API Keys        <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-access">  <span class="si">🔐</span>Access Logs     <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-users">   <span class="si">👥</span>User Records    <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-env">     <span class="si">🌐</span>Env Variables   <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-backup">  <span class="si">💾</span>Backup Status   <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-network">   <span class="si">📶</span>Network / Ports <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-iot">       <span class="si">📡</span>IoT Gateways    <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-endpoints"> <span class="si">🔗</span>Internal APIs   <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-ssh">       <span class="si">🛡️</span>SSH &amp; WireGuard <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-terminal">  <span class="si">💻</span>Live Terminal   <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-db" data-section="DB Config" onclick="toggleSectionFilter(this.dataset.section)">          <span class="si">🗃️</span>DB Config       <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-api" data-section="API Keys" onclick="toggleSectionFilter(this.dataset.section)">          <span class="si">🔑</span>API Keys        <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-access" data-section="Access Logs" onclick="toggleSectionFilter(this.dataset.section)">    <span class="si">🔐</span>Access Logs     <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-users" data-section="User Records" onclick="toggleSectionFilter(this.dataset.section)">    <span class="si">👥</span>User Records    <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-env" data-section="Env Variables" onclick="toggleSectionFilter(this.dataset.section)">     <span class="si">🌐</span>Env Variables   <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-backup" data-section="Backup Status" onclick="toggleSectionFilter(this.dataset.section)">  <span class="si">💾</span>Backup Status   <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-network" data-section="Network / Ports" onclick="toggleSectionFilter(this.dataset.section)"><span class="si">📶</span>Network / Ports <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-iot" data-section="IoT Gateways" onclick="toggleSectionFilter(this.dataset.section)">       <span class="si">📡</span>IoT Gateways    <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-endpoints" data-section="Internal APIs" onclick="toggleSectionFilter(this.dataset.section)"><span class="si">🔗</span>Internal APIs   <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-ssh" data-section="SSH & WireGuard" onclick="toggleSectionFilter(this.dataset.section)">   <span class="si">🛡️</span>SSH &amp; WireGuard <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-terminal" data-section="Live Terminal" onclick="toggleSectionFilter(this.dataset.section)"><span class="si">💻</span>Live Terminal   <span class="si-chk"></span></div>
     </div>
 
   </aside>
@@ -130,7 +134,22 @@
     <div class="feed-wrap">
       <div class="panel-head">
         <span>▶ REAL-TIME ACTIVITY FEED</span>
-        <div><span id="feed-count">0</span> EVENTS LOGGED</div>
+        <div class="feed-head-right">
+          <button class="ctrl-btn" id="pause-feed-btn" type="button" onclick="togglePauseFeed()">⏸ PAUSE FEED</button>
+          <div><span id="feed-count">0</span> EVENTS LOGGED</div>
+        </div>
+      </div>
+      <div class="feed-toolbar">
+        <input class="feed-search" id="feed-search" type="search" placeholder="Search activity, copied text, section, or browser..." oninput="setFeedSearch(this.value)">
+        <div class="feed-filter-tabs" role="tablist" aria-label="Filter monitoring events">
+          <button class="feed-filter-btn active" type="button" onclick="setFeedTypeFilter('ALL', this)">ALL</button>
+          <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('RISK', this)">HIGH RISK</button>
+          <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('copy', this)">COPIES</button>
+          <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('section', this)">SECTIONS</button>
+          <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('click', this)">CLICKS</button>
+          <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('scroll', this)">SCROLL</button>
+        </div>
+        <span class="feed-visible-count" id="feed-visible-count">0 / 0 SHOWN</span>
       </div>
       <div class="feed-thead">
         <div></div>
@@ -238,6 +257,7 @@
 const FAKE_KEY = 'fp_fake_logs';
 let lastCount=0, riskScore=0, totalEvents=0, totalClicks=0, totalCopies=0, totalSecs=0;
 let sectionsHit=new Set(), firstTs=null, feedInited=false, timerRunning=false;
+let feedEntries = [], feedPaused = false, feedFilterType = 'ALL', feedSearchQuery = '', activeSectionFilter = null;
 
 // Clock
 setInterval(()=>{ document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN',{hour12:true}).replace(/\b(am|pm)\b/i, m => m.toUpperCase()); },1000);
@@ -339,18 +359,96 @@ function buildItem(e){
   return div;
 }
 
-function processEntry(e, prepend){
-  const feed=document.getElementById('feed');
-  const empty=feed.querySelector('.empty'); if(empty) empty.remove();
+function matchesFeedFilter(e) {
+  const type = e.type || 'visit';
+  if (feedFilterType === 'RISK' && !['copy', 'shortcut', 'print', 'select', 'rightclick', 'exit'].includes(type)) return false;
+  if (!['ALL', 'RISK'].includes(feedFilterType) && type !== feedFilterType) return false;
+  if (activeSectionFilter) {
+    const haySec = `${e.section || ''} ${e.activity || ''}`;
+    if (!haySec.includes(activeSectionFilter)) return false;
+  }
+  if (feedSearchQuery) {
+    const hay = `${e.ts || ''} ${type} ${e.activity || ''} ${e.section || ''} ${e.browser || ''} ${e.os || ''} ${e.user || ''}`.toLowerCase();
+    if (!hay.includes(feedSearchQuery)) return false;
+  }
+  return true;
+}
 
-  const item=buildItem(e);
-  if(prepend) feed.insertBefore(item,feed.firstChild);
-  else        feed.appendChild(item);
-  while(feed.children.length>150) feed.removeChild(feed.lastChild);
+function renderFeed() {
+  const feed = document.getElementById('feed');
+  const visEl = document.getElementById('feed-visible-count');
+  if (!feed) return;
+  if (feedEntries.length === 0) {
+    if (visEl) visEl.textContent = '0 / 0 SHOWN';
+    feed.innerHTML = `<div class="empty"><span class="big">👁️</span>Open <strong style="color:var(--green)">fake-page.html</strong> in a new tab —<br>every sidebar click, scroll, section view,<br>text selection and copy appears here live.<br><br><a href="fake-page.html" target="_blank">OPEN TRAP PAGE ↗</a></div>`;
+    return;
+  }
+  const filtered = feedEntries.filter(matchesFeedFilter);
+  if (visEl) visEl.textContent = `${filtered.length} / ${feedEntries.length} SHOWN`;
+  feed.innerHTML = '';
+  if (filtered.length === 0) {
+    feed.innerHTML = `<div class="empty"><span class="big">🔎</span>No events match the active filter.<br><br><a href="#" onclick="resetFeedFilters();return false">RESET FILTERS</a></div>`;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  filtered.slice(0, 150).forEach(entry => frag.appendChild(buildItem(entry)));
+  feed.appendChild(frag);
+}
+
+function setFeedTypeFilter(type, btn) {
+  feedFilterType = type;
+  document.querySelectorAll('.feed-filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderFeed();
+}
+
+function setFeedSearch(val) {
+  feedSearchQuery = String(val || '').trim().toLowerCase();
+  renderFeed();
+}
+
+function toggleSectionFilter(secName) {
+  activeSectionFilter = activeSectionFilter === secName ? null : secName;
+  document.querySelectorAll('.sec-row').forEach(r => {
+    r.classList.toggle('filter-active', !!activeSectionFilter && r.dataset.section === activeSectionFilter);
+  });
+  renderFeed();
+}
+
+function resetFeedFilters() {
+  feedFilterType = 'ALL';
+  feedSearchQuery = '';
+  activeSectionFilter = null;
+  const searchInput = document.getElementById('feed-search');
+  if (searchInput) searchInput.value = '';
+  document.querySelectorAll('.feed-filter-btn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
+  document.querySelectorAll('.sec-row').forEach(r => r.classList.remove('filter-active'));
+  renderFeed();
+}
+
+function togglePauseFeed() {
+  feedPaused = !feedPaused;
+  const btn = document.getElementById('pause-feed-btn');
+  if (btn) {
+    btn.classList.toggle('paused', feedPaused);
+    btn.textContent = feedPaused ? '▶ RESUME FEED' : '⏸ PAUSE FEED';
+  }
+  if (!feedPaused) renderFeed();
+  showToast(feedPaused ? 'a' : 'g', feedPaused ? 'FEED PAUSED' : 'FEED RESUMED', feedPaused ? 'Incoming events continue recording in background' : 'Feed display synchronized', 2800);
+}
+
+function processEntry(e, prepend){
+  if (prepend) feedEntries.unshift(e);
+  else feedEntries.push(e);
+  if (feedEntries.length > 300) feedEntries.length = 300;
+  set('feed-count', feedEntries.length);
+
+  if (!feedPaused) {
+    renderFeed();
+  }
 
   totalEvents++;
   set('s-total',totalEvents); set('c-total',totalEvents);
-  set('feed-count',feed.children.length);
 
   const type=e.type||'visit';
   if(type==='click'){ totalClicks++; set('s-clicks',totalClicks); set('c-clicks',totalClicks); }
@@ -398,7 +496,7 @@ function poll(){
       feedInited=true;
       [...saved].reverse().forEach(e=>{
         seenTrapKeys.add(makeTrapKey(e));
-        processEntry(e,false);
+        processEntry(e,true);
       });
       lastCount=saved.length; return;
     }
@@ -414,7 +512,7 @@ function poll(){
         processEntry(e,true);
       });
       lastCount=saved.length;
-      document.getElementById('feed').scrollTop=0;
+      if(!feedPaused) document.getElementById('feed').scrollTop=0;
     }
   }catch(e){}
 }
@@ -423,17 +521,51 @@ poll(); setInterval(poll,800);
 function clearAll(){
   localStorage.removeItem(FAKE_KEY);
   seenTrapKeys.clear();
+  feedEntries = [];
   lastCount=0; feedInited=false; riskScore=0;
   totalEvents=0; totalClicks=0; totalCopies=0; totalSecs=0;
   sectionsHit.clear(); firstTs=null; timerRunning=false;
   ['s-total','s-clicks','s-copies','s-risk','c-total','c-clicks','c-copies','c-secs'].forEach(id=>set(id,0));
   ['fp-browser','fp-os','fp-device','fp-screen','fp-tz','fp-lang','fp-timer','fp-last'].forEach(id=>set(id,'—'));
   set('feed-count',0);
-  document.getElementById('feed').innerHTML=`<div class="empty"><span class="big">🗑️</span>Cleared. Open the trap page again to begin.<br><br><a href="fake-page.html" target="_blank">OPEN TRAP PAGE ↗</a></div>`;
-  document.querySelectorAll('.sec-row').forEach(r=>{ r.classList.remove('scrolled','clicked'); r.querySelector('.si-chk').textContent=''; });
+  renderFeed();
+  document.querySelectorAll('.sec-row').forEach(r=>{ r.classList.remove('scrolled','clicked','filter-active'); r.querySelector('.si-chk').textContent=''; });
+  activeSectionFilter = null;
   const fill=document.getElementById('risk-fill'), tag=document.getElementById('risk-tag');
   if(fill){ fill.style.width='0'; fill.style.background='var(--green)'; }
   if(tag){  tag.style.background='var(--gdim)'; tag.style.color='var(--green)'; tag.textContent='LOW'; }
+  showToast('r','🗑️ MONITOR CLEARED','All recorded trap events cleared',3000);
+}
+
+function simulateTrapEvent() {
+  const nowStr = new Date().toLocaleString('en-IN', { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase());
+  const samples = [
+    { type: 'section', section: 'API Keys', activity: 'Opened API Keys section in AGRI-CLUSTER-07' },
+    { type: 'copy', section: 'API Keys', activity: 'Copied data: sk_live_agri_98f2c1a04d9e' },
+    { type: 'click', section: 'Live Terminal', activity: 'Clicked Live Terminal and ran: cat .env' }
+  ];
+  let all = [];
+  try { all = JSON.parse(localStorage.getItem(FAKE_KEY) || '[]'); } catch { all = []; }
+  const pick = samples[Math.floor(Math.random() * samples.length)];
+  const ev = {
+    id: `sim-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    ts: nowStr,
+    type: pick.type,
+    section: pick.section,
+    activity: pick.activity,
+    browser: 'Chrome',
+    os: 'Windows',
+    device: 'Desktop',
+    screen: '1920×1080',
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata',
+    lang: navigator.language || 'en-US',
+    user: 'admin (trap)'
+  };
+  all.unshift(ev);
+  if (all.length > 200) all.length = 200;
+  localStorage.setItem(FAKE_KEY, JSON.stringify(all));
+  poll();
+  showToast('a', '🧪 TRAP EVENT SIMULATED', pick.activity, 3200);
 }
 
 // ── EMAIL ALERT SYSTEM ──
@@ -532,7 +664,7 @@ function showToast(cls,title,msg,duration=4000){
   const t=document.createElement('div'); t.className='toast '+cls;
   const icon=cls==='g'?'✅':cls==='r'?'❌':'⚠️';
   t.innerHTML=`<div style="font-size:1rem;flex-shrink:0;margin-top:1px">${icon}</div>
-    <div class="toast-body"><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div>
+    <div class="toast-body"><div class="toast-title">${escapeMonHtml(title)}</div><div class="toast-msg">${escapeMonHtml(msg)}</div></div>
     <button class="toast-close" onclick="removeToast(this.parentElement)">✕</button>`;
   wrap.appendChild(t); setTimeout(()=>removeToast(t),duration);
 }

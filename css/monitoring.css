@@ -193,6 +193,21 @@ body::before {
   border: 1px solid var(--border);
   box-shadow: 0 14px 34px rgba(0,0,0,0.18);
 }
+.hero-btn-row { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; justify-content: flex-end; }
+.nav-pill-link {
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 1.4px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(0,207,255,0.28);
+  background: rgba(0,207,255,0.06);
+  color: var(--blue);
+  transition: all 0.2s ease;
+}
+.nav-pill-link:hover { border-color: var(--blue); background: rgba(0,207,255,0.16); color: #ffffff; }
+.ctrl-btn.paused { border-color: rgba(255,170,0,0.6); color: var(--amber); background: rgba(255,170,0,0.12); }
+
 .stat-card {
   background: linear-gradient(180deg, rgba(7,32,17,0.98), rgba(0,20,8,0.96));
   border-right: 1px solid var(--border);
@@ -203,13 +218,6 @@ body::before {
 }
 .stat-card:last-child { border-right: none; }
 .stat-card:hover { transform: translateY(-1px); }
-.stat-card {
-  background: var(--panel); border-right: 1px solid var(--border);
-  border-top: 2px solid transparent; padding: 1rem 1.5rem;
-  position: relative; overflow: hidden;
-  transition: border-color 0.3s;
-}
-.stat-card:last-child { border-right: none; }
 .stat-card::after {
   content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 40px;
   background: linear-gradient(transparent, rgba(0,255,106,0.02));
@@ -300,9 +308,11 @@ body::before {
   display: flex; align-items: center; gap: .5rem; height: 22px; padding: 0 .5rem;
   min-width: 0;
   font-family: var(--mono); font-size: .5rem; color: var(--text-dim);
-  margin-bottom: 1px; border: 1px solid transparent; transition: all .3s;
-  letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 1px; border: 1px solid transparent; transition: all .25s;
+  letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
 }
+.sec-row:hover { border-color: rgba(0,255,106,0.28); color: var(--text); }
+.sec-row.filter-active { border-color: var(--blue); box-shadow: inset 2px 0 0 var(--blue); color: #ffffff; }
 
 .sec-row.scrolled { color: var(--amber); background: var(--adim); border-color: rgba(255,170,0,0.2); }
 .sec-row.clicked  { color: var(--green); background: var(--gdim); border-color: rgba(0,255,106,0.2); }
@@ -314,14 +324,45 @@ body::before {
 
 /* Panel head */
 .panel-head {
-  padding: .72rem 1.25rem;
+  padding: .68rem 1.25rem;
   border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
   font-family: var(--mono); font-size: .6rem;
-  color: var(--text-dim); letter-spacing: 3px; text-transform: uppercase;
+  color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase;
   background: rgba(0,15,6,0.98); flex-shrink: 0;
 }
 .panel-head span { color: var(--green); }
+.feed-head-right { display: inline-flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+
+.feed-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; flex-wrap: wrap;
+  padding: 0.55rem 1.25rem;
+  border-bottom: 1px solid rgba(0,255,106,0.1);
+  background: rgba(2,16,8,0.85);
+  flex-shrink: 0;
+}
+.feed-search {
+  flex: 1; min-width: 180px;
+  background: rgba(0,22,10,0.9);
+  border: 1px solid rgba(0,255,106,0.22);
+  color: var(--text);
+  font-family: var(--mono); font-size: 0.62rem;
+  padding: 0.36rem 0.65rem;
+  outline: none;
+}
+.feed-search:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(0,255,106,0.12); }
+.feed-search::placeholder { color: var(--text-dim); }
+.feed-filter-tabs { display: inline-flex; gap: 3px; flex-wrap: wrap; }
+.feed-filter-btn {
+  background: transparent;
+  border: 1px solid rgba(0,255,106,0.18);
+  color: var(--text-dim);
+  font-family: var(--mono); font-size: 0.52rem; letter-spacing: 0.8px;
+  padding: 0.28rem 0.55rem; cursor: pointer; transition: all 0.15s ease;
+}
+.feed-filter-btn:hover { color: var(--green); border-color: rgba(0,255,106,0.42); }
+.feed-filter-btn.active { background: rgba(0,255,106,0.16); color: var(--green); border-color: var(--green); }
+.feed-visible-count { font-family: var(--mono); font-size: 0.52rem; color: var(--text-dim); letter-spacing: 0.8px; }
 
 /* Feed */
 .feed-wrap {
