@@ -31,14 +31,18 @@ def _load_existing_logs():
     global _event_seq
     if not os.path.exists(LOG_FILE):
         return
-    pattern = re.compile(
+    tcp_pattern = re.compile(
         r"^\[(?P<ts>[^\]]+)\]\s+CONNECTION ATTEMPT\s+\|\s+IP:\s+(?P<ip>\S+)\s+\|\s+Port:\s+(?P<port>\d+)"
+    )
+    web_pattern = re.compile(
+        r"^\[(?P<ts>[^\]]+)\]\s+WEB EVENT\s+\|\s+IP:\s+(?P<ip>\S+)\s+\|\s+Event:\s+(?P<event>\S+)\s+\|\s+User:\s+(?P<user>[^|]+)"
     )
     loaded = []
     try:
         with open(LOG_FILE, "r", encoding="utf-8", errors="replace") as f:
             for line in f:
-                m = pattern.match(line.strip())
+                stripped = line.strip()
+                m = tcp_pattern.match(stripped)
                 if m:
                     _event_seq += 1
                     loaded.append({
@@ -49,6 +53,19 @@ def _load_existing_logs():
                         "port": int(m.group("port")),
                         "user": "TCP-PROBE",
                         "source": "honeypot.py",
+                    })
+                    continue
+                wm = web_pattern.match(stripped)
+                if wm:
+                    _event_seq += 1
+                    loaded.append({
+                        "id": f"web-{_event_seq}",
+                        "ts": wm.group("ts"),
+                        "event": wm.group("event"),
+                        "ip": wm.group("ip"),
+                        "port": HTTP_PORT,
+                        "user": wm.group("user").strip(),
+                        "source": "browser",
                     })
     except Exception as e:
         print(f"[WARN] Could not preload {LOG_FILE}: {e}")
@@ -113,6 +130,42 @@ def log_connection(ip_address, port, timestamp):
             del _recent_logs[:-MAX_MEMORY_LOGS]
 
 
+def log_web_event(event, user, ip_address, details=""):
+    """Persist browser telemetry / trap event to LOG_FILE and _recent_logs."""
+    global _event_seq
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    clean_event = re.sub(r"[^A-Za-z0-9_.-]", "_", str(event or "PAGE_VISIT"))[:48]
+    clean_user = str(user or "—").replace("\r", " ").replace("\n", " ").replace("|", "/")[:48]
+    clean_ip = str(ip_address or "127.0.0.1").replace("\r", "").replace("\n", "")[:64]
+    clean_details = str(details or "").replace("\r", " ").replace("\n", " ")[:120]
+
+    log_entry = (
+        f"[{timestamp}] "
+        f"WEB EVENT | "
+        f"IP: {clean_ip:20s} | "
+        f"Event: {clean_event} | "
+        f"User: {clean_user}"
+        f"{(' | ' + clean_details) if clean_details else ''}\n"
+    )
+    with _log_lock:
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(log_entry)
+        _event_seq += 1
+        entry = {
+            "id": f"web-{_event_seq}",
+            "ts": timestamp,
+            "event": clean_event,
+            "ip": clean_ip,
+            "port": HTTP_PORT,
+            "user": clean_user,
+            "source": "browser",
+        }
+        _recent_logs.append(entry)
+        if len(_recent_logs) > MAX_MEMORY_LOGS:
+            del _recent_logs[:-MAX_MEMORY_LOGS]
+        return entry
+
+
 class DashboardFeedHandler(BaseHTTPRequestHandler):
     """Lightweight CORS-enabled JSON endpoint for honeypot_dashboard.html."""
 
@@ -148,10 +201,32 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Not found"})
 
     def do_POST(self):
-        if self.path.split("?")[0] == "/api/clear":
+        path = self.path.split("?")[0]
+        if path == "/api/clear":
             with _log_lock:
                 _recent_logs.clear()
             self._send_json(200, {"cleared": True})
+        elif path == "/api/log":
+            try:
+                length = min(8192, max(0, int(self.headers.get("Content-Length", "0"))))
+            except ValueError:
+                length = 0
+            raw = self.rfile.read(length) if length > 0 else b"{}"
+            try:
+                data = json.loads(raw.decode("utf-8", errors="replace"))
+                if not isinstance(data, dict):
+                    data = {}
+            except Exception:
+                self._send_json(400, {"error": "Invalid JSON body"})
+                return
+            client_ip = data.get("ip") or self.client_address[0]
+            entry = log_web_event(
+                data.get("event", "PAGE_VISIT"),
+                data.get("user", "—"),
+                client_ip,
+                data.get("activity") or data.get("page") or "",
+            )
+            self._send_json(200, {"ok": True, "entry": entry})
         else:
             self._send_json(404, {"error": "Not found"})
 

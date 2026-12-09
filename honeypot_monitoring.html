@@ -43,6 +43,7 @@
   </div>
   <div class="hero-actions">
     <div class="hero-btn-row">
+      <a class="nav-pill-link" href="farm-details.html">FARM PORTAL</a>
       <a class="nav-pill-link" href="server-data.html">SERVER DATA</a>
       <button class="open-trap-btn compact" onclick="openDashboard()">← OPEN DASHBOARD</button>
     </div>
@@ -680,19 +681,26 @@ function openDashboard() {
   window.location.href = 'honeypot_dashboard.html';
 }
 
-function exportCsv() {
+function getExportMonitoringEntries() {
   let saved = [];
   try {
     saved = JSON.parse(localStorage.getItem(FAKE_KEY) || '[]');
   } catch (err) {
     saved = [];
   }
+  const hasFilter = feedFilterType !== 'ALL' || !!feedSearchQuery || !!activeSectionFilter;
+  const active = hasFilter ? saved.filter(matchesFeedFilter) : saved;
+  return { hasFilter, total: saved.length, entries: active };
+}
+
+function exportCsv() {
+  const { hasFilter, total, entries } = getExportMonitoringEntries();
 
   const keys = ['ts', 'type', 'activity', 'section', 'browser', 'os', 'device', 'screen', 'tz', 'lang', 'page', 'user'];
   const header = ['Timestamp', 'Type', 'Activity', 'Section', 'Browser', 'OS', 'Device', 'Screen', 'Timezone', 'Language', 'Page', 'User'];
   const rows = [
     header,
-    ...saved.map(entry => keys.map(key => entry[key] ?? '')),
+    ...entries.map(entry => keys.map(key => entry[key] ?? '')),
   ].map(row => row.map(csvEscape).join(',')).join('\r\n');
 
   const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });
@@ -704,16 +712,11 @@ function exportCsv() {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
-  showToast('g','📄 CSV DOWNLOADED','Monitoring feed exported as CSV',3500);
+  showToast('g', '📄 CSV DOWNLOADED', hasFilter ? `Exported filtered feed (${entries.length} of ${total})` : 'Monitoring feed exported as CSV', 3500);
 }
 
 function getMonitoringPdfOptions() {
-  let saved = [];
-  try {
-    saved = JSON.parse(localStorage.getItem(FAKE_KEY) || '[]');
-  } catch (err) {
-    saved = [];
-  }
+  const { hasFilter, total, entries } = getExportMonitoringEntries();
 
   const keys = ['ts', 'type', 'activity', 'section', 'browser', 'os', 'device', 'user'];
   return {
@@ -723,19 +726,24 @@ function getMonitoringPdfOptions() {
     meta: [
       { label: 'Browser', value: document.getElementById('fp-browser')?.textContent || '—' },
       { label: 'OS', value: document.getElementById('fp-os')?.textContent || '—' },
+      { label: 'Scope', value: hasFilter ? `Filtered (${entries.length} of ${total})` : `All (${total})` },
       { label: 'Risk Level', value: document.getElementById('risk-tag')?.textContent || 'LOW' }
     ],
     summary: [
-      { label: 'Total Events', value: document.getElementById('s-total')?.textContent || saved.length },
+      { label: 'Total Events', value: document.getElementById('s-total')?.textContent || entries.length },
       { label: 'Sidebar Clicks', value: document.getElementById('s-clicks')?.textContent || '0' },
       { label: 'Text Copied', value: document.getElementById('s-copies')?.textContent || '0' },
       { label: 'Suspicion Score', value: `${document.getElementById('s-risk')?.textContent || '0'} / 100` }
     ],
     columns: ['Timestamp', 'Type', 'Activity', 'Section', 'Browser', 'OS', 'Device', 'User'],
-    rows: saved.map(entry => keys.map(key => entry[key] ?? '—')),
-    emptyMessage: 'No visitor activity events recorded yet.'
+    rows: entries.map(entry => keys.map(key => entry[key] ?? '—')),
+    emptyMessage: 'No visitor activity events match this export.'
   };
 }
+
+window.addEventListener('storage', ev => {
+  if (ev.key === FAKE_KEY) poll();
+});
 
 function printPdfReportView() {
   window.printPdfReport(getMonitoringPdfOptions());

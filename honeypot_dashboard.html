@@ -23,6 +23,7 @@
     <div><span class="ui-label">NODE:</span> AGRI-CLUSTER-07</div>
     <div><span class="ui-label">PORT:</span> <span class="ui-amber">8888</span></div>
     <span class="tcp-status-pill" id="tcp-feed-pill" title="Python honeypot JSON feed on port 8889">TCP FEED: LOCAL</span>
+    <span class="tcp-status-pill" id="trap-activity-pill" style="cursor:pointer" onclick="openTrap()" title="Live decoy activity inside fake-page.html">DECOY: 0 EVENTS</span>
     <div id="clock-top" class="ui-clock">--:--:--</div>
     <div class="live-badge"><div class="pulse-dot"></div>LIVE</div>
   </div>
@@ -38,6 +39,7 @@
     </div>
     <div class="hero-actions">
       <div class="hero-btn-row">
+        <a class="nav-pill-link" href="farm-details.html">FARM PORTAL</a>
         <a class="nav-pill-link" href="server-data.html">SERVER DATA</a>
         <a class="nav-pill-link" href="fake-page.html" target="_blank">OPEN TRAP ↗</a>
         <button class="open-trap-btn compact" onclick="openTrap()">▶ OPEN MONITORING</button>
@@ -143,7 +145,10 @@
       <div class="panel">
         <div class="panel-head">
           <span>IP THREAT MAP</span>
-          <span class="map-node-pill" id="map-node-count">0 NODES</span>
+          <div style="display:inline-flex;align-items:center;gap:0.4rem">
+            <button class="map-ctrl-btn" id="geo-mode-btn" type="button" onclick="toggleOfflineGeo()" title="Toggle offline IP geolocation without external API calls">GEO: AUTO</button>
+            <span class="map-node-pill" id="map-node-count">0 NODES</span>
+          </div>
         </div>
         <div class="panel-body">
           <div class="ip-map-wrap" id="ip-map-wrap">
@@ -283,6 +288,21 @@
     catch { return {}; }
   })();
   const pendingGeoLookups = new Set();
+  let offlineGeoMode = localStorage.getItem('hp_offline_geo') === '1';
+
+  function updateGeoModeBtn() {
+    const btn = document.getElementById('geo-mode-btn');
+    if (!btn) return;
+    btn.classList.toggle('active', offlineGeoMode);
+    btn.textContent = offlineGeoMode ? 'GEO: OFFLINE' : 'GEO: AUTO';
+  }
+
+  function toggleOfflineGeo() {
+    offlineGeoMode = !offlineGeoMode;
+    try { localStorage.setItem('hp_offline_geo', offlineGeoMode ? '1' : '0'); } catch {}
+    updateGeoModeBtn();
+    showDashToast(offlineGeoMode ? 'OFFLINE GEO ENABLED (AIR-GAPPED)' : 'AUTO GEO LOOKUP ENABLED');
+  }
 
   function project(lat, lng) {
     return {
@@ -326,7 +346,7 @@
     if (KNOWN_IP_GEO[ip]) return KNOWN_IP_GEO[ip];
     if (geoCache[ip]) return geoCache[ip];
 
-    if (!isPrivateIP(ip) && !pendingGeoLookups.has(ip)) {
+    if (!offlineGeoMode && !isPrivateIP(ip) && !pendingGeoLookups.has(ip)) {
       pendingGeoLookups.add(ip);
       fetch(`https://ipwho.is/${encodeURIComponent(ip)}`)
         .then(r => (r.ok ? r.json() : null))
@@ -806,10 +826,17 @@
     return '"' + String(value ?? '').replace(/"/g, '""') + '"';
   }
 
+  function getExportLogs() {
+    const hasFilter = logFilterType !== 'ALL' || !!logSearchQuery;
+    const activeLogs = hasFilter ? logs.filter(matchesLogFilter) : logs;
+    return { hasFilter, activeLogs };
+  }
+
   function exportCsv() {
+    const { hasFilter, activeLogs } = getExportLogs();
     const rows = [
       ['ID', 'Timestamp', 'Event', 'Operator ID', 'Source IP', 'Status'],
-      ...logs.map(entry => {
+      ...activeLogs.map(entry => {
         const meta = getEventMeta(entry.event);
         return [entry.id, entry.ts, entry.event, entry.user, entry.ip || '—', meta.status];
       }),
@@ -824,14 +851,15 @@
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    showDashToast(`CSV EXPORTED (${logs.length} EVENTS)`);
+    showDashToast(hasFilter ? `CSV EXPORTED (FILTERED: ${activeLogs.length} / ${logs.length})` : `CSV EXPORTED (${logs.length} EVENTS)`);
   }
 
   function buildDashboardPdfOptions() {
-    const visits = logs.filter(l => l.event === 'PAGE_VISIT').length;
-    const attempts = logs.filter(l => l.event === 'LOGIN_ATTEMPT' || l.event === 'HONEYPOT_HIT').length;
-    const denied = logs.filter(l => l.event === 'ACCESS_DENIED' || l.event === 'SQL_INJECTION_DETECTED' || l.event === 'HONEYPOT_REDIRECT').length;
-    const uniqueIps = Object.keys(ipCounts).length;
+    const { hasFilter, activeLogs } = getExportLogs();
+    const visits = activeLogs.filter(l => l.event === 'PAGE_VISIT').length;
+    const attempts = activeLogs.filter(l => l.event === 'LOGIN_ATTEMPT' || l.event === 'HONEYPOT_HIT').length;
+    const denied = activeLogs.filter(l => l.event === 'ACCESS_DENIED' || l.event === 'SQL_INJECTION_DETECTED' || l.event === 'HONEYPOT_REDIRECT').length;
+    const uniqueIps = new Set(activeLogs.map(l => l.ip).filter(Boolean)).size;
 
     return {
       title: 'Honeypot Dashboard — Connection & IP Threat Log',
@@ -840,6 +868,7 @@
       meta: [
         { label: 'Node', value: 'AGRI-CLUSTER-07' },
         { label: 'Port', value: '8888' },
+        { label: 'Scope', value: hasFilter ? `Filtered (${activeLogs.length} of ${logs.length})` : `All (${logs.length})` },
         { label: 'Threat Level', value: document.getElementById('threat-label')?.textContent || 'MONITORING' }
       ],
       summary: [
@@ -849,7 +878,7 @@
         { label: 'Unique IPs', value: uniqueIps }
       ],
       columns: ['#', 'Timestamp', 'Event', 'Operator ID', 'Source IP', 'Location', 'Status'],
-      rows: logs.map(entry => {
+      rows: activeLogs.map(entry => {
         const meta = getEventMeta(entry.event);
         const geo = entry.ip && ipStats[entry.ip]?.geo ? `${ipStats[entry.ip].geo.city}, ${ipStats[entry.ip].geo.country}` : '—';
         return [
@@ -862,7 +891,7 @@
           meta.status
         ];
       }),
-      emptyMessage: 'No honeypot connection events recorded yet.'
+      emptyMessage: 'No honeypot connection events match this export.'
     };
   }
 
@@ -1030,11 +1059,35 @@
     window.open('honeypot_monitoring.html', '_blank');
   }
 
+  function updateTrapSummary() {
+    const pill = document.getElementById('trap-activity-pill');
+    if (!pill) return;
+    try {
+      const decoy = JSON.parse(localStorage.getItem('fp_fake_logs') || '[]');
+      const copies = decoy.filter(d => d.type === 'copy' || d.type === 'print').length;
+      pill.classList.toggle('online', decoy.length > 0);
+      pill.textContent = copies > 0 ? `DECOY: ${decoy.length} (${copies} HARVEST)` : `DECOY: ${decoy.length} EVENTS`;
+    } catch {
+      pill.textContent = 'DECOY: 0 EVENTS';
+    }
+  }
+
+  window.addEventListener('storage', ev => {
+    if (ev.key === 'honeypot_logs') pollLogs();
+    if (ev.key === 'fp_fake_logs') updateTrapSummary();
+    if (ev.key === 'hp_offline_geo') {
+      offlineGeoMode = localStorage.getItem('hp_offline_geo') === '1';
+      updateGeoModeBtn();
+    }
+  });
+
   // ── INIT ─────────────────────────────────────────────────
+  updateGeoModeBtn();
   initMap();
   updateMap();
   pollLogs(); // Check existing logs immediately
   pollServerLogs(); // Check honeypot.py TCP probe logs immediately
+  updateTrapSummary();
 </script>
 </body>
 </html>
