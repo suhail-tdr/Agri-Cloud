@@ -298,6 +298,13 @@ function isSQLInjection(user, pass) {
 
 function redirectToFake(reason, user) {
   saveLog({ event: 'HONEYPOT_REDIRECT', reason, ts: new Date().toISOString(), user, ua: navigator.userAgent });
+  try {
+    sessionStorage.setItem('hp_trap_context', JSON.stringify({
+      user: user || 'ANONYMOUS',
+      reason: reason || 'HONEYPOT_TRIGGER',
+      ts: new Date().toISOString()
+    }));
+  } catch (e) {}
   setTimeout(() => { window.location.href = 'fake-page.html'; }, 1200);
 }
 

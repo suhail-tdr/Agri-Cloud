@@ -278,6 +278,7 @@
           </select>
           <button class="mini-btn" type="button" onclick="exportUsersCsv()">Export CSV</button>
           <button class="mini-btn" type="button" onclick="printUsersPdf()">Print PDF</button>
+          <button class="mini-btn" type="button" onclick="downloadUsersPdf()">Download PDF</button>
           <button class="mini-btn" type="button" onclick="exportUsersSql()">Dump .SQL</button>
         </div>
       </div>
@@ -711,24 +712,36 @@ function exportUsersCsv() {
   hpLog('Exported User Records as CSV', { event: 'copy', section: 'User Records', copied: 'user_records.csv' });
 }
 
+function getUsersPdfOptions() {
+  return {
+    title: 'Agri Cloud — Registered Farm Accounts',
+    subtitle: 'Internal Server Data · user_records.sql Extract',
+    filename: `agricloud-user-records-${new Date().toISOString().slice(0,10)}`,
+    meta: [
+      { label: 'Server', value: 'ac-prod-03.agricloud.in' },
+      { label: 'Database', value: 'agricloud_prod' }
+    ],
+    columns: ['FARM_ID', 'OWNER', 'EMAIL', 'PHONE', 'DISTRICT', 'HECTARES', 'CROPS', 'SENSORS', 'PLAN', 'JOINED', 'LAST LOGIN'],
+    rows: getVisibleUserRows(),
+    emptyMessage: 'No matching user records.'
+  };
+}
+
 function printUsersPdf() {
   if (typeof window.printPdfReport === 'function') {
-    window.printPdfReport({
-      title: 'Agri Cloud — Registered Farm Accounts',
-      subtitle: 'Internal Server Data · user_records.sql Extract',
-      filename: `agricloud-user-records-${new Date().toISOString().slice(0,10)}`,
-      meta: [
-        { label: 'Server', value: 'ac-prod-03.agricloud.in' },
-        { label: 'Database', value: 'agricloud_prod' }
-      ],
-      columns: ['FARM_ID', 'OWNER', 'EMAIL', 'PHONE', 'DISTRICT', 'HECTARES', 'CROPS', 'SENSORS', 'PLAN', 'JOINED', 'LAST LOGIN'],
-      rows: getVisibleUserRows(),
-      emptyMessage: 'No matching user records.'
-    });
+    window.printPdfReport(getUsersPdfOptions());
   } else {
     window.print();
   }
   hpLog('Opened Print PDF for User Records', { event: 'print', section: 'User Records' });
+}
+
+function downloadUsersPdf() {
+  if (typeof window.downloadPdfReport === 'function') {
+    window.downloadPdfReport(getUsersPdfOptions());
+    showDecoyToast('📄 Downloaded User Records PDF');
+  }
+  hpLog('Downloaded User Records as PDF', { event: 'copy', section: 'User Records', copied: 'user_records.pdf' });
 }
 
 function exportUsersSql() {
@@ -879,6 +892,16 @@ function runTerminalCommand(ev) {
 const HP_KEY     = 'fp_fake_logs';   // read by honeypot_monitoring.html
 const MAX_LOGS   = 200;
 const PAGE_START = Date.now();
+const TRAP_CONTEXT = (() => {
+  try {
+    const raw = sessionStorage.getItem('hp_trap_context');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.user) return parsed;
+    }
+  } catch (e) {}
+  return { user: 'Direct Visitor (No Login)', reason: 'DIRECT_ACCESS' };
+})();
 
 /* ── BROWSER FINGERPRINT ─────────────────────────────────── */
 const FP = (function buildFingerprint() {
@@ -916,6 +939,7 @@ const FP = (function buildFingerprint() {
 /* ── LOG ENGINE ──────────────────────────────────────────── */
 function hpLog(activity, extra) {
   const entry = {
+    id         : Date.now() + '-' + Math.random().toString(36).slice(2, 7),
     ts         : new Date().toLocaleString('en-IN', { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase()),
     activity   : activity,
     type       : (extra && extra.event) || 'visit',
@@ -927,7 +951,8 @@ function hpLog(activity, extra) {
     touch      : FP.touch,
     device     : FP.device,
     page       : 'fake-page.html',
-    user       : 'Suresh Kumar (AC-KL-2847)',
+    user       : TRAP_CONTEXT.user,
+    trigger    : TRAP_CONTEXT.reason,
     timeOnPage : Math.round((Date.now() - PAGE_START) / 1000) + 's',
     scrollY    : window.scrollY + 'px',
     ...extra,
@@ -941,7 +966,7 @@ function hpLog(activity, extra) {
 }
 
 /* ── EVENT: PAGE VISIT ───────────────────────────────────── */
-hpLog('Visited fake-page.html — Session started', { event: 'visit' });
+hpLog(`Visited fake-page.html — Session started (${TRAP_CONTEXT.reason}: ${TRAP_CONTEXT.user})`, { event: 'visit' });
 
 /* ── EVENT: COPY / CUT ───────────────────────────────────── */
 document.addEventListener('copy', () => {

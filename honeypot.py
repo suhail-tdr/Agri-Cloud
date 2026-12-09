@@ -2,14 +2,59 @@ import socket       # Core library for network connections
 import datetime     # For timestamping log entries
 import threading    # For handling multiple connections at once
 import os           # For file path operations
+import json         # For HTTP JSON feed to dashboard
+import re           # For parsing existing log file lines
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 # ─────────────────────────────────────────────
 #  CONFIGURATION  (change these as needed)
 # ─────────────────────────────────────────────
-HOST = "0.0.0.0"      # Listen on ALL network interfaces
-PORT = 8888           # Honeypot port (simulating Agri-IoT portal)
+HOST = "0.0.0.0"               # Listen on ALL network interfaces
+PORT = 8888                    # Honeypot port (simulating Agri-IoT portal)
+HTTP_HOST = "127.0.0.1"        # Local dashboard JSON API host
+HTTP_PORT = 8889               # Local dashboard JSON API port
 LOG_FILE = "honeypot_log.txt"  # Where logs are saved
+MAX_MEMORY_LOGS = 500          # Max events kept in memory for JSON feed
+
+
+# ─────────────────────────────────────────────
+#  IN-MEMORY LOG STORE (for live dashboard)
+# ─────────────────────────────────────────────
+_log_lock = threading.Lock()
+_recent_logs = []
+_event_seq = 0
+
+
+def _load_existing_logs():
+    """Load recent entries from LOG_FILE so dashboard sees prior probe history."""
+    global _event_seq
+    if not os.path.exists(LOG_FILE):
+        return
+    pattern = re.compile(
+        r"^\[(?P<ts>[^\]]+)\]\s+CONNECTION ATTEMPT\s+\|\s+IP:\s+(?P<ip>\S+)\s+\|\s+Port:\s+(?P<port>\d+)"
+    )
+    loaded = []
+    try:
+        with open(LOG_FILE, "r", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                m = pattern.match(line.strip())
+                if m:
+                    _event_seq += 1
+                    loaded.append({
+                        "id": f"tcp-{_event_seq}",
+                        "ts": m.group("ts"),
+                        "event": "ACCESS_DENIED",
+                        "ip": m.group("ip"),
+                        "port": int(m.group("port")),
+                        "user": "TCP-PROBE",
+                        "source": "honeypot.py",
+                    })
+    except Exception as e:
+        print(f"[WARN] Could not preload {LOG_FILE}: {e}")
+
+    with _log_lock:
+        _recent_logs.extend(loaded[-MAX_MEMORY_LOGS:])
 
 
 # ─────────────────────────────────────────────
@@ -34,17 +79,9 @@ def log_connection(ip_address, port, timestamp):
     """
     LOG CONNECTION ATTEMPT
     ─────────────────────
-    This function saves connection details to a log file.
-    
-    Parameters:
-      ip_address : The attacker's IP address (string)
-      port       : The port they connected to (int)
-      timestamp  : When the connection occurred (datetime)
-    
-    LEARNING NOTE:
-      In real honeypots, logs are sent to SIEM tools like
-      Splunk or ELK Stack for threat analysis dashboards.
+    Saves connection details to LOG_FILE and the in-memory JSON feed.
     """
+    global _event_seq
     log_entry = (
         f"[{timestamp}] "
         f"CONNECTION ATTEMPT | "
@@ -57,8 +94,83 @@ def log_connection(ip_address, port, timestamp):
     print(log_entry.strip())
 
     # Save to log file
-    with open(LOG_FILE, "a") as f:
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(log_entry)
+
+    # Record for live JSON API
+    with _log_lock:
+        _event_seq += 1
+        _recent_logs.append({
+            "id": f"tcp-{_event_seq}",
+            "ts": timestamp,
+            "event": "ACCESS_DENIED",
+            "ip": ip_address,
+            "port": port,
+            "user": "TCP-PROBE",
+            "source": "honeypot.py",
+        })
+        if len(_recent_logs) > MAX_MEMORY_LOGS:
+            del _recent_logs[:-MAX_MEMORY_LOGS]
+
+
+class DashboardFeedHandler(BaseHTTPRequestHandler):
+    """Lightweight CORS-enabled JSON endpoint for honeypot_dashboard.html."""
+
+    def _send_json(self, status_code, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_GET(self):
+        if self.path.split("?")[0] == "/api/logs":
+            with _log_lock:
+                snapshot = list(_recent_logs)
+            self._send_json(200, {
+                "node": "AGRI-CLUSTER-07",
+                "port": PORT,
+                "count": len(snapshot),
+                "logs": snapshot,
+            })
+        else:
+            self._send_json(404, {"error": "Not found"})
+
+    def do_POST(self):
+        if self.path.split("?")[0] == "/api/clear":
+            with _log_lock:
+                _recent_logs.clear()
+            self._send_json(200, {"cleared": True})
+        else:
+            self._send_json(404, {"error": "Not found"})
+
+    def log_message(self, format, *args):
+        # Suppress noisy HTTP polling logs in terminal
+        return
+
+
+def start_http_feed():
+    """Start local HTTP JSON feed for dashboard polling in a background thread."""
+    try:
+        httpd = ThreadingHTTPServer((HTTP_HOST, HTTP_PORT), DashboardFeedHandler)
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        print(f"  [*] JSON feed API : http://{HTTP_HOST}:{HTTP_PORT}/api/logs")
+        return httpd
+    except OSError as e:
+        print(f"  [!] JSON feed disabled ({HTTP_HOST}:{HTTP_PORT} unavailable: {e})")
+        return None
 
 
 def handle_connection(client_socket, client_address):
@@ -67,100 +179,62 @@ def handle_connection(client_socket, client_address):
     ─────────────────────
     Called for EACH incoming connection in its own thread.
     Sends the fake banner, logs the attempt, then closes.
-    
-    Parameters:
-      client_socket  : The socket object for this connection
-      client_address : Tuple of (ip_address, port_number)
-    
-    LEARNING NOTE:
-      Using threads means the honeypot handles many attackers
-      simultaneously — just like a real production server.
     """
     ip_address = client_address[0]
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     try:
-        # Step 1: Send fake "Agriculture System" banner
         client_socket.send(FAKE_BANNER.encode("utf-8"))
-
-        # Step 2: Log the connection attempt
         log_connection(ip_address, PORT, timestamp)
-
     except Exception as e:
         print(f"[ERROR] Problem handling connection from {ip_address}: {e}")
-
     finally:
-        # Step 3: Always close the connection cleanly
         client_socket.close()
 
 
 def start_honeypot():
-    """
-    START THE HONEYPOT SERVER
-    ─────────────────────────
-    Creates a TCP socket, binds it to HOST:PORT,
-    and waits forever for incoming connections.
-    
-    SOCKET CONCEPTS EXPLAINED:
-      socket.AF_INET    → Use IPv4 addressing
-      socket.SOCK_STREAM → Use TCP (reliable, connection-based)
-      SO_REUSEADDR      → Allow port reuse after restart
-      bind()            → Attach socket to our IP + port
-      listen(5)         → Queue up to 5 pending connections
-      accept()          → Block and wait for a new connection
-    """
+    """START THE HONEYPOT SERVER"""
+    _load_existing_logs()
+
     print("=" * 60)
     print("  AGRICULTURE HONEYPOT — THREAT INTELLIGENCE SYSTEM")
     print("=" * 60)
     print(f"  [*] Listening on  : {HOST}:{PORT}")
     print(f"  [*] Logging to    : {os.path.abspath(LOG_FILE)}")
     print(f"  [*] Started at    : {datetime.datetime.now()}")
+    http_server = start_http_feed()
     print("=" * 60)
     print("  [*] Waiting for connections... (Press Ctrl+C to stop)\n")
 
-    # Write log file header
-    with open(LOG_FILE, "a") as f:
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(f"\n{'='*60}\n")
         f.write(f"  HONEYPOT SESSION STARTED: {datetime.datetime.now()}\n")
         f.write(f"  Listening on {HOST}:{PORT}\n")
         f.write(f"{'='*60}\n")
 
-    # Create the TCP socket
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-    # Allow port reuse immediately after script restart
     server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-
-    # Bind to our chosen address and port
     server_socket.bind((HOST, PORT))
-
-    # Start listening for connections (queue up to 5)
     server_socket.listen(5)
 
     try:
         while True:
-            # Wait for a connection — this BLOCKS until someone connects
             client_socket, client_address = server_socket.accept()
-
-            # Handle each connection in a separate thread
-            # This way, many attackers can connect at the same time
             thread = threading.Thread(
                 target=handle_connection,
                 args=(client_socket, client_address),
                 daemon=True
             )
             thread.start()
-
     except KeyboardInterrupt:
         print("\n\n[!] Honeypot stopped by user.")
         print(f"[*] All logs saved to: {os.path.abspath(LOG_FILE)}")
-
     finally:
+        if http_server:
+            http_server.shutdown()
+            http_server.server_close()
         server_socket.close()
 
 
-# ─────────────────────────────────────────────
-#  ENTRY POINT
-# ─────────────────────────────────────────────
 if __name__ == "__main__":
     start_honeypot()

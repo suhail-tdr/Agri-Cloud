@@ -28,6 +28,7 @@
     </div>
     <button class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
     <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
+    <button class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
     <button class="ctrl-btn danger" onclick="clearAll()">CLEAR</button>
     <a href="fake-page.html" target="_blank" class="ctrl-btn">OPEN TRAP ↗</a>
   </div>
@@ -115,8 +116,11 @@
       <div class="sec-row" id="rs-users">   <span class="si">👥</span>User Records    <span class="si-chk"></span></div>
       <div class="sec-row" id="rs-env">     <span class="si">🌐</span>Env Variables   <span class="si-chk"></span></div>
       <div class="sec-row" id="rs-backup">  <span class="si">💾</span>Backup Status   <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-network"> <span class="si">📶</span>Network / Ports <span class="si-chk"></span></div>
-      <div class="sec-row" id="rs-terminal"><span class="si">💻</span>Live Terminal   <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-network">   <span class="si">📶</span>Network / Ports <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-iot">       <span class="si">📡</span>IoT Gateways    <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-endpoints"> <span class="si">🔗</span>Internal APIs   <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-ssh">       <span class="si">🛡️</span>SSH &amp; WireGuard <span class="si-chk"></span></div>
+      <div class="sec-row" id="rs-terminal">  <span class="si">💻</span>Live Terminal   <span class="si-chk"></span></div>
     </div>
 
   </aside>
@@ -239,7 +243,10 @@ let sectionsHit=new Set(), firstTs=null, feedInited=false, timerRunning=false;
 setInterval(()=>{ document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN',{hour12:true}).replace(/\b(am|pm)\b/i, m => m.toUpperCase()); },1000);
 
 // Risk engine
-const RISK = { visit:0, scroll:1, section:8, click:3, select:4, copy:20, time:10, exit:0 };
+const RISK = {
+  visit: 0, scroll: 1, section: 8, click: 3, select: 4, copy: 20,
+  time: 10, exit: 0, shortcut: 12, print: 18, rightclick: 6, focus: 1, blur: 0
+};
 function addRisk(pts){
   riskScore = Math.min(riskScore+pts, 100);
   set('s-risk', riskScore);
@@ -259,7 +266,9 @@ function addRisk(pts){
 const SEC = {
   'DB Config':'rs-db','API Keys':'rs-api','Access Logs':'rs-access',
   'User Records':'rs-users','Env Variables':'rs-env','Backup Status':'rs-backup',
-  'Network / Ports':'rs-network','Live Terminal':'rs-terminal',
+  'Network / Ports':'rs-network','IoT Gateways':'rs-iot',
+  'Internal APIs':'rs-endpoints','SSH & WireGuard':'rs-ssh',
+  'Live Terminal':'rs-terminal',
 };
 
 function markSection(name, isClick){
@@ -277,39 +286,56 @@ function markSection(name, isClick){
 }
 
 function findSection(text){
-  const checks=['DB Config','API Keys','Access Logs','User Records','Env Variables','Backup Status','Network / Ports','Live Terminal'];
+  const checks=['DB Config','API Keys','Access Logs','User Records','Env Variables','Backup Status','Network / Ports','IoT Gateways','Internal APIs','SSH & WireGuard','Live Terminal'];
   for(const c of checks){ if(text.includes(c)) return c; }
   return null;
 }
 
 // Badge + icon maps
-const BADGE_CLS  = { visit:'badge-visit', click:'badge-click', section:'badge-section', copy:'badge-copy', select:'badge-select', scroll:'badge-scroll', time:'badge-time', exit:'badge-exit' };
-const TYPE_LABEL = { visit:'VISIT', click:'CLICK', section:'SECTION', copy:'COPY', select:'SELECT', scroll:'SCROLL', time:'TIME', exit:'EXIT' };
-const ICONS      = { visit:'🌐', click:'🖱️', section:'👁️', copy:'📋', select:'✂️', scroll:'📜', time:'⏱️', exit:'🚪' };
+const BADGE_CLS  = {
+  visit:'badge-visit', click:'badge-click', section:'badge-section', copy:'badge-copy',
+  select:'badge-select', scroll:'badge-scroll', time:'badge-time', exit:'badge-exit',
+  shortcut:'badge-shortcut', print:'badge-print', rightclick:'badge-rightclick', focus:'badge-focus', blur:'badge-blur'
+};
+const TYPE_LABEL = {
+  visit:'VISIT', click:'CLICK', section:'SECTION', copy:'COPY', select:'SELECT',
+  scroll:'SCROLL', time:'TIME', exit:'EXIT', shortcut:'SHORTCUT', print:'PRINT',
+  rightclick:'R-CLICK', focus:'FOCUS', blur:'TAB AWAY'
+};
+const ICONS      = {
+  visit:'🌐', click:'🖱️', section:'👁️', copy:'📋', select:'✂️', scroll:'📜',
+  time:'⏱️', exit:'🚪', shortcut:'⌨️', print:'🖨️', rightclick:'🖱️', focus:'🔍', blur:'👁️'
+};
+
+function escapeMonHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
 
 function buildItem(e){
   const type=e.type||'visit';
   const act =e.activity||'—';
   const ts  =e.ts ? String(e.ts).split(',')[1]?.trim()||e.ts : '';
 
-  const html=act
-    .replace(/(Copied:|copied:)/g,'<span class="hr">$1</span>')
-    .replace(/(Selected text:)/g,'<span class="ha">$1</span>')
-    .replace(/(DB Config|API Keys|\.env|Env Variables|User Records|Terminal|Live Terminal|Backup Status|Network \/ Ports|Access Logs)/g,'<span class="ha">$1</span>')
+  const html=escapeMonHtml(act)
+    .replace(/(Copied:|Copied data:|copied:)/g,'<span class="hr">$1</span>')
+    .replace(/(Selected text:|Keyboard shortcut detected:|Print dialog opened)/g,'<span class="ha">$1</span>')
+    .replace(/(DB Config|API Keys|\.env|Env Variables|User Records|Terminal|Live Terminal|Backup Status|Network \/ Ports|IoT Gateways|Internal APIs|SSH &amp; WireGuard|Access Logs)/g,'<span class="ha">$1</span>')
     .replace(/(Visited|Opened|visited|opened)/g,'<span class="hg">$1</span>');
 
   const badge=`<span class="badge ${BADGE_CLS[type]||'badge-visit'}">${TYPE_LABEL[type]||type.toUpperCase()}</span>`;
   const icon =ICONS[type]||'🌐';
-  const meta =[e.browser,e.os,e.tz,e.screen].filter(Boolean).join(' · ');
+  const meta =[e.user && e.user !== 'Direct Visitor (No Login)' ? e.user : null, e.browser, e.os, e.tz, e.screen].filter(Boolean).join(' · ');
 
   const div=document.createElement('div');
   div.className='fi '+type;
   div.innerHTML=`
     <div class="fi-icon">${icon}</div>
-    <div class="fi-ts">${ts}</div>
+    <div class="fi-ts">${escapeMonHtml(ts)}</div>
     <div>${badge}</div>
     <div class="fi-act">${html}</div>
-    <div class="fi-meta">${meta}</div>`;
+    <div class="fi-meta">${escapeMonHtml(meta)}</div>`;
   return div;
 }
 
@@ -359,17 +385,34 @@ function startTimer(){
   },1000);
 }
 
+const seenTrapKeys = new Set();
+function makeTrapKey(e) {
+  return e.id || `${e.ts || ''}|${e.type || ''}|${e.activity || ''}|${e.timeOnPage || ''}`;
+}
+
 function poll(){
   try{
     const raw=localStorage.getItem(FAKE_KEY); if(!raw) return;
     const saved=JSON.parse(raw); if(!Array.isArray(saved)||!saved.length) return;
     if(!feedInited){
       feedInited=true;
-      [...saved].reverse().forEach(e=>processEntry(e,false));
+      [...saved].reverse().forEach(e=>{
+        seenTrapKeys.add(makeTrapKey(e));
+        processEntry(e,false);
+      });
       lastCount=saved.length; return;
     }
-    if(saved.length>lastCount){
-      saved.slice(0,saved.length-lastCount).reverse().forEach(e=>processEntry(e,true));
+    const unseen = [];
+    for(const e of saved){
+      const key = makeTrapKey(e);
+      if(seenTrapKeys.has(key)) break;
+      unseen.push({ e, key });
+    }
+    if(unseen.length){
+      unseen.reverse().forEach(({ e, key }) => {
+        seenTrapKeys.add(key);
+        processEntry(e,true);
+      });
       lastCount=saved.length;
       document.getElementById('feed').scrollTop=0;
     }
@@ -379,6 +422,7 @@ poll(); setInterval(poll,800);
 
 function clearAll(){
   localStorage.removeItem(FAKE_KEY);
+  seenTrapKeys.clear();
   lastCount=0; feedInited=false; riskScore=0;
   totalEvents=0; totalClicks=0; totalCopies=0; totalSecs=0;
   sectionsHit.clear(); firstTs=null; timerRunning=false;
@@ -531,7 +575,7 @@ function exportCsv() {
   showToast('g','📄 CSV DOWNLOADED','Monitoring feed exported as CSV',3500);
 }
 
-function printPdfReportView() {
+function getMonitoringPdfOptions() {
   let saved = [];
   try {
     saved = JSON.parse(localStorage.getItem(FAKE_KEY) || '[]');
@@ -540,7 +584,7 @@ function printPdfReportView() {
   }
 
   const keys = ['ts', 'type', 'activity', 'section', 'browser', 'os', 'device', 'user'];
-  window.printPdfReport({
+  return {
     title: 'Visitor Activity Monitor — Trap Feed Report',
     subtitle: 'AgriCloud Honeypot Intelligence System',
     filename: `honeypot-monitoring-feed-${new Date().toISOString().slice(0,10)}`,
@@ -558,8 +602,17 @@ function printPdfReportView() {
     columns: ['Timestamp', 'Type', 'Activity', 'Section', 'Browser', 'OS', 'Device', 'User'],
     rows: saved.map(entry => keys.map(key => entry[key] ?? '—')),
     emptyMessage: 'No visitor activity events recorded yet.'
-  });
+  };
+}
+
+function printPdfReportView() {
+  window.printPdfReport(getMonitoringPdfOptions());
   showToast('g','🖨️ PDF PRINT READY','Print dialog opened for PDF export',3500);
+}
+
+function downloadPdfReportView() {
+  window.downloadPdfReport(getMonitoringPdfOptions());
+  showToast('g','📄 PDF DOWNLOADED','Monitoring feed exported as PDF',3500);
 }
 </script>
 </body>

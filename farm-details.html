@@ -648,6 +648,7 @@
         </select>
         <button class="btn btn-outline btn-sm" type="button" onclick="exportActivityCsv()">Export CSV</button>
         <button class="btn btn-outline btn-sm" type="button" onclick="printActivityPdf()">Print PDF</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="downloadActivityPdf()">Download PDF</button>
       </div>
     </div>
     <div class="dash-card-body" style="padding:0">
@@ -970,8 +971,8 @@ function exportActivityCsv() {
   showToast('📄 Activity log CSV downloaded');
 }
 
-function printActivityPdf() {
-  window.printPdfReport({
+function getActivityPdfOptions() {
+  return {
     title: 'Farm Activity Log Report',
     subtitle: 'Complete audit trail — all farm events, alerts and system actions',
     filename: `agri-cloud-activity-log-${SESSION.farmId}-${new Date().toISOString().slice(0,10)}`,
@@ -983,8 +984,17 @@ function printActivityPdf() {
     columns: ['Timestamp', 'Type', 'Description', 'Field', 'Source', 'Status'],
     rows: ACTIVITY_LOGS.map(log => [log.ts, log.type, log.desc, log.field, log.src, log.status]),
     emptyMessage: 'No farm activity logs recorded yet.'
-  });
+  };
+}
+
+function printActivityPdf() {
+  window.printPdfReport(getActivityPdfOptions());
   showToast('🖨️ Activity log PDF print view opened');
+}
+
+function downloadActivityPdf() {
+  window.downloadPdfReport(getActivityPdfOptions());
+  showToast('📄 Activity log PDF downloaded');
 }
 
 function recordLiveActivityFromSnapshot(snapshot) {

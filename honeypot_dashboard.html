@@ -80,6 +80,7 @@
         <div class="panel-actions">
           <button class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
           <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
+          <button class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
           <button class="ctrl-btn" onclick="simulateAttack()">SIM ATTACK</button>
           <button class="ctrl-btn danger" onclick="clearLogs()">CLEAR</button>
         </div>
@@ -305,8 +306,8 @@
   }
 
   function severityColor(event) {
-    if (event === 'ACCESS_DENIED') return 'var(--red)';
-    if (event === 'LOGIN_ATTEMPT') return 'var(--amber)';
+    if (event === 'ACCESS_DENIED' || event === 'SQL_INJECTION_DETECTED' || event === 'HONEYPOT_REDIRECT') return 'var(--red)';
+    if (event === 'LOGIN_ATTEMPT' || event === 'HONEYPOT_HIT') return 'var(--amber)';
     if (event === 'LOGIN_SUCCESS') return 'var(--green)';
     return 'var(--blue)';
   }
@@ -489,10 +490,10 @@
   }
 
   // ── ADD LOG ENTRY ─────────────────────────────────────────
-  function addEntry(event, user, ip) {
+  function addEntry(event, user, ip, customTs) {
     rowCounter++;
     const now = new Date();
-    const ts = now.toLocaleString('en-GB', { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase());
+    const ts = customTs || now.toLocaleString('en-GB', { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase());
     const sourceIP = ip || getSimIP();
     const entry = { id: rowCounter, ts, event, user: user || '—', ip: sourceIP };
     logs.unshift(entry);
@@ -526,30 +527,32 @@
   let simIPIdx = 0;
   function getSimIP() { return simIPs[simIPIdx % simIPs.length]; }
 
+  function getEventMeta(event) {
+    if (event === 'PAGE_VISIT') return { badge: '<span class="badge badge-visit">VISIT</span>', status: 'RECORDED', color: 'var(--text-dim)' };
+    if (event === 'LOGIN_ATTEMPT') return { badge: '<span class="badge badge-login">ATTEMPT</span>', status: 'RECORDED', color: 'var(--text-dim)' };
+    if (event === 'ACCESS_DENIED') return { badge: '<span class="badge badge-denied">DENIED</span>', status: 'LOGGED & DENIED', color: 'var(--red)' };
+    if (event === 'SQL_INJECTION_DETECTED') return { badge: '<span class="badge badge-denied">SQLi</span>', status: 'SQLi BLOCKED', color: 'var(--red)' };
+    if (event === 'HONEYPOT_HIT') return { badge: '<span class="badge badge-login">TRAP HIT</span>', status: 'TRAP TRIGGERED', color: 'var(--amber)' };
+    if (event === 'HONEYPOT_REDIRECT') return { badge: '<span class="badge badge-denied">FUNNELED</span>', status: 'SENT TO TRAP', color: 'var(--red)' };
+    if (event === 'LOGIN_SUCCESS') return { badge: '<span class="badge badge-success">LOGGED IN</span>', status: 'LOGGED IN', color: 'var(--green)' };
+    return { badge: `<span class="badge badge-visit">${escapeHtml(event)}</span>`, status: 'RECORDED', color: 'var(--text-dim)' };
+  }
+
   // ── RENDER TABLE ─────────────────────────────────────────
   function renderTable() {
     const tbody = document.getElementById('log-body');
     if (logs.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="empty">NO CONNECTIONS YET</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>';
       return;
     }
     tbody.innerHTML = logs.slice(0, 30).map((e, i) => {
-      let badge = '';
-      if (e.event === 'PAGE_VISIT') badge = '<span class="badge badge-visit">VISIT</span>';
-      else if (e.event === 'LOGIN_ATTEMPT') badge = '<span class="badge badge-login">ATTEMPT</span>';
-      else if (e.event === 'ACCESS_DENIED') badge = '<span class="badge badge-denied">DENIED</span>';
-      else if (e.event === 'LOGIN_SUCCESS') badge = '<span class="badge badge-success">LOGGED IN</span>';
-
-      const isDenied = e.event === 'ACCESS_DENIED';
-      const isLoggedIn = e.event === 'LOGIN_SUCCESS';
+      const meta = getEventMeta(e.event);
       return `<tr class="${i === 0 ? 'new-entry' : ''}">
         <td style="color:var(--text-dim)">${e.id.toString().padStart(3,'0')}</td>
-        <td style="color:var(--text-dim)">${e.ts}</td>
-        <td>${badge}</td>
-        <td>${e.user}</td>
-        <td style="color:${isDenied ? 'var(--red)' : (isLoggedIn ? 'var(--green)' : 'var(--text-dim)')}">
-          ${isDenied ? 'LOGGED & DENIED' : (isLoggedIn ? 'LOGGED IN' : 'RECORDED')}
-        </td>
+        <td style="color:var(--text-dim)">${escapeHtml(e.ts)}</td>
+        <td>${meta.badge}</td>
+        <td>${escapeHtml(e.user)}</td>
+        <td style="color:${meta.color}">${meta.status}</td>
       </tr>`;
     }).join('');
   }
@@ -560,12 +563,10 @@
 
   function exportCsv() {
     const rows = [
-      ['ID', 'Timestamp', 'Event', 'Operator ID', 'Status'],
+      ['ID', 'Timestamp', 'Event', 'Operator ID', 'Source IP', 'Status'],
       ...logs.map(entry => {
-        const isDenied = entry.event === 'ACCESS_DENIED';
-        const isLoggedIn = entry.event === 'LOGIN_SUCCESS';
-        const status = isDenied ? 'LOGGED & DENIED' : (isLoggedIn ? 'LOGGED IN' : 'RECORDED');
-        return [entry.id, entry.ts, entry.event, entry.user, status];
+        const meta = getEventMeta(entry.event);
+        return [entry.id, entry.ts, entry.event, entry.user, entry.ip || '—', meta.status];
       }),
     ].map(row => row.map(csvEscape).join(',')).join('\r\n');
 
@@ -580,13 +581,13 @@
     URL.revokeObjectURL(url);
   }
 
-  function printPdfReportView() {
+  function buildDashboardPdfOptions() {
     const visits = logs.filter(l => l.event === 'PAGE_VISIT').length;
-    const attempts = logs.filter(l => l.event === 'LOGIN_ATTEMPT').length;
-    const denied = logs.filter(l => l.event === 'ACCESS_DENIED').length;
+    const attempts = logs.filter(l => l.event === 'LOGIN_ATTEMPT' || l.event === 'HONEYPOT_HIT').length;
+    const denied = logs.filter(l => l.event === 'ACCESS_DENIED' || l.event === 'SQL_INJECTION_DETECTED' || l.event === 'HONEYPOT_REDIRECT').length;
     const uniqueIps = Object.keys(ipCounts).length;
 
-    window.printPdfReport({
+    return {
       title: 'Honeypot Dashboard — Connection & IP Threat Log',
       subtitle: 'Agriculture Threat Intelligence System',
       filename: `honeypot-dashboard-log-${new Date().toISOString().slice(0,10)}`,
@@ -603,9 +604,7 @@
       ],
       columns: ['#', 'Timestamp', 'Event', 'Operator ID', 'Source IP', 'Location', 'Status'],
       rows: logs.map(entry => {
-        const isDenied = entry.event === 'ACCESS_DENIED';
-        const isLoggedIn = entry.event === 'LOGIN_SUCCESS';
-        const status = isDenied ? 'LOGGED & DENIED' : (isLoggedIn ? 'LOGGED IN' : 'RECORDED');
+        const meta = getEventMeta(entry.event);
         const geo = entry.ip && ipStats[entry.ip]?.geo ? `${ipStats[entry.ip].geo.city}, ${ipStats[entry.ip].geo.country}` : '—';
         return [
           String(entry.id).padStart(3, '0'),
@@ -614,18 +613,26 @@
           entry.user,
           entry.ip || '—',
           geo,
-          status
+          meta.status
         ];
       }),
       emptyMessage: 'No honeypot connection events recorded yet.'
-    });
+    };
+  }
+
+  function printPdfReportView() {
+    window.printPdfReport(buildDashboardPdfOptions());
+  }
+
+  function downloadPdfReportView() {
+    window.downloadPdfReport(buildDashboardPdfOptions());
   }
 
   // ── UPDATE STATS ─────────────────────────────────────────
   function updateStats() {
     const visits = logs.filter(l => l.event === 'PAGE_VISIT').length;
-    const attempts = logs.filter(l => l.event === 'LOGIN_ATTEMPT').length;
-    const denied = logs.filter(l => l.event === 'ACCESS_DENIED').length;
+    const attempts = logs.filter(l => l.event === 'LOGIN_ATTEMPT' || l.event === 'HONEYPOT_HIT').length;
+    const denied = logs.filter(l => l.event === 'ACCESS_DENIED' || l.event === 'SQL_INJECTION_DETECTED' || l.event === 'HONEYPOT_REDIRECT').length;
     const ips = Object.keys(ipCounts).length;
     document.getElementById('s-visits').textContent = visits;
     document.getElementById('s-attempts').textContent = attempts;
@@ -635,7 +642,9 @@
 
   // ── UPDATE GAUGE ─────────────────────────────────────────
   function updateGauge() {
-    const attempts = logs.filter(l => l.event === 'LOGIN_ATTEMPT').length;
+    const attempts = logs.filter(l =>
+      l.event === 'LOGIN_ATTEMPT' || l.event === 'HONEYPOT_HIT' || l.event === 'SQL_INJECTION_DETECTED'
+    ).length;
     document.getElementById('gauge-val').textContent = attempts;
 
     let level = 'MONITORING', color = 'var(--green)', deg = 0;
@@ -676,24 +685,56 @@
     });
   }
 
-  // ── POLL localStorage (from trap page) ───────────────────
-  let lastLogCount = 0;
+  // ── POLL localStorage + honeypot.py JSON feed ────────────
+  const SERVER_FEED_URL = 'http://127.0.0.1:8889/api/logs';
+  const seenLocalKeys = new Set();
+  const seenServerIds = new Set();
+  let serverPollPending = false;
+
+  function makeLocalKey(e) {
+    return `${e.id || ''}|${e.ts || ''}|${e.event || ''}|${e.user || ''}|${e.ip || ''}`;
+  }
 
   function pollLogs() {
     try {
       const saved = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
-      if (saved.length > lastLogCount) {
-        const newEntries = saved.slice(0, saved.length - lastLogCount);
-        newEntries.reverse().forEach(e => {
-          simIPIdx++;
-          addEntry(e.event, e.user, e.ip);
-        });
-        lastLogCount = saved.length;
+      if (saved.length === 0) {
+        seenLocalKeys.clear();
+        return;
       }
+      const unseen = [];
+      for (const e of saved) {
+        const key = makeLocalKey(e);
+        if (seenLocalKeys.has(key)) break;
+        unseen.push({ e, key });
+      }
+      unseen.reverse().forEach(({ e, key }) => {
+        seenLocalKeys.add(key);
+        simIPIdx++;
+        addEntry(e.event, e.user, e.ip);
+      });
     } catch(err) {}
   }
 
+  function pollServerLogs() {
+    if (serverPollPending) return;
+    serverPollPending = true;
+    fetch(SERVER_FEED_URL)
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data || !Array.isArray(data.logs)) return;
+        data.logs.forEach(entry => {
+          if (!entry.id || seenServerIds.has(entry.id)) return;
+          seenServerIds.add(entry.id);
+          addEntry(entry.event || 'ACCESS_DENIED', entry.user || 'TCP-PROBE', entry.ip, entry.ts);
+        });
+      })
+      .catch(() => {})
+      .finally(() => { serverPollPending = false; });
+  }
+
   setInterval(pollLogs, 800);
+  setInterval(pollServerLogs, 2000);
 
   // ── SIMULATE ATTACK ───────────────────────────────────────
   function simulateAttack() {
@@ -701,24 +742,29 @@
     const user = fakeUsers[Math.floor(Math.random() * fakeUsers.length)];
     simIPIdx++;
     const attackIP = getSimIP();
+
+    const all = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
+    const e1 = { id: Date.now() + Math.random(), ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'PAGE_VISIT', user: '—', ip: attackIP };
+    const e2 = { id: Date.now() + 1 + Math.random(), ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'LOGIN_ATTEMPT', user, ip: attackIP };
+    const e3 = { id: Date.now() + 2 + Math.random(), ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'ACCESS_DENIED', user, ip: attackIP };
+
+    [e1, e2, e3].forEach(ev => seenLocalKeys.add(makeLocalKey(ev)));
+    all.unshift(e3, e2, e1);
+    if (all.length > 200) all.length = 200;
+    localStorage.setItem('honeypot_logs', JSON.stringify(all));
+
     addEntry('PAGE_VISIT', '—', attackIP);
     setTimeout(() => { addEntry('LOGIN_ATTEMPT', user, attackIP); }, 400);
     setTimeout(() => { addEntry('ACCESS_DENIED', user, attackIP); }, 800);
-
-    // Also write to localStorage so trap page could see it
-    const all = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
-    all.unshift({ ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'ACCESS_DENIED', user, ip: attackIP });
-    all.unshift({ ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'LOGIN_ATTEMPT', user, ip: attackIP });
-    all.unshift({ ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'PAGE_VISIT', user: '—', ip: attackIP });
-    localStorage.setItem('honeypot_logs', JSON.stringify(all));
-    lastLogCount = all.length;
   }
 
   // ── CLEAR LOGS ────────────────────────────────────────────
   function clearLogs() {
     logs = []; ipCounts = {}; ipStats = {}; selectedIP = null; rowCounter = 0; simIPIdx = 0;
-    lastLogCount = 0;
+    seenLocalKeys.clear();
+    seenServerIds.clear();
     localStorage.removeItem('honeypot_logs');
+    fetch('http://127.0.0.1:8889/api/clear', { method: 'POST' }).catch(() => {});
     renderTable(); updateStats(); updateGauge(); updateIPList(); updateMap();
   }
 
@@ -731,6 +777,7 @@
   initMap();
   updateMap();
   pollLogs(); // Check existing logs immediately
+  pollServerLogs(); // Check honeypot.py TCP probe logs immediately
 </script>
 </body>
 </html>

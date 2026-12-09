@@ -9,17 +9,33 @@
     }[ch]));
   }
 
+  function toPdfAscii(value) {
+    return String(value ?? '')
+      .replace(/[—–]/g, '-')
+      .replace(/•/g, '*')
+      .replace(/·/g, '|')
+      .replace(/×/g, 'x')
+      .replace(/✓/g, '[OK]')
+      .replace(/⚠/g, '[!]')
+      .replace(/⛔/g, '[BLOCKED]')
+      .replace(/[^\x20-\x7E]/g, '');
+  }
+
+  function escapePdfText(value) {
+    return toPdfAscii(value)
+      .replace(/\\/g, '\\\\')
+      .replace(/\(/g, '\\(')
+      .replace(/\)/g, '\\)');
+  }
+
+  function fitText(text, maxChars) {
+    const clean = toPdfAscii(text).trim();
+    if (clean.length <= maxChars) return clean;
+    return maxChars > 3 ? clean.slice(0, maxChars - 3) + '...' : clean.slice(0, maxChars);
+  }
+
   /**
    * Render a clean, print-ready PDF report in a hidden iframe and open the browser print dialog.
-   * @param {Object} options
-   * @param {string} options.title
-   * @param {string} [options.subtitle]
-   * @param {string} [options.filename]
-   * @param {Array<{label: string, value: string|number}>} [options.meta]
-   * @param {Array<{label: string, value: string|number}>} [options.summary]
-   * @param {string[]} options.columns
-   * @param {Array<Array<string|number>>} options.rows
-   * @param {string} [options.emptyMessage]
    */
   window.printPdfReport = function printPdfReport(options) {
     const {
@@ -267,5 +283,181 @@
       }
       setTimeout(cleanup, 60000);
     }, 100);
+  };
+
+  /**
+   * Generate and immediately download a standalone multi-page A4 landscape PDF file
+   * without external dependencies or opening a print dialog.
+   */
+  window.downloadPdfReport = function downloadPdfReport(options) {
+    const {
+      title = 'Agri Cloud Report',
+      subtitle = '',
+      filename = 'agricloud-report',
+      meta = [],
+      summary = [],
+      columns = [],
+      rows = [],
+      emptyMessage = 'No records available.'
+    } = options || {};
+
+    const PAGE_W = 842;
+    const PAGE_H = 595;
+    const MARGIN = 36;
+    const CONTENT_W = PAGE_W - MARGIN * 2;
+    const generatedAt = new Date().toLocaleString('en-GB', { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase());
+
+    const colCount = Math.max(columns.length, 1);
+    const colW = CONTENT_W / colCount;
+    const maxCharsPerCell = Math.max(8, Math.floor((colW - 10) / 4.7));
+    const rowHeight = 18;
+
+    const pagesStreams = [];
+    let currentOps = [];
+    let y = PAGE_H - MARGIN;
+
+    function addText(font, size, x, py, text, rgb = '0.07 0.1 0.15') {
+      currentOps.push(`BT /${font} ${size} Tf ${rgb} rg 1 0 0 1 ${x.toFixed(1)} ${py.toFixed(1)} Tm (${escapePdfText(text)}) Tj ET`);
+    }
+
+    function addRect(x, py, w, h, fillRgb, strokeRgb) {
+      let op = '';
+      if (fillRgb) op += `${fillRgb} rg `;
+      if (strokeRgb) op += `${strokeRgb} RG `;
+      op += `${x.toFixed(1)} ${py.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re `;
+      op += fillRgb && strokeRgb ? 'B' : (fillRgb ? 'f' : 'S');
+      currentOps.push(op);
+    }
+
+    function drawHeader(isFirstPage) {
+      y = PAGE_H - MARGIN;
+      addText('F2', 8.5, MARGIN, y, 'AGRI CLOUD INFRASTRUCTURE', '0.06 0.32 0.2');
+      y -= 18;
+      addText('F2', 16, MARGIN, y, fitText(title, 95), '0.04 0.12 0.09');
+      if (subtitle) {
+        y -= 14;
+        addText('F1', 9.5, MARGIN, y, fitText(subtitle, 120), '0.3 0.35 0.4');
+      }
+      y -= 8;
+      currentOps.push(`0.06 0.32 0.2 RG 1.4 w ${MARGIN} ${y.toFixed(1)} m ${(PAGE_W - MARGIN).toFixed(1)} ${y.toFixed(1)} l S`);
+      y -= 14;
+
+      if (isFirstPage) {
+        const metaItems = [{ label: 'Generated', value: generatedAt }, ...meta];
+        const metaLine = metaItems.map(m => `${m.label}: ${m.value}`).join('   |   ');
+        addRect(MARGIN, y - 6, CONTENT_W, 18, '0.95 0.97 0.96', '0.84 0.9 0.86');
+        addText('F1', 8.5, MARGIN + 8, y, fitText(metaLine, 145), '0.18 0.22 0.26');
+        y -= 22;
+
+        if (summary.length) {
+          const boxGap = 8;
+          const boxCount = Math.min(summary.length, 4);
+          const boxW = (CONTENT_W - boxGap * (boxCount - 1)) / boxCount;
+          summary.slice(0, 4).forEach((card, idx) => {
+            const bx = MARGIN + idx * (boxW + boxGap);
+            addRect(bx, y - 24, boxW, 30, '0.98 0.99 0.98', '0.84 0.9 0.86');
+            addRect(bx, y + 4, boxW, 2.5, '0.1 0.53 0.33', null);
+            addText('F2', 7.5, bx + 8, y - 5, fitText(String(card.label).toUpperCase(), 24), '0.32 0.38 0.42');
+            addText('F2', 12, bx + 8, y - 19, fitText(card.value, 20), '0.04 0.12 0.09');
+          });
+          y -= 36;
+        }
+      }
+
+      // Table column headers
+      if (columns.length) {
+        addRect(MARGIN, y - 14, CONTENT_W, 18, '0.06 0.32 0.2', '0.06 0.32 0.2');
+        columns.forEach((col, i) => {
+          addText('F2', 8, MARGIN + i * colW + 5, y - 8, fitText(String(col).toUpperCase(), maxCharsPerCell), '1 1 1');
+        });
+        y -= 16;
+      }
+    }
+
+    drawHeader(true);
+
+    const dataRows = rows.length ? rows : [[emptyMessage]];
+    dataRows.forEach((row, rIdx) => {
+      if (y - rowHeight < MARGIN + 18) {
+        pagesStreams.push(currentOps);
+        currentOps = [];
+        drawHeader(false);
+      }
+
+      const bg = rIdx % 2 === 1 ? '0.97 0.98 0.98' : '1 1 1';
+      addRect(MARGIN, y - rowHeight, CONTENT_W, rowHeight, bg, '0.9 0.92 0.94');
+      if (rows.length === 0) {
+        addText('F1', 8.5, MARGIN + 8, y - 12, fitText(emptyMessage, 120), '0.4 0.45 0.5');
+      } else {
+        columns.forEach((_, cIdx) => {
+          addText('F1', 8, MARGIN + cIdx * colW + 5, y - 12, fitText(row[cIdx] ?? '', maxCharsPerCell), '0.12 0.16 0.22');
+        });
+      }
+      y -= rowHeight;
+    });
+
+    pagesStreams.push(currentOps);
+
+    // Add footers with page numbers
+    const totalPages = pagesStreams.length;
+    pagesStreams.forEach((ops, idx) => {
+      ops.push(`0.85 0.87 0.9 RG 0.6 w ${MARGIN} ${(MARGIN + 10).toFixed(1)} m ${(PAGE_W - MARGIN).toFixed(1)} ${(MARGIN + 10).toFixed(1)} l S`);
+      ops.push(`BT /F1 8 Tf 0.42 0.46 0.5 rg 1 0 0 1 ${MARGIN} ${MARGIN - 2} Tm (${escapePdfText(`Agri Cloud Export | Records: ${rows.length}`)}) Tj ET`);
+      ops.push(`BT /F1 8 Tf 0.42 0.46 0.5 rg 1 0 0 1 ${(PAGE_W - MARGIN - 65).toFixed(1)} ${MARGIN - 2} Tm (${escapePdfText(`Page ${idx + 1} of ${totalPages}`)}) Tj ET`);
+    });
+
+    // Assemble PDF objects
+    const objects = [];
+    const addObj = body => {
+      objects.push(body);
+      return objects.length;
+    };
+
+    const catalogId = addObj(''); // placeholder 1
+    const pagesId = addObj('');   // placeholder 2
+    const fontRegularId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+
+    const pageIds = [];
+    pagesStreams.forEach(ops => {
+      const stream = ops.join('\n');
+      const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+      const pageId = addObj(
+        `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] ` +
+        `/Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`
+      );
+      pageIds.push(pageId);
+    });
+
+    objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+    objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    objects.forEach((body, idx) => {
+      offsets.push(pdf.length);
+      pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+    });
+
+    const xrefStart = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n`;
+    pdf += '0000000000 65535 f \n';
+    for (let i = 1; i <= objects.length; i++) {
+      pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+    const bytes = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${filename}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   };
 })();
