@@ -1,350 +1,175 @@
-# 🌾 AgriCloud™ Honeypot — Agriculture Threat Intelligence System
+# AgriCloud™ — Smart Farm & Honeypot Threat Intelligence System
 
-> **Programme:** Cloud Computing, Cyber Security & Ethical Hacking  
-> **Technology:** Python · Socket Library · Threading · HTML · CSS · JavaScript  
-> **Objective:** Build a TCP port listener for an Agriculture IoT portal that traps and logs unauthorised connection attempts.
+AgriCloud is an educational cybersecurity and IoT demonstration that pairs a smart-farm web portal with a multi-layer deception honeypot: a browser-based threat-monitoring suite and a Python TCP/HTTP listener.
 
----
-
-## 📌 What Is This Project?
-
-A **Honeypot** is a cybersecurity trap — a system *intentionally designed* to lure attackers and record their behaviour without exposing any real data.
-
-This project builds a fully functional honeypot themed as a **Smart Farm Management Portal (AgriCloud™)**. The system operates on two layers:
-
-| Layer | Technology | What It Does |
-|---|---|---|
-| **Network Layer** | Python (socket, threading) | TCP listener on port 8888 — logs every incoming connection |
-| **Application Layer** | HTML / CSS / JavaScript | Fake agriculture web portal that traps and tracks attackers |
-
-When someone connects to port 8888, the Python server:
-1. **Logs** their IP address and timestamp to `honeypot_log.txt`
-2. **Sends** a fake "AgriTech System" banner to deceive them
-3. **Closes** the connection immediately
-
-When someone tries to log in to the web portal with wrong credentials three times:
-1. Red indicator dots fill up on each attempt
-2. A **SESSION QUARANTINED** overlay appears
-3. They are silently redirected to a **fake farm page** where every action returns "PERMISSION DENIED"
-4. All events are logged and visible on the **Threat Intelligence Dashboard**
+Valid logins open role-specific farmer or infrastructure dashboards, while brute-force attempts, weak default credentials, and SQL-injection payloads trigger a deceptive cluster portal (`fake-page.html`) that records interactions in real time for the SOC dashboards.
 
 ---
 
-## 📁 File Structure
+## Features
 
+- **Public Smart-Farm Portal (`index.html`)**: Platform overview, live demo metrics, pricing, and farmer registration form synced to `localStorage`.
+- **Role-Based Authentication & Trap Router (`login.html`)**: Supports username or Farm ID login, custom provisioned accounts, instant SQL-injection detection, honeypot test credentials, and 3-attempt lockout quarantine.
+- **Authorized Farmer Dashboard (`farm-details.html`)**: Live IoT sensor telemetry, interactive **NDVI Map — Full Farm**, dynamic 5-day weather forecast based on the current date, soil N-P-K reports, irrigation zone scheduler, crop & disease scanner, market ticker, and AI assistant.
+- **Interactive NDVI & IP Threat Maps (100% Self-Contained SVG)**:
+  - **NDVI Map (`farm-details.html`)**: Organic field parcels with multi-stop NDVI/NDWI/stress heatmaps, crop-row textures, animated irrigation canal, toggleable live sensor pins (`ON`/`OFF`), HUD zoom/pan (`−`, `100%`, `+`, `⚠ Stress`, `↺`), `🔍 Focus Plot`, and `💧 Schedule Drip`.
+  - **IP Threat Map (`honeypot_dashboard.html`)**: Detailed world coastlines, attack arcs, animated radar sweep around `AGRI-CLUSTER-07`, `GLOBAL` / `INDIA/ASIA` region presets, zoom/pan controls (`−`, `1.0×`, `+`, `↺`), clickable country-origin filter pills, and node tooltips.
+- **Server Telemetry & User Access Console (`server-data.html`)**: 12-section operations view covering system metrics, TimescaleDB tables, LoRaWAN nodes, raw sensor data, API logs, data pipeline, security/access control (merged browser + Python honeypot logs), backups, runtime config, and a **Registrations & Add New User / Permissions** manager (`Owner`, `Operator`, `Viewer`, `Admin`, `Root` presets).
+- **Deceptive Honeypot Cluster (`fake-page.html`)**: Realistic decoy `AGRI-CLUSTER-07` admin console featuring fake DB tables, canary API keys, access logs, SSH keys, IoT nodes, and an interactive Web Terminal that logs every copied credential, click, and terminal command.
+- **SOC Connection Dashboard (`honeypot_dashboard.html`) & Activity Monitor (`honeypot_monitoring.html`)**: Threat level gauge, live connection table, browser fingerprinting, risk scoring, EmailJS alert settings, attack simulation, and combined browser + Python TCP log correlation.
+- **Python TCP Honeypot & Local JSON API (`honeypot.py`)**: Multi-threaded TCP listener on port `8888` that writes probe logs to `honeypot_log.txt` and exposes them via a local HTTP JSON endpoint (`http://127.0.0.1:8889/api/logs`).
+- **CSV, Print & Direct PDF Exports (`js/pdf-print.js`)**: Shared offline report engine (`printPdfReport` and `downloadPdfReport`) available across `honeypot_dashboard.html`, `honeypot_monitoring.html`, `farm-details.html`, and `server-data.html`.
+
+---
+
+## Project Structure
+
+```text
+Agri-Cloud/
+├── index.html                 Public AgriCloud landing page & trial registration
+├── login.html                 Login portal with SQLi/brute-force trap detection
+├── farm-details.html          Authorized farmer dashboard & interactive NDVI map
+├── server-data.html           Server telemetry, user/permission provisioning & security console
+├── fake-page.html             High-interaction deceptive server trap & decoy terminal
+├── honeypot_dashboard.html    SOC threat intelligence dashboard & IP Threat Map
+├── honeypot_monitoring.html   Live browser visitor activity & fingerprint monitor
+│
+├── honeypot.py                Python TCP honeypot (port 8888) + JSON feed API (port 8889)
+├── test_connection.py         Harmless TCP client script for testing port 8888
+├── honeypot_log.txt           Persistent TCP connection log appended by honeypot.py
+├── credentials.txt            Reference list of demo accounts, Farm IDs & trap inputs
+│
+├── css/
+│   ├── style.css              Shared design tokens, typography & base components
+│   ├── index.css              Landing page styles
+│   ├── login.css              Authentication portal & quarantine overlay styles
+│   ├── farm-details.css       Farmer dashboard, NDVI map & dark-mode toolbar styles
+│   ├── server-data.css        Server operations, raw table & permission badge styles
+│   ├── fake-page.css          Decoy cluster console & web terminal styles
+│   ├── dashboard.css          SOC dashboard & IP Threat Map cyber-terminal theme
+│   └── monitoring.css         Visitor activity monitor styles
+│
+├── js/
+│   ├── main.js                Landing page interactions & demo registration storage
+│   ├── honeypot.js            Client-side event logger backed by localStorage
+│   ├── icons.js               Lucide SVG icon mapper
+│   └── pdf-print.js           Print-dialog PDF & standalone downloadable PDF generator
+│
+├── docs/                      Supporting architecture & design documents (HLD / LLD PDFs)
+├── README.md                  Project documentation (this file)
+└── README.old.md              Archived initial README
 ```
-honeypot-agri/
-│
-├── honeypot.py              ← Core Python honeypot (TCP socket on port 8888)
-├── test_connection.py       ← Simulates an attacker connecting (for testing)
-├── honeypot.js              ← JavaScript tracker library (logs events to localStorage)
-├── honeypot_log.txt         ← Auto-generated log file (created when honeypot.py runs)
-│
-├── index.html               ← Landing / navigation page
-├── login.html               ← 🔐 Farmer login portal (main entry point)
-├── farm-details.html        ← ✅ Real farmer dashboard (shown after valid login)
-├── fake-page.html           ← 🪤 Honeypot trap page (shown after 3 failed logins)
-├── honeypot_dashboard.html  ← 📊 Threat intelligence dashboard (SOC monitoring view)
-├── honeypot_monitoring.html ← Monitoring overlay page
-├── server-data.html         ← Server telemetry display
-│
-└── README.md                ← This file
+
+---
+
+## Running the Project
+
+### 1. Start a local static web server
+
+Serving the folder over HTTP avoids browser `localStorage` and fetch restrictions that can occur when opening `file://` URLs directly:
+
+```bash
+python -m http.server 4173
 ```
 
----
+Open in your browser:
+- `http://127.0.0.1:4173/index.html` — Landing page
+- `http://127.0.0.1:4173/login.html` — Login portal
+- `http://127.0.0.1:4173/honeypot_dashboard.html` — SOC Threat Dashboard
+- `http://127.0.0.1:4173/honeypot_monitoring.html` — Visitor Activity Monitor
+- `http://127.0.0.1:4173/server-data.html` — Server Data & User Provisioning Console
 
-## 🚀 How to Run
+### 2. Start the Python TCP Honeypot & JSON Feed
 
-### Prerequisites
-- Python 3.x installed (no pip packages needed — standard library only)
-- A modern web browser (Chrome, Firefox, or Edge)
-- Port 8888 free on your machine
-
----
-
-### Step 1 — Start the Python Honeypot
-
-Open a terminal and run:
+In a separate terminal from the project root:
 
 ```bash
 python honeypot.py
 ```
 
-You will see:
+- **TCP Trap Listener**: `0.0.0.0:8888` — sends a fake `AGRITECH SMART FARM MANAGEMENT SYSTEM v2.1` banner and appends each attempt to `honeypot_log.txt`.
+- **Dashboard JSON Feed**: `http://127.0.0.1:8889/api/logs` — serves recent TCP probe events in memory (preloaded from `honeypot_log.txt`) so `honeypot_dashboard.html` and `server-data.html` display live network probes alongside browser logs.
 
-```
-============================================================
-  AGRICULTURE HONEYPOT — THREAT INTELLIGENCE SYSTEM
-============================================================
-  [*] Listening on  : 0.0.0.0:8888
-  [*] Logging to    : /your/path/honeypot_log.txt
-  [*] Started at    : 2026-04-17 10:00:00
-============================================================
-  [*] Waiting for connections... (Press Ctrl+C to stop)
-```
+### 3. Test the TCP Listener
 
-The honeypot is now live. Every connection to port 8888 will be logged.
-
----
-
-### Step 2 — Simulate an Attacker (optional, for testing)
-
-Open a **second terminal** while `honeypot.py` is running:
+While `honeypot.py` is running:
 
 ```bash
 python test_connection.py
 ```
 
-You will see what an attacker sees:
-
-```
-[*] Simulating attacker connecting to 127.0.0.1:8888
-[+] Connected! Receiving response from honeypot...
-
---- ATTACKER SEES THIS ---
-
-==================================================
-   AGRITECH SMART FARM MANAGEMENT SYSTEM v2.1
-   IoT Sensor Dashboard | Crop Monitoring Portal
-   Powered by AgriCloud Infrastructure
-==================================================
-
-[!] ALERT: Unauthorized access attempt detected.
-[!] ACCESS DENIED - This incident has been logged.
-[!] Your IP address and timestamp have been recorded.
-[!] Authorities have been notified.
-
---- END OF RESPONSE ---
-```
-
-Meanwhile, in the first terminal, you will see:
-
-```
-[2026-04-17 10:03:29] CONNECTION ATTEMPT | IP: 127.0.0.1            | Port: 8888 | Status: LOGGED & DENIED
-```
-
-And `honeypot_log.txt` will be updated automatically.
+This connects locally to `127.0.0.1:8888`, prints the deceptive banner response, and adds a `CONNECTION ATTEMPT` entry to `honeypot_log.txt` and `/api/logs`.
 
 ---
 
-### Step 3 — Open the Web Portal
+## Demo Credentials & Trap Inputs
 
-Open `login.html` in your browser. All pages share state via `localStorage` — no server needed.
+All demo credentials are defined in `login.html` and listed in `credentials.txt`. Users can log in with either the **Username** or its paired **Farm ID**.
 
-```
-double-click login.html
-OR
-open login.html in your browser
-```
+### Authorized Demo Accounts
 
----
+| Role / Destination | Username | Farm ID | Password | Opens |
+|---|---|---|---|---|
+| **SOC Dashboard Admin** | `admin@dashboard` | `AC-DASH-01` | `dashboard@admin` | `honeypot_dashboard.html` |
+| **SOC Quick Admin** | `dashboard` | `AC-DASH-01` | `dashboard` | `honeypot_dashboard.html` |
+| **Server Ops Admin** | `agri@admin` | `AC-ADMIN-01` | `AgriAdmin@` | `server-data.html` |
+| **Server Quick Admin** | `admin` | `AC-DASH-01` | `admin@` | `server-data.html` |
+| **Monitor Admin** | `admin@monitor` | `AC-MON-01` | `Monitor@admin` | `honeypot_monitoring.html` |
+| **Farmer (Rajan Pillai)** | `farmer.rajan` | `AC-KL-2847` | `Rajan@2024` | `farm-details.html` |
+| **Farmer (Krishna Nair)** | `krishna.farm` | `AC-KL-1134` | `Paddy#Field9` | `farm-details.html` |
+| **Farmer (Meera Menon)** | `meera.grower` | `AC-KL-3204` | `SoilSeed$7` | `farm-details.html` |
+| **Farmer (Thomas Varghese)** | `thomas.agri` | `AC-KL-0441` | `Keral@Farm3` | `farm-details.html` |
+| **Farmer (Lakshmi Devi)** | `lakshmi.farmer` | `AC-KL-2210` | `GreenLeaf#5` | `farm-details.html` |
 
-## 🔐 Login Credentials
+You can also create new demo users and assign granular permissions (`View Farm Data`, `Export CSV/PDF`, `Control Irrigation`, `Manage Users`, `View Security Logs`, etc.) inside `server-data.html` under **Registrations**. Newly created users are saved to `localStorage` and can sign in through `login.html`.
 
-### Demo Accounts (pre-loaded)
+### Trap Triggers (Redirect to `fake-page.html`)
 
-| Role | Farmer ID | Password | What You See |
-|---|---|---|---|
-| **Admin** | `admin` | `1234` | Real farm dashboard (farm-details.html) |
-| **Sample Farmer** | `AGF-2024-0042` | `farm1234` | Real farm dashboard (farm-details.html) |
-
-### Create Your Own Account
-
-1. Click **"Register as a New Farmer"** on the login page (or open `login.html` and look for the register link)
-2. Fill in your farm details — name, farm type, location, crops, irrigation method
-3. Your unique **Farmer ID** will be automatically generated in the format: `AGF-YYYY-XXXX`
-   - Example: `AGF-2026-4721`
-4. Note down your Farmer ID and the password you set
-5. Log in with these credentials from the login page
+- **Weak / Default Trap Credentials**: e.g., `admin / admin`, `admin / 123456`, `admin / password`, `admin123 / admin123`, `root / root`, `root / admin`
+- **SQL Injection Payloads**: e.g., `' OR '1'='1`, `' OR 1=1`, `' --`, `'; DROP TABLE users; --`, `UNION SELECT`
+- **Brute-Force Lockout**: 3 consecutive invalid login attempts trigger the quarantine overlay and redirect to `fake-page.html`
 
 ---
 
-## 🪤 How the Honeypot Trap Works
+## Dashboard Workflows
 
-```
-User opens login.html
-       │
-       ├── Correct Farmer ID + Password  ──► farm-details.html  ✅ Real dashboard
-       │
-       └── Wrong credentials × 3 times  ──► fake-page.html  🪤 Honeypot trap!
-                                              │
-                                              ├── Looks IDENTICAL to real dashboard
-                                              ├── Sensor values fluctuate randomly (looks live)
-                                              ├── Every button click → "PERMISSION DENIED"
-                                              ├── Red panel shows attacker's attempted ID
-                                              └── All actions silently logged
-```
+### `honeypot_dashboard.html` — SOC Threat Intelligence
+- Tracks total visits, login attempts, denied/quarantined sessions, and unique IPs.
+- Renders a conic **Threat Level Gauge** (`MONITORING` → `LOW` → `ELEVATED` → `HIGH` → `CRITICAL`).
+- Visualizes source IPs on the interactive **IP Threat Map** with animated attack trajectories, zoom/pan, `INDIA/ASIA` focus preset, and country-origin filter pills.
+- Includes **EXPORT CSV**, **PRINT PDF**, **DOWNLOAD PDF**, **SIM ATTACK**, and **CLEAR** controls, plus direct links to `honeypot_monitoring.html` and `fake-page.html`.
 
-### Visual Lockout Indicators
+### `honeypot_monitoring.html` — Visitor Activity Monitor
+- Displays browser fingerprint details, visited decoy sections, text-copy harvesting events, button clicks, and suspicion score (`0–100`).
+- Supports optional EmailJS alert configuration, CSV export, Print PDF, and Download PDF.
+- Open `fake-page.html` in another tab (or use the interactive terminal inside it) to generate live telemetry events.
 
-| Attempt | What the Attacker Sees |
-|---|---|
-| 1st wrong login | First red dot lights up |
-| 2nd wrong login | Second red dot lights up |
-| 3rd wrong login | Third dot lights up → SESSION QUARANTINED overlay → redirect to fake page |
+### `farm-details.html` — Farmer Operations & NDVI Map
+- **NDVI Map — Full Farm**: Switch between **NDVI Health**, **NDWI Moisture**, and **Stress Alerts** across Today / `-7 Days` / `-14 Days` satellite passes; toggle live **Sensors** (`ON`/`OFF`); zoom/pan or click **`⚠ Stress`** / **`🔍 Focus Plot`**; and trigger **`💧 Schedule Drip`** directly for stressed plots.
+- Includes dark mode support, dynamic 5-day weather strip with heavy-rain alerts, sensor charts, soil reports, crop health, market prices, and PDF report download.
+
+### `server-data.html` — Server Telemetry & User Provisioning
+- Inspects mock infrastructure services, PostgreSQL/TimescaleDB stats, LoRaWAN sensor nodes, raw telemetry tables, API/system logs, backups, and server configuration.
+- Merges browser honeypot events with live `honeypot.py` TCP probe logs under **Access Control** with Print/Download PDF reports.
+- Provides an **Add New User & Permissions** builder and provisioned user directory under **Registrations** with CSV and PDF export.
 
 ---
 
-## 📊 Threat Intelligence Dashboard
+## Browser Storage (`localStorage`)
 
-Open `honeypot_dashboard.html` in your browser to view the SOC monitoring view.
-
-### Dashboard Features
-
-| Panel | Description |
-|---|---|
-| **Total Visits** | Number of times any page was loaded |
-| **Login Attempts** | Number of failed credential attempts |
-| **Access Denied** | Number of 3-strike lockouts triggered |
-| **Unique IPs** | Number of distinct attacker IPs detected |
-| **Live Log Table** | Real-time event feed with timestamp, event type, Farmer ID used |
-| **Threat Gauge** | Conic ring gauge showing MONITORING → LOW → ELEVATED → HIGH → CRITICAL |
-| **Activity Chart** | Bar chart showing attack activity over the last 10 events |
-| **Top Source IPs** | Ranked list of most active attacker IPs |
-
-### Threat Level Thresholds
-
-| Attempts | Threat Level | Gauge Colour |
-|---|---|---|
-| 0 | MONITORING | 🟢 Green |
-| 1 | LOW | 🔵 Blue |
-| 2–4 | ELEVATED | 🟡 Amber |
-| 5–9 | HIGH | 🟠 Amber/Orange |
-| 10+ | CRITICAL | 🔴 Red |
-
-### Dashboard Controls
-
-- **SIM ATTACK** — Simulates a full attack sequence (visit → attempt → denied) for demonstration
-- **CLEAR** — Clears all logs and resets all counters
-- **OPEN HONEYPOT MONITORING** — Opens the monitoring overlay in a new tab
+Client-side state and logs are stored locally in the browser (`honeypot_logs`, `hp_denied`, `agri_registrations`, `agri_custom_users`, server config preferences, and theme settings). Clear site data in your browser or use the dashboard **CLEAR** controls to reset demo state.
 
 ---
 
-## 🐍 Python Code Concepts Explained
+## Requirements & Technologies
 
-| Concept | Code | What It Does |
-|---|---|---|
-| `socket.AF_INET` | `socket.socket(socket.AF_INET, ...)` | Use IPv4 addressing |
-| `socket.SOCK_STREAM` | `socket.socket(..., socket.SOCK_STREAM)` | Use TCP (reliable, connection-based) |
-| `SO_REUSEADDR` | `setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)` | Allow port reuse immediately after restart |
-| `server_socket.bind()` | `bind(('0.0.0.0', 8888))` | Attach socket to all interfaces on port 8888 |
-| `server_socket.listen(5)` | `listen(5)` | Queue up to 5 pending connections |
-| `server_socket.accept()` | `client_socket, addr = accept()` | Block and wait for incoming connection |
-| `threading.Thread` | `Thread(target=handle_connection, ...)` | Handle each attacker in a separate thread |
-| `daemon=True` | `Thread(..., daemon=True)` | Thread auto-dies when main process exits |
-| `open(LOG_FILE, 'a')` | `open('honeypot_log.txt', 'a')` | Append to log file (never overwrites) |
-| `client_socket.send()` | `send(FAKE_BANNER.encode('utf-8'))` | Send fake banner bytes to attacker |
+- **Python 3** (standard library only: `socket`, `threading`, `datetime`, `json`, `re`, `os`, `http.server` — no `pip install` needed)
+- **Modern web browser** (Chrome, Edge, or Firefox)
+- **Ports**: `8888` (TCP honeypot listener), `8889` (local dashboard JSON feed), and `4173` (optional static HTTP server)
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript, inline SVG vector maps, Canvas charts, Lucide SVG icons, and `js/pdf-print.js`
 
 ---
 
-## 📊 Sample Log Output
+## Security & Legal Notice
 
-```
-============================================================
-  HONEYPOT SESSION STARTED: 2026-04-17 10:03:14
-  Listening on 0.0.0.0:8888
-============================================================
-[2026-04-17 10:03:29] CONNECTION ATTEMPT | IP: 127.0.0.1            | Port: 8888 | Status: LOGGED & DENIED
-[2026-04-17 10:04:15] CONNECTION ATTEMPT | IP: 192.168.1.45         | Port: 8888 | Status: LOGGED & DENIED
-[2026-04-17 10:05:02] CONNECTION ATTEMPT | IP: 10.0.0.23            | Port: 8888 | Status: LOGGED & DENIED
-```
-
-Each session appends a new header block — old logs are never overwritten.
-
----
-
-## 🌐 Web Pages Overview
-
-### `login.html` — Farmer Login Portal
-- Animated agricultural sunrise background (sky gradient, clouds, crop field)
-- Farmer ID + password authentication
-- Three-dot failed attempt indicator (dots turn red one-by-one)
-- Live stats counters (visits / attempts / denied) pulled from localStorage
-- Links to registration page
-
-### `farm-details.html` — Real Farmer Dashboard ✅
-Shown only after a successful login. Contains:
-- 6 live IoT sensor panels: Soil Temperature, Moisture, pH, Light, Wind, Tank Level
-- Crop status table with health indicators and days-to-harvest
-- 7-day weather forecast strip
-- Irrigation schedule with progress bars
-- Season yield forecast
-
-### `fake-page.html` — Honeypot Trap 🪤
-Shown after 3 failed logins. Looks identical to the real dashboard but:
-- All sensor values are randomly generated (Math.random() every 3 seconds)
-- Every action button triggers: `PERMISSION DENIED — INVALID SESSION`
-- Red intelligence panel at the bottom shows:
-  - Attacker's attempted Farmer ID
-  - Quarantine timestamp
-  - "THREAT CAPTURED" status
-
-### `honeypot_dashboard.html` — SOC Threat Intelligence Dashboard 📊
-The monitoring view for security analysts. Shows:
-- Real-time log table (polls localStorage every 800ms)
-- Threat level gauge with conic gradient
-- 10-bar activity chart
-- Top source IPs panel
-
----
-
-## 🧠 Learning Objectives Achieved
-
-- ✅ **Socket Programming** — Creating TCP server sockets using Python's `socket` library
-- ✅ **Port Listening** — Binding to port 8888 and accepting TCP connections
-- ✅ **Threat Logging** — Recording IP addresses and timestamps to a persistent file
-- ✅ **Multi-threading** — Handling simultaneous connections with `threading.Thread`
-- ✅ **Deception Technology** — Sending fake banners and redirecting attackers
-- ✅ **Web Security Concepts** — Login lockout, unique ID system, fake portals
-- ✅ **Agriculture IoT Context** — Realistic smart farm portal as the deception theme
-
----
-
-## 🛠️ Requirements
-
-- **Python** 3.x (standard library only — `socket`, `threading`, `datetime`, `os`)
-- **Browser** — Chrome, Firefox, or Edge (any modern browser)
-- **VSCode** (recommended for editing and running)
-- **Port 8888** — must be available (not blocked by firewall)
-- No `pip install` needed
-
----
-
-## ⚠️ Ethical & Legal Notice
-
-This project is built **strictly for educational purposes** as part of a Cloud Computing, Cyber Security & Ethical Hacking programme.
-
-> ❌ **Do NOT deploy on a public server.**  
-> ❌ **Do NOT use to trap real users without authorisation.**  
-> ❌ **Do NOT run on networks you do not own.**  
->
-> Deploying honeypots on networks without permission is **illegal**. This system is designed to run on `localhost` for classroom demonstration only. Always obtain written permission before running any security tools on a network.
-
----
-
-## 📚 References
-
-- [Python `socket` Library Docs](https://docs.python.org/3/library/socket.html)
-- [Python `threading` Library Docs](https://docs.python.org/3/library/threading.html)
-- [NIST Guide to Intrusion Detection](https://www.nist.gov/)
-- [OWASP — Honeypots](https://owasp.org/)
-- [CISA — What is a Honeypot?](https://www.cisa.gov/)
-- [MDN — Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
-
----
-
-## 👨‍💻 Project Info
-
-| Field | Details |
-|---|---|
-| Programme | Cloud Computing, Cyber Security & Ethical Hacking |
-| Technology | Python, Socket Library, HTML/CSS/JS |
-| Platform | localhost / VSCode |
-| Honeypot Port | 8888 (TCP) |
-| Context | Agriculture IoT — Smart Farm Management |
-| Log File | `honeypot_log.txt` (auto-created) |
-| State Storage | Browser `localStorage` |
-
----
-
-*Made with 🌾 for Cloud Computing, Cyber Security & Ethical Hacking · AgriCloud™ Honeypot Project · 2026*
+This project is intended strictly for **local educational demonstrations and authorized testing**. Do not expose the honeypot listener or login trap on public networks, and do not collect real user credentials or monitor users without explicit authorization.
