@@ -208,7 +208,9 @@
 
   /* Two column layout */
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-  .three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+  .three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: stretch; }
+  .three-col > .panel:first-child { height: 875px; }
+  .three-col > .panel:first-child .panel-body { height: calc(100% - 44px); }
   .panel-stack { display: flex; flex-direction: column; gap: 1.5rem; }
 
   /* Panel */
@@ -237,7 +239,8 @@
   /* Log table */
   .log-table { width: 100%; border-collapse: collapse; }
   .log-scroll {
-    max-height: 520px;
+    height: 100%;
+    max-height: none;
     overflow-y: auto;
     overflow-x: auto;
   }
@@ -328,27 +331,199 @@
     margin-top: 0.5rem;
   }
 
-  /* Activity chart */
-  .chart-area {
-    display: flex;
-    align-items: flex-end;
-    gap: 4px;
-    height: 80px;
-    padding: 0 0.5rem;
+  /* IP Threat Map */
+  .map-node-pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.56rem !important;
+    letter-spacing: 2px;
+    color: var(--blue) !important;
+    border: 1px solid rgba(0,207,255,0.28);
+    background: rgba(0,207,255,0.07);
+    padding: 2px 7px;
   }
 
-  .chart-bar {
-    flex: 1;
-    background: rgba(0,255,106,0.2);
-    border-top: 1px solid rgba(0,255,106,0.5);
-    min-height: 4px;
-    transition: height 0.5s ease;
+  .ip-map-wrap {
     position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    min-height: 180px;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(0,255,106,0.06), rgba(2,10,5,0.95) 75%);
+    border: 1px solid rgba(0,255,106,0.14);
+    overflow: hidden;
   }
 
-  .chart-bar:hover { background: rgba(0,255,106,0.4); }
+  .ip-map-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
 
-  .chart-bar.active { background: rgba(0,255,106,0.5); border-top-color: var(--green); box-shadow: 0 0 10px rgba(0,255,106,0.3); }
+  .map-grid-line {
+    stroke: rgba(0,255,106,0.07);
+    stroke-width: 0.7;
+    stroke-dasharray: 2 4;
+  }
+
+  .map-grid-axis {
+    stroke: rgba(0,255,106,0.14);
+    stroke-width: 0.8;
+  }
+
+  .map-land {
+    fill: rgba(0,255,106,0.08);
+    stroke: rgba(0,255,106,0.26);
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+  }
+
+  .map-arc {
+    fill: none;
+    stroke-width: 1.25;
+    stroke-dasharray: 4 4;
+    opacity: 0.65;
+    animation: arcFlow 2.6s linear infinite;
+  }
+
+  @keyframes arcFlow {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .map-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mapPulse 2.1s ease-out infinite;
+  }
+
+  @keyframes mapPulse {
+    0% { transform: scale(1); opacity: 0.75; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  .map-marker {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .map-marker:hover .map-dot,
+  .map-marker.selected .map-dot {
+    stroke: #ffffff;
+    stroke-width: 1.6;
+  }
+
+  .ip-map-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    background: rgba(3,10,5,0.35);
+  }
+
+  .ip-map-tooltip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    background: rgba(2,14,7,0.96);
+    border: 1px solid rgba(0,255,106,0.4);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    padding: 0.45rem 0.65rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.58rem;
+    line-height: 1.45;
+    color: var(--text);
+    min-width: 155px;
+    transform: translate(-50%, calc(-100% - 10px));
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .ip-map-tooltip.visible {
+    opacity: 1;
+  }
+
+  .ip-map-tooltip-ip {
+    color: var(--green);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .ip-map-tooltip-loc {
+    color: rgba(160,255,184,0.78);
+  }
+
+  .ip-map-tooltip-meta {
+    margin-top: 2px;
+    color: var(--text-dim);
+  }
+
+  .ip-map-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+  }
+
+  .ip-map-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .legend-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .legend-dot.denied { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .legend-dot.attempt { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .legend-dot.visit { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+  .legend-dot.target { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+  .ip-item {
+    cursor: pointer;
+    transition: background 0.15s ease, padding 0.15s ease;
+  }
+
+  .ip-item:hover,
+  .ip-item.selected {
+    background: rgba(0,255,106,0.06);
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+
+  .ip-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ip-geo {
+    font-size: 0.52rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
 
   /* IP list */
   .ip-item {
@@ -417,6 +592,7 @@
   }
   .open-trap-btn:hover { border-color: var(--green); box-shadow: 0 18px 34px rgba(0,255,106,0.12); transform: translateY(-1px); }
   .open-trap-btn.compact { width: auto; min-width: 220px; margin: 0; }
+
 
   @media (max-width: 768px) {
     .stats-grid { grid-template-columns: 1fr 1fr; }

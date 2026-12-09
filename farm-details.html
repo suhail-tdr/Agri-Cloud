@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/farm-details.css">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
+<script src="js/pdf-print.js" defer></script>
 </head>
 <body>
 <div class="dash-layout">
@@ -646,6 +647,7 @@
           <option>All Events</option><option>Irrigation</option><option>AI Alerts</option><option>Security</option><option>System</option>
         </select>
         <button class="btn btn-outline btn-sm" type="button" onclick="exportActivityCsv()">Export CSV</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="printActivityPdf()">Print PDF</button>
       </div>
     </div>
     <div class="dash-card-body" style="padding:0">
@@ -966,6 +968,23 @@ function exportActivityCsv() {
   link.remove();
   URL.revokeObjectURL(url);
   showToast('📄 Activity log CSV downloaded');
+}
+
+function printActivityPdf() {
+  window.printPdfReport({
+    title: 'Farm Activity Log Report',
+    subtitle: 'Complete audit trail — all farm events, alerts and system actions',
+    filename: `agri-cloud-activity-log-${SESSION.farmId}-${new Date().toISOString().slice(0,10)}`,
+    meta: [
+      { label: 'Farm ID', value: SESSION.farmId || '—' },
+      { label: 'Farmer', value: SESSION.name || SESSION.owner || '—' },
+      { label: 'Entries', value: ACTIVITY_LOGS.length }
+    ],
+    columns: ['Timestamp', 'Type', 'Description', 'Field', 'Source', 'Status'],
+    rows: ACTIVITY_LOGS.map(log => [log.ts, log.type, log.desc, log.field, log.src, log.status]),
+    emptyMessage: 'No farm activity logs recorded yet.'
+  });
+  showToast('🖨️ Activity log PDF print view opened');
 }
 
 function recordLiveActivityFromSnapshot(snapshot) {

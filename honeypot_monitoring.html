@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/monitoring.css">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
+<script src="js/pdf-print.js" defer></script>
 </head>
 <body>
 <div class="everything">
@@ -26,6 +27,7 @@
       <div class="ei-dot"></div><span id="email-ind-txt">EMAIL ALERTS OFF</span>
     </div>
     <button class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
+    <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
     <button class="ctrl-btn danger" onclick="clearAll()">CLEAR</button>
     <a href="fake-page.html" target="_blank" class="ctrl-btn">OPEN TRAP ↗</a>
   </div>
@@ -43,6 +45,7 @@
       <span class="hero-chip">LIVE FEED</span>
       <span class="hero-chip amber">EMAIL ALERTS</span>
       <span class="hero-chip blue">CSV EXPORT</span>
+      <span class="hero-chip">PDF PRINT</span>
     </div>
   </div>
 </section>
@@ -526,6 +529,37 @@ function exportCsv() {
   link.remove();
   URL.revokeObjectURL(url);
   showToast('g','📄 CSV DOWNLOADED','Monitoring feed exported as CSV',3500);
+}
+
+function printPdfReportView() {
+  let saved = [];
+  try {
+    saved = JSON.parse(localStorage.getItem(FAKE_KEY) || '[]');
+  } catch (err) {
+    saved = [];
+  }
+
+  const keys = ['ts', 'type', 'activity', 'section', 'browser', 'os', 'device', 'user'];
+  window.printPdfReport({
+    title: 'Visitor Activity Monitor — Trap Feed Report',
+    subtitle: 'AgriCloud Honeypot Intelligence System',
+    filename: `honeypot-monitoring-feed-${new Date().toISOString().slice(0,10)}`,
+    meta: [
+      { label: 'Browser', value: document.getElementById('fp-browser')?.textContent || '—' },
+      { label: 'OS', value: document.getElementById('fp-os')?.textContent || '—' },
+      { label: 'Risk Level', value: document.getElementById('risk-tag')?.textContent || 'LOW' }
+    ],
+    summary: [
+      { label: 'Total Events', value: document.getElementById('s-total')?.textContent || saved.length },
+      { label: 'Sidebar Clicks', value: document.getElementById('s-clicks')?.textContent || '0' },
+      { label: 'Text Copied', value: document.getElementById('s-copies')?.textContent || '0' },
+      { label: 'Suspicion Score', value: `${document.getElementById('s-risk')?.textContent || '0'} / 100` }
+    ],
+    columns: ['Timestamp', 'Type', 'Activity', 'Section', 'Browser', 'OS', 'Device', 'User'],
+    rows: saved.map(entry => keys.map(key => entry[key] ?? '—')),
+    emptyMessage: 'No visitor activity events recorded yet.'
+  });
+  showToast('g','🖨️ PDF PRINT READY','Print dialog opened for PDF export',3500);
 }
 </script>
 </body>
