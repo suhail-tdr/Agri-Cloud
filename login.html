@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agri Cloud™ Smart Farm Portal — Login</title>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/login.css">
+<link rel="stylesheet" href="css/login.css?v=20261210-login-rest">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
 </head>
@@ -17,7 +17,8 @@
 <div class="status-bar">
   <div><span class="status-dot"></span><span class="status-live">SYSTEM ONLINE</span> — AGRI CLOUD SECURE PORTAL v2.1</div>
   <div id="clock">--:--:--</div>
-  <div style="display:flex;align-items:center;gap:1rem;">
+  <div style="display:flex;align-items:center;gap:0.75rem;">
+    <a href="index.html" class="status-home">← HOME</a>
     <span>NODE: AGRI-CLUSTER-07 | TLS 1.3 ACTIVE</span>
     <button class="dark-toggle" id="dark-toggle" onclick="toggleDark()">🌙 NIGHT</button>
   </div>
@@ -49,22 +50,39 @@
 
     <div class="field-group">
       <div class="field-label">Farm ID / User ID</div>
-      <input class="field-input" type="text" id="username" placeholder="ENTER YOUR ID" autocomplete="off">
+      <input class="field-input" type="text" id="username" placeholder="ENTER FARM ID OR USER ID" autocomplete="username">
     </div>
 
     <div class="field-group">
       <div class="field-label">Access Key</div>
-      <input class="field-input" type="password" id="password" placeholder="••••••••••••" autocomplete="off">
+      <div class="pass-wrap">
+        <input class="field-input" type="password" id="password" placeholder="••••••••••••" autocomplete="current-password">
+        <button class="pass-toggle" id="pass-toggle-btn" type="button" onclick="togglePasswordVisibility()" aria-label="Show or hide password">SHOW</button>
+      </div>
+      <div class="caps-hint" id="caps-hint">⚠ CAPS LOCK IS ON</div>
     </div>
 
     <div class="field-row">
       <label class="field-check">
-        <input type="checkbox"> KEEP SESSION ACTIVE
+        <input type="checkbox" id="keep-session"> KEEP SESSION ACTIVE
       </label>
-      <a href="#" class="field-link">FORGOT KEY?</a>
+      <a href="#help" class="field-link" onclick="toggleHelpDrawer(event)">FORGOT KEY?</a>
     </div>
 
-    <button class="login-btn" id="login-btn" onclick="attemptLogin()">▶ AUTHENTICATE ACCESS</button>
+    <div class="help-drawer" id="help-drawer">
+      Use any assigned Farmer ID (e.g. <strong>AC-KL-2847</strong>) or username from <code>credentials.txt</code>. If an admin created your account in <strong>Server Data → Registrations</strong>, sign in with that new ID.
+    </div>
+
+    <div class="attempt-bar" id="attempt-bar">
+      <span id="attempt-label">SECURITY LOCKOUT: 0 / 3 FAILED</span>
+      <div class="attempt-dots" aria-label="Failed attempt counter">
+        <span class="attempt-dot" id="dot-1"></span>
+        <span class="attempt-dot" id="dot-2"></span>
+        <span class="attempt-dot" id="dot-3"></span>
+      </div>
+    </div>
+
+    <button class="login-btn" id="login-btn" type="button" onclick="attemptLogin()">▶ AUTHENTICATE ACCESS</button>
     <div class="error-msg" id="error-msg">⛔ CREDENTIAL MISMATCH — ACCESS DENIED</div>
 
     <div class="sys-info">
@@ -76,12 +94,24 @@
       <div class="sys-row"><span>SESSION</span><span class="sys-val" id="session-id">--</span></div>
     </div>
 
-    <div class="warn-box">
-      ⚠ AUTHORISED ACCESS ONLY — This system monitors critical agriculture infrastructure including irrigation control, soil sensors, and crop analytics. Unauthorised access attempts are logged, fingerprinted, and reported to the security team.
-    </div>
+
   </div>
 
-
+  <!-- Collapsible Demo Helper -->
+  <div class="demo-panel">
+    <button class="demo-toggle-btn" id="demo-toggle-btn" type="button" onclick="toggleDemoPanel()">
+      <span>🔑 QUICK DEMO ACCOUNTS &amp; TRAP TESTS</span>
+      <span id="demo-toggle-arrow">▾</span>
+    </button>
+    <div class="demo-grid" id="demo-grid">
+      <button class="demo-chip" type="button" onclick="fillDemo('farmer.rajan','Rajan@2024')"><strong>Farmer Dashboard</strong>farmer.rajan · AC-KL-2847</button>
+      <button class="demo-chip" type="button" onclick="fillDemo('agri@admin','AgriAdmin@')"><strong>Server Ops Admin</strong>agri@admin · Server Data</button>
+      <button class="demo-chip" type="button" onclick="fillDemo('admin@dashboard','dashboard@admin')"><strong>SOC Threat Board</strong>admin@dashboard · IP Map</button>
+      <button class="demo-chip" type="button" onclick="fillDemo('admin@monitor','Monitor@admin')"><strong>Activity Monitor</strong>admin@monitor · Feed</button>
+      <button class="demo-chip trap" type="button" onclick="fillDemo(&quot;' OR 1=1&quot;,'bypass')"><strong>Test SQLi Trap</strong>' OR 1=1 → fake-page</button>
+      <button class="demo-chip trap" type="button" onclick="fillDemo('admin','password')"><strong>Test Weak Cred</strong>admin / password (2× trap)</button>
+    </div>
+  </div>
 
 </div>
 
@@ -253,24 +283,26 @@ function checkBlock() {
 
   if (until && now < until) {
     const remaining = until - now;
+    const waitSecs = Math.max(1, Math.round(remaining / 1000));
     overlay.classList.add('show');
     document.getElementById('d-time').textContent = new Date().toLocaleString('en-GB').replace(/\b(am|pm)\b/i, m => m.toUpperCase());
     document.getElementById('d-user').textContent = (document.getElementById('username').value || '--').toUpperCase();
     document.getElementById('d-browser').textContent = navigator.userAgent.split(' ').slice(-2).join(' ');
+    document.getElementById('denied-sub').textContent = `QUARANTINE ACTIVE — ${waitSecs}s REMAINING`;
     btn.disabled = true;
     if (fill) {
-      fill.style.transition = `width ${Math.max(1, Math.round(remaining/1000))}s linear`;
+      fill.style.transition = `width ${waitSecs}s linear`;
       fill.style.width = '100%';
     }
     // Re-enable when block expires
     setTimeout(() => {
       overlay.classList.remove('show');
       btn.disabled = false;
-      sessionStorage.setItem('hp_failedAttempts', '0');
       sessionStorage.removeItem('hp_failedAttempts');
       if (fill) { fill.style.transition = 'none'; fill.style.width = '0%'; }
       localStorage.removeItem('hp_blocked_until');
       failedAttempts = 0;
+      updateAttemptDots();
       document.getElementById('session-id').textContent = 'SES-' + Math.random().toString(36).substr(2,8).toUpperCase();
     }, remaining);
     return true;
@@ -281,6 +313,44 @@ function checkBlock() {
   if (btn) btn.disabled = false;
   if (fill) { fill.style.transition = 'none'; fill.style.width = '0%'; }
   return false;
+}
+
+function updateAttemptDots() {
+  const lbl = document.getElementById('attempt-label');
+  if (lbl) lbl.textContent = `SECURITY LOCKOUT: ${Math.min(failedAttempts, MAX_FAILED)} / ${MAX_FAILED} FAILED`;
+  for (let i = 1; i <= MAX_FAILED; i++) {
+    document.getElementById(`dot-${i}`)?.classList.toggle('hit', i <= failedAttempts);
+  }
+}
+
+function togglePasswordVisibility() {
+  const inp = document.getElementById('password');
+  const btn = document.getElementById('pass-toggle-btn');
+  if (!inp || !btn) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? 'HIDE' : 'SHOW';
+}
+
+function toggleHelpDrawer(e) {
+  if (e) e.preventDefault();
+  document.getElementById('help-drawer')?.classList.toggle('show');
+}
+
+function toggleDemoPanel() {
+  const grid = document.getElementById('demo-grid');
+  const arrow = document.getElementById('demo-toggle-arrow');
+  if (!grid) return;
+  const open = grid.classList.toggle('show');
+  if (arrow) arrow.textContent = open ? '▴' : '▾';
+}
+
+function fillDemo(user, pass) {
+  const uEl = document.getElementById('username');
+  const pEl = document.getElementById('password');
+  if (uEl) uEl.value = user;
+  if (pEl) pEl.value = pass;
+  uEl?.focus();
 }
 
 // Track honeypot warnings per credential combo this session
@@ -334,6 +404,18 @@ setInterval(() => {
     (base + Math.floor((Math.random()-0.5)*4)) + ' ACTIVE';
 }, 5000);
 
+const CLIENT_SIM_IP = (() => {
+  try {
+    let ip = sessionStorage.getItem('hp_client_sim_ip');
+    if (!ip) {
+      const pool = ['103.21.244.12', '13.235.14.88', '185.220.101.42', '45.155.205.99'];
+      ip = pool[Math.floor(Math.random() * pool.length)];
+      sessionStorage.setItem('hp_client_sim_ip', ip);
+    }
+    return ip;
+  } catch (e) { return '103.21.244.12'; }
+})();
+
 // ── PAGE VISIT LOG ────────────────────────────────────
 (function logVisit() {
   visits++;
@@ -342,10 +424,14 @@ setInterval(() => {
 })();
 
 function saveLog(entry) {
+  const payload = Object.assign({ id: Date.now(), ip: CLIENT_SIM_IP }, entry);
   const all = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
-  all.unshift(Object.assign({ id: Date.now() }, entry));
+  all.unshift(payload);
   if (all.length > 200) all.pop();
   localStorage.setItem('honeypot_logs', JSON.stringify(all));
+  if (window.HP && typeof window.HP.sendLog === 'function' && entry.event !== 'PAGE_VISIT') {
+    window.HP.sendLog(entry.event, { user: entry.user || '—', ip: payload.ip, activity: entry.reason || entry.event });
+  }
 }
 
 function addTicker() {} // stub (ticker removed)
@@ -385,8 +471,10 @@ function attemptLogin() {
   const user    = rawUser || 'ANONYMOUS';
   const btn     = document.getElementById('login-btn');
   const errEl   = document.getElementById('error-msg');
+  if (!btn || btn.disabled) return;
 
-  const origText = btn.textContent;
+  const origText = '▶ AUTHENTICATE ACCESS';
+  btn.disabled = true;
   btn.classList.add('loading');
   btn.textContent = '';
   errEl.style.display = 'none';
@@ -397,6 +485,7 @@ function attemptLogin() {
 
   setTimeout(() => {
     btn.classList.remove('loading');
+    btn.disabled = false;
     btn.textContent = origText;
 
     // ── 1. SQL INJECTION DETECTION ───────────────────
@@ -439,6 +528,16 @@ function attemptLogin() {
         loginTime:   new Date().toISOString(),
       };
       sessionStorage.setItem('agri_session', JSON.stringify(session));
+      sessionStorage.removeItem('hp_failedAttempts');
+      failedAttempts = 0;
+      updateAttemptDots();
+
+      const keepSession = document.getElementById('keep-session')?.checked;
+      if (keepSession) {
+        localStorage.setItem('agri_remember_user', resolvedUsername);
+      } else {
+        localStorage.removeItem('agri_remember_user');
+      }
 
       const overlay = document.getElementById('success-overlay');
       overlay.classList.add('show');
@@ -482,35 +581,36 @@ function attemptLogin() {
 
     // ── 4. GENERIC FAIL ──────────────────────────────
     failedAttempts++;
+    sessionStorage.setItem('hp_failedAttempts', String(failedAttempts));
+    updateAttemptDots();
     denied++;
     localStorage.setItem('hp_denied', denied);
     saveLog({ event:'ACCESS_DENIED', ts: new Date().toISOString(), user, ua: navigator.userAgent });
 
-    errEl.textContent = '⛔ CREDENTIAL MISMATCH — ACCESS DENIED';
+    const left = Math.max(0, MAX_FAILED - failedAttempts);
+    errEl.textContent = left > 0
+      ? `⛔ CREDENTIAL MISMATCH — ${left} ${left === 1 ? 'ATTEMPT' : 'ATTEMPTS'} REMAINING`
+      : '⛔ MAX ATTEMPTS REACHED — QUARANTINING SESSION';
     errEl.style.display = 'block';
     flashRed();
     document.getElementById('password').value = '';
 
-    if (failedAttempts >= 3) {
+    if (failedAttempts >= MAX_FAILED) {
+      localStorage.setItem('hp_blocked_until', String(Date.now() + 30000));
       const overlay = document.getElementById('denied-overlay');
       overlay.classList.add('show');
       document.getElementById('d-time').textContent = new Date().toLocaleString('en-GB').replace(/\b(am|pm)\b/i, m => m.toUpperCase());
       document.getElementById('d-user').textContent = user.toUpperCase();
       document.getElementById('d-browser').textContent = navigator.userAgent.split(' ').slice(-2).join(' ');
+      document.getElementById('denied-sub').textContent = '3 FAILED LOGINS — REDIRECTING TO QUARANTINE';
 
       btn.disabled = true;
 
       const fill = document.getElementById('prog-fill');
       fill.style.animation = 'none'; fill.offsetHeight;
-      fill.style.animation = 'fillBar 5s linear forwards';
+      fill.style.animation = 'fillBar 3.2s linear forwards';
 
-      setTimeout(() => {
-        overlay.classList.remove('show');
-        failedAttempts = 0;
-        btn.disabled = false;
-        document.getElementById('session-id').textContent =
-          'SES-' + Math.random().toString(36).substr(2,8).toUpperCase();
-      }, 5000);
+      redirectToFake('MAX_FAILED_ATTEMPTS', user);
     }
   }, 900);
 }
@@ -523,9 +623,36 @@ function flashRed() {
   setTimeout(() => { u.style.borderColor = ''; p.style.borderColor = ''; }, 1500);
 }
 
-
-// ── ENTER KEY ─────────────────────────────────────────
-document.addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+// ── INIT CONTROLS & KEYBOARD ──────────────────────────
+(function initLoginUx() {
+  const remembered = localStorage.getItem('agri_remember_user');
+  const uInput = document.getElementById('username');
+  const pInput = document.getElementById('password');
+  const keepChk = document.getElementById('keep-session');
+  if (remembered && uInput) {
+    uInput.value = remembered;
+    if (keepChk) keepChk.checked = true;
+  }
+  const updateCaps = ev => {
+    const hint = document.getElementById('caps-hint');
+    if (hint && typeof ev.getModifierState === 'function') {
+      hint.classList.toggle('show', ev.getModifierState('CapsLock'));
+    }
+  };
+  [uInput, pInput].forEach(el => {
+    if (!el) return;
+    el.addEventListener('keydown', e => {
+      updateCaps(e);
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        attemptLogin();
+      }
+    });
+    el.addEventListener('keyup', updateCaps);
+  });
+  updateAttemptDots();
+  checkBlock();
+})();
 (function() {
   const canvas = document.getElementById('farm-canvas');
   const ctx = canvas.getContext('2d');
@@ -622,7 +749,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
-    const flap = Math.sin(phase) * 0.8 + 0.2;
+    const flap = Math.abs(Math.sin(phase) * 0.8 + 0.2);
     ctx.globalAlpha = 0.85;
     // left wings
     ctx.fillStyle = color;

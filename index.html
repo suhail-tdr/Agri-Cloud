@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -31,6 +31,7 @@
       <li><a href="#how">How It Works</a></li>
       <li><a href="#crops">Crop Monitor</a></li>
       <li><a href="#weather">Weather</a></li>
+      <li><a href="#pricing">Plans</a></li>
       <li><a href="#about">About</a></li>
     </ul>
     <div class="nav-actions">
@@ -46,6 +47,7 @@
     <a href="#how">How It Works</a>
     <a href="#crops">Crop Monitor</a>
     <a href="#weather">Weather</a>
+    <a href="#pricing">Plans</a>
     <a href="#about">About</a>
     <a href="login.html" class="btn btn-primary" style="margin-top:1rem;display:inline-block">Farm Login</a>
   </div>
@@ -170,20 +172,20 @@
       <h2 class="reveal delay-1">Up and Running in 3 Steps</h2>
       <p class="reveal delay-2">From installation to insights in less than 48 hours</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2rem" class="reveal delay-1">
-      <div style="text-align:center;padding:2rem">
-        <div style="width:64px;height:64px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3)">1</div>
+    <div class="steps-grid reveal delay-1">
+      <div class="step-card">
+        <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3)">1</div>
         <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem">Install Sensors</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Place our wireless IoT sensors in your fields. No wiring needed — runs on solar-charged batteries for 2+ years.</p>
       </div>
-      <div style="text-align:center;padding:2rem;position:relative">
-        <div style="position:absolute;top:3.5rem;left:-1rem;right:-1rem;height:2px;background:linear-gradient(90deg,var(--green),var(--green-light));opacity:0.3;z-index:0"></div>
-        <div style="width:64px;height:64px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3);position:relative;z-index:1">2</div>
+      <div class="step-card">
+        <div class="step-line"></div>
+        <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3);position:relative;z-index:1">2</div>
         <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem">Connect Your Farm</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Create your free account, register your fields, and link your sensors. Our team guides you through setup remotely.</p>
       </div>
-      <div style="text-align:center;padding:2rem">
-        <div style="width:64px;height:64px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3)">3</div>
+      <div class="step-card">
+        <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3)">3</div>
         <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem">Grow Smarter</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Get real-time alerts, AI recommendations, market prices, and satellite maps — all on your phone or desktop.</p>
       </div>
@@ -242,6 +244,10 @@
       <div class="section-tag reveal">FORECAST</div>
       <h2 class="reveal delay-1">5-Day Farm Weather Forecast</h2>
       <p class="reveal delay-2">Tiruvalla, Kerala — IMD hyper-local data, updated every 3 hours</p>
+      <div class="weather-head-tools" aria-label="Temperature unit toggle">
+        <button class="unit-btn active" id="unit-c" type="button" onclick="setWeatherUnit('C')">°C</button>
+        <button class="unit-btn" id="unit-f" type="button" onclick="setWeatherUnit('F')">°F</button>
+      </div>
     </div>
     <div class="weather-strip reveal" id="weather-strip"></div>
     <div class="weather-alert-box reveal delay-1">
@@ -253,18 +259,105 @@
 </section>
 
 <!-- MARKET PRICES -->
-<section class="section section-tinted">
+<section class="section section-tinted" id="market">
   <div class="container">
     <div class="section-header">
       <div class="section-tag reveal">MARKET INTELLIGENCE</div>
       <h2 class="reveal delay-1">Live Commodity Prices</h2>
       <p class="reveal delay-2">Kerala Mandi prices — refreshed every 15 minutes</p>
     </div>
+    <div class="market-toolbar reveal">
+      <input class="market-search" type="search" placeholder="Search crop, variety, or mandi..." oninput="setMarketSearch(this.value)">
+      <div class="market-filter-tabs" role="tablist" aria-label="Filter commodity trends">
+        <button class="market-filter-btn active" type="button" onclick="setMarketFilter('all', this)">All Crops</button>
+        <button class="market-filter-btn" type="button" onclick="setMarketFilter('up', this)">Rising ▲</button>
+        <button class="market-filter-btn" type="button" onclick="setMarketFilter('down', this)">Falling ▼</button>
+      </div>
+    </div>
     <div class="market-table-wrap reveal">
       <table class="market-table">
         <thead><tr><th>Commodity</th><th>Variety</th><th>Today's Price</th><th>Change</th><th>Market</th><th>Trend</th></tr></thead>
         <tbody id="market-tbody"></tbody>
       </table>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS & SAVINGS ESTIMATOR -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag reveal">ROI &amp; PRICING</div>
+      <h2 class="reveal delay-1">Estimate Your Farm Savings</h2>
+      <p class="reveal delay-2">Calculate seasonal water and yield savings and pick a plan tailored to your acreage</p>
+    </div>
+
+    <div class="roi-box reveal">
+      <div class="roi-grid">
+        <div class="roi-controls">
+          <label for="roi-hectares"><span>Farm Area</span><span id="roi-hec-val" style="color:var(--green)">4 ha</span></label>
+          <input class="roi-range" id="roi-hectares" type="range" min="1" max="30" value="4" oninput="updateRoiEstimator()">
+          <label for="roi-crop"><span>Primary Crop</span></label>
+          <select class="roi-select" id="roi-crop" onchange="updateRoiEstimator()">
+            <option value="rice">Rice (Kuruvai / Jyothi)</option>
+            <option value="coconut">Coconut</option>
+            <option value="banana">Banana (Nendran)</option>
+            <option value="turmeric">Turmeric</option>
+            <option value="veg">Mixed Vegetables</option>
+          </select>
+        </div>
+        <div class="roi-results">
+          <div class="roi-stat">
+            <div class="roi-stat-num" id="roi-water">1,680 kL</div>
+            <div class="roi-stat-lbl">Est. Water Saved / Yr</div>
+          </div>
+          <div class="roi-stat">
+            <div class="roi-stat-num" id="roi-savings">₹74,000</div>
+            <div class="roi-stat-lbl">Projected Net Gain</div>
+          </div>
+          <div class="roi-stat">
+            <div class="roi-stat-num" id="roi-plan" style="font-size:1.15rem">Pro (₹499/mo)</div>
+            <div class="roi-stat-lbl">Recommended Tier</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plans-grid reveal delay-1">
+      <div class="plan-card">
+        <div class="plan-name">Starter Trial</div>
+        <div class="plan-price">Free <span>/ 30 days</span></div>
+        <p class="plan-desc">Try real-time farm dashboards and weather alerts with zero upfront cost.</p>
+        <ul class="plan-list">
+          <li>Up to 2 hectares &amp; 4 plots</li>
+          <li>5-day hyper-local weather &amp; rain alerts</li>
+          <li>Mandi market ticker access</li>
+        </ul>
+        <button class="btn btn-outline" type="button" onclick="selectPlan('Starter Trial')">Start Free Trial</button>
+      </div>
+      <div class="plan-card popular">
+        <span class="plan-badge">POPULAR</span>
+        <div class="plan-name">Pro Farmer</div>
+        <div class="plan-price">₹499 <span>/ month</span></div>
+        <p class="plan-desc">Full IoT LoRaWAN telemetry, weekly ISRO NDVI scans, and automated drip control.</p>
+        <ul class="plan-list">
+          <li>Up to 5 hectares (add-on sensors supported)</li>
+          <li>Weekly NDVI &amp; NDWI satellite heatmaps</li>
+          <li>AI crop disease &amp; N-P-K advisory + PDF export</li>
+        </ul>
+        <button class="btn btn-primary" type="button" onclick="selectPlan('Pro Farmer (₹499/mo)')">Choose Pro Plan</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Enterprise Cluster</div>
+        <div class="plan-price">Custom <span>/ multi-farm</span></div>
+        <p class="plan-desc">Built for FPOs, plantations, and estates with custom user roles and API access.</p>
+        <ul class="plan-list">
+          <li>Unlimited hectares &amp; multi-user permissions</li>
+          <li>Dedicated LoRaWAN gateway &amp; TimescaleDB feed</li>
+          <li>Security monitoring &amp; compliance exports</li>
+        </ul>
+        <button class="btn btn-outline" type="button" onclick="selectPlan('Enterprise Cluster')">Request Enterprise</button>
+      </div>
     </div>
   </div>
 </section>
@@ -335,7 +428,7 @@
 </section>
 
 <!-- FAQ -->
-<section class="section section-tinted">
+<section class="section section-tinted" id="faq">
   <div class="container">
     <div class="section-header">
       <div class="section-tag reveal">FAQ</div>
@@ -376,9 +469,14 @@
         <input type="text" id="register-name" placeholder="Your Name" required>
         <input type="tel" id="register-phone" placeholder="Phone Number" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
         <input type="text" id="register-location" placeholder="District / Village">
+        <select class="register-select" id="register-plan" aria-label="Preferred plan">
+          <option value="Starter Trial">Starter Trial (Free 30d)</option>
+          <option value="Pro Farmer (₹499/mo)" selected>Pro Farmer (₹499/mo)</option>
+          <option value="Enterprise Cluster">Enterprise Cluster</option>
+        </select>
         <button type="submit" class="btn btn-primary btn-lg">Get Free Trial →</button>
       </form>
-      <p class="register-note">By registering, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+      <p class="register-note">By registering, you agree to our <a href="#terms" onclick="showLegalModal('terms', event)">Terms of Service</a> and <a href="#privacy" onclick="showLegalModal('privacy', event)">Privacy Policy</a>.</p>
     </div>
   </div>
 </section>
@@ -397,20 +495,21 @@
       <div>
         <div class="footer-head">Platform</div>
         <ul class="footer-links">
-          <li><a href="# ">IoT Sensors</a></li>
-          <li><a href="#">Crop Analytics</a></li>
-          <li><a href="#">Smart Irrigation</a></li>
-          <li><a href="#">Market Prices</a></li>
+          <li><a href="#solutions">IoT Sensors</a></li>
+          <li><a href="#crops">Crop Analytics</a></li>
+          <li><a href="#weather">Weather Forecast</a></li>
+          <li><a href="#market">Market Prices</a></li>
+          <li><a href="#pricing">Plans &amp; ROI</a></li>
           <li><a href="login.html">Farm Login</a></li>
         </ul>
       </div>
       <div>
         <div class="footer-head">Company</div>
         <ul class="footer-links">
-          <li><a href="#">About Us</a></li>
-          <li><a href="#">Blog</a></li>
-          <li><a href="#">Careers</a></li>
-          <li><a href="#">Press</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">Register Farm</a></li>
         </ul>
       </div>
       <div>
@@ -423,7 +522,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2024 Agri Cloud Pvt. Ltd. All rights reserved.</span>
+      <span>© 2026 Agri Cloud Pvt. Ltd. All rights reserved.</span>
       <span style="color:rgba(255,255,255,0.2);font-size:0.75rem">This site is protected by security monitoring systems.</span>
     </div>
   </div>
@@ -437,18 +536,21 @@
   <button type="button" class="btn btn-primary" id="register-popup-close">Close</button>
 </div>
 
-<script src="js/main.js?v=20261209"></script>
+<script src="js/main.js?v=20261210"></script>
 <script src="js/honeypot.js"></script>
 <script>
 /* ── SCROLL PROGRESS ─────────────────────────────────── */
 window.addEventListener('scroll', () => {
   const prog = document.getElementById('scroll-progress');
-  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
-  prog.style.width = pct + '%';
+  const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
+  const pct = Math.min(100, (window.scrollY / maxScroll) * 100);
+  if (prog) prog.style.width = pct + '%';
 
   const btn = document.getElementById('back-top');
-  if (window.scrollY > 400) btn.classList.add('show');
-  else btn.classList.remove('show');
+  if (btn) {
+    if (window.scrollY > 400) btn.classList.add('show');
+    else btn.classList.remove('show');
+  }
 });
 
 /* ── SCROLL REVEAL ───────────────────────────────────── */
@@ -572,15 +674,40 @@ function hideRegisterPopup() {
   if (backdrop) backdrop.classList.remove('show');
 }
 
+function showLegalModal(kind, e) {
+  if (e) e.preventDefault();
+  const popup = document.getElementById('register-popup');
+  const backdrop = document.getElementById('register-popup-backdrop');
+  const title = document.getElementById('register-popup-title');
+  const icon = document.getElementById('register-popup-icon');
+  const msg = document.getElementById('register-popup-message');
+  if (!popup || !backdrop || !title || !icon || !msg) return;
+  popup.classList.remove('error', 'success');
+  popup.classList.add('success');
+  if (kind === 'privacy') {
+    icon.textContent = '🔒';
+    title.textContent = 'Privacy Policy';
+    msg.textContent = 'Agri Cloud stores demo registration entries locally in your browser via localStorage. No personal phone or farm telemetry is transmitted to external third parties.';
+  } else {
+    icon.textContent = '📋';
+    title.textContent = 'Terms of Service';
+    msg.textContent = 'This portal is an interactive smart-farming and cybersecurity demonstration. All trial signups, sensor readings, and security logs operate locally in your demo environment.';
+  }
+  popup.classList.add('show');
+  backdrop.classList.add('show');
+}
+
 function registerSubmit(e) {
   e.preventDefault();
   const nameEl = e.target.querySelector('#register-name');
   const phoneEl = e.target.querySelector('#register-phone');
   const locationEl = e.target.querySelector('#register-location');
+  const planEl = e.target.querySelector('#register-plan');
 
   const name = (nameEl.value || '').trim();
   const digits = (phoneEl.value || '').replace(/\D/g, '').slice(0, 10);
   const location = (locationEl.value || '').trim();
+  const plan = (planEl && planEl.value) || 'Pro Farmer (₹499/mo)';
 
   if (!name) {
     showRegisterPopup('error', 'Please enter your name.');
@@ -601,6 +728,7 @@ function registerSubmit(e) {
     name,
     phone: digits,
     location: location || '—',
+    plan,
     createdAt: new Date().toISOString(),
   };
 
@@ -609,7 +737,7 @@ function registerSubmit(e) {
   if (allRegs.length > 100) allRegs.length = 100;
   localStorage.setItem('agri_registrations', JSON.stringify(allRegs));
 
-  showRegisterPopup('success', 'Thank you! Our team will contact you within 24 hours to set up your free trial. 🌾');
+  showRegisterPopup('success', `Thank you, ${name}! Your ${plan} request has been queued — our team will contact you within 24 hours. 🌾`);
   e.target.reset();
 }
 
@@ -625,6 +753,10 @@ if (registerPopupClose) registerPopupClose.addEventListener('click', hideRegiste
 
 const registerPopupBackdrop = document.getElementById('register-popup-backdrop');
 if (registerPopupBackdrop) registerPopupBackdrop.addEventListener('click', hideRegisterPopup);
+
+window.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') hideRegisterPopup();
+});
 </script>
 </body>
 </html>

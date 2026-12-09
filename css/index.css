@@ -290,3 +290,93 @@ html { scroll-behavior: smooth; }
 .register-popup.error {
   border-top: 4px solid #dc2626;
 }
+
+/* ── HOW IT WORKS STEPS ─────────────────────────────── */
+.steps-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; }
+.step-card { text-align:center; padding:2rem; position:relative; }
+.step-line { position:absolute; top:3.5rem; left:-1rem; right:-1rem; height:2px; background:linear-gradient(90deg,var(--green),var(--green-light)); opacity:0.3; z-index:0; }
+@media (max-width:768px) {
+  .steps-grid { grid-template-columns:1fr; gap:1rem; }
+  .step-line { display:none; }
+}
+
+/* ── WEATHER UNIT TOGGLE & MARKET FILTER ────────────── */
+.weather-head-tools { display:inline-flex; align-items:center; justify-content:center; gap:0.35rem; margin-top:0.85rem; }
+.unit-btn {
+  padding:0.28rem 0.72rem; border-radius:20px; border:1px solid var(--border);
+  background:white; color:var(--text-muted); font-family:'Outfit',sans-serif;
+  font-size:0.76rem; font-weight:600; cursor:pointer; transition:all 0.2s;
+}
+.unit-btn.active { background:var(--green); color:white; border-color:var(--green); }
+
+.market-toolbar {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;
+}
+.market-search {
+  flex:1; min-width:210px; max-width:340px;
+  padding:0.55rem 0.9rem; border:1px solid var(--border); border-radius:10px;
+  font-family:'Outfit',sans-serif; font-size:0.86rem; background:white; color:var(--text); outline:none;
+}
+.market-search:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(45,122,58,0.1); }
+.market-filter-tabs { display:inline-flex; gap:0.35rem; flex-wrap:wrap; }
+.market-filter-btn {
+  padding:0.42rem 0.85rem; border-radius:20px; border:1px solid var(--border);
+  background:white; color:var(--text-muted); font-family:'Outfit',sans-serif;
+  font-size:0.78rem; font-weight:600; cursor:pointer; transition:all 0.2s;
+}
+.market-filter-btn:hover { border-color:var(--green); color:var(--text); }
+.market-filter-btn.active { background:var(--green); color:white; border-color:var(--green); }
+
+/* ── ROI ESTIMATOR & PLANS ──────────────────────────── */
+.roi-box {
+  background:white; border:1px solid var(--border); border-radius:18px;
+  padding:2rem; box-shadow:0 16px 40px rgba(15,36,20,0.06); margin-bottom:2.5rem;
+}
+.roi-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:2rem; align-items:center; }
+.roi-controls label { display:flex; justify-content:space-between; font-size:0.88rem; font-weight:600; margin-bottom:0.45rem; color:var(--text); }
+.roi-range { width:100%; accent-color:var(--green); margin-bottom:1.15rem; cursor:pointer; }
+.roi-select {
+  width:100%; padding:0.65rem 0.9rem; border:1px solid var(--border); border-radius:10px;
+  font-family:'Outfit',sans-serif; font-size:0.88rem; color:var(--text); background:#f9fcf9; outline:none;
+}
+.roi-results { display:grid; grid-template-columns:repeat(3,1fr); gap:0.85rem; }
+.roi-stat {
+  background:var(--green-pale); border:1px solid var(--border); border-radius:12px;
+  padding:1rem; text-align:center;
+}
+.roi-stat-num { font-family:'DM Serif Display',serif; font-size:1.55rem; color:var(--green); line-height:1.15; }
+.roi-stat-lbl { font-size:0.74rem; color:var(--text-muted); margin-top:0.35rem; }
+
+.plans-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+.plan-card {
+  background:white; border:1px solid var(--border); border-radius:16px;
+  padding:1.75rem; display:flex; flex-direction:column; position:relative;
+  transition:transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.plan-card:hover { transform:translateY(-6px); box-shadow:0 18px 36px rgba(15,36,20,0.08); }
+.plan-card.popular { border:2px solid var(--green); box-shadow:0 16px 36px rgba(45,122,58,0.12); }
+.plan-badge {
+  position:absolute; top:-11px; right:1.25rem; background:var(--green); color:white;
+  font-size:0.68rem; font-weight:700; letter-spacing:1px; padding:3px 10px; border-radius:20px;
+}
+.plan-name { font-family:'DM Serif Display',serif; font-size:1.35rem; color:var(--text); }
+.plan-price { font-size:1.85rem; font-weight:700; color:var(--green); margin:0.45rem 0; }
+.plan-price span { font-size:0.85rem; font-weight:400; color:var(--text-muted); }
+.plan-desc { font-size:0.84rem; color:var(--text-muted); margin-bottom:1rem; }
+.plan-list { list-style:none; display:flex; flex-direction:column; gap:0.5rem; margin:0 0 1.4rem; padding:0; flex:1; }
+.plan-list li { font-size:0.84rem; color:var(--text); }
+.plan-list li::before { content:"✓ "; color:var(--green); font-weight:700; }
+
+.register-select {
+  padding:0.85rem 1rem; border-radius:10px; border:1.5px solid rgba(255,255,255,0.22);
+  background:rgba(255,255,255,0.12); color:white; font-family:'Outfit',sans-serif; font-size:0.92rem; outline:none;
+}
+.register-select option { color:#1a2e1d; background:white; }
+
+@media (max-width:900px) {
+  .roi-grid, .plans-grid { grid-template-columns:1fr; }
+}
+@media (max-width:600px) {
+  .roi-results { grid-template-columns:1fr; }
+}

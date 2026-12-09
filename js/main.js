@@ -1,43 +1,23 @@
 /* =====================================================
-   GreenField AgriTech — Main JavaScript
+   Agri Cloud — Main JavaScript
    ===================================================== */
 
-// ── NAVBAR SCROLL ──────────────────────────────────────
+// ── NAVBAR SCROLL & MOBILE MENU ────────────────────────
 window.addEventListener('scroll', () => {
-  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  document.getElementById('navbar')?.classList.toggle('scrolled', window.scrollY > 60);
 });
 
 function toggleMenu() {
-  document.getElementById('navMobile').classList.toggle('open');
+  document.getElementById('navMobile')?.classList.toggle('open');
 }
 
-// ── ANIMATED PARTICLES (hero background) ─────────────
-(function initParticles() {
-  const container = document.getElementById('particles');
-  if (!container) return;
-  for (let i = 0; i < 18; i++) {
-    const p = document.createElement('div');
-    const size = Math.random() * 4 + 2;
-    p.style.cssText = `
-      position:absolute;
-      width:${size}px; height:${size}px;
-      border-radius:50%;
-      background:rgba(125,206,141,${Math.random() * 0.3 + 0.1});
-      left:${Math.random() * 100}%;
-      top:${Math.random() * 100}%;
-      animation: particleFloat ${Math.random() * 8 + 6}s ease-in-out infinite;
-      animation-delay:${Math.random() * -8}s;
-    `;
-    container.appendChild(p);
-  }
-  const style = document.createElement('style');
-  style.textContent = `@keyframes particleFloat {
-    0%,100%{transform:translateY(0) translateX(0);}
-    33%{transform:translateY(-${Math.random()*30+10}px) translateX(${Math.random()*20-10}px);}
-    66%{transform:translateY(${Math.random()*20+5}px) translateX(${Math.random()*20-10}px);}
-  }`;
-  document.head.appendChild(style);
-})();
+function closeMenu() {
+  document.getElementById('navMobile')?.classList.remove('open');
+}
+
+document.querySelectorAll('#navMobile a').forEach(link => {
+  link.addEventListener('click', closeMenu);
+});
 
 // ── LIVE SENSOR SIMULATION (Hero card) ─────────────────
 const sensorRanges = {
@@ -161,6 +141,19 @@ const weatherForecast = [
   { day: getWeekday(4), icon: '🌤️', high: 29, low: 23, desc: 'Clearing', rain: '30%' },
 ];
 
+let weatherUnit = 'C';
+
+function formatTempVal(c) {
+  return weatherUnit === 'F' ? `${Math.round((c * 9) / 5 + 32)}°F` : `${c}°C`;
+}
+
+function setWeatherUnit(unit) {
+  weatherUnit = unit === 'F' ? 'F' : 'C';
+  document.getElementById('unit-c')?.classList.toggle('active', weatherUnit === 'C');
+  document.getElementById('unit-f')?.classList.toggle('active', weatherUnit === 'F');
+  renderWeather();
+}
+
 function renderWeather() {
   const strip = document.getElementById('weather-strip');
   if (!strip) return;
@@ -168,7 +161,7 @@ function renderWeather() {
     <div class="weather-card${w.today ? ' today' : ''}">
       <div class="wc-day">${w.day}</div>
       <div class="wc-icon">${w.icon}</div>
-      <div class="wc-temp">${w.high}° / ${w.low}°</div>
+      <div class="wc-temp">${formatTempVal(w.high)} / ${formatTempVal(w.low)}</div>
       <div class="wc-desc">${w.desc}</div>
       <div class="wc-rain">🌧️ ${w.rain}</div>
     </div>
@@ -183,18 +176,48 @@ renderWeather();
 
 // ── MARKET PRICES ────────────────────────────────────────
 const marketData = [
-  { name: 'Rice (Paddy)', variety: 'Jyothi', price: 2240, change: +45, market: 'Tiruvalla', trend: [5,6,5,7,8,7,8] },
-  { name: 'Coconut', variety: 'West Coast Tall', price: 32, change: +2, market: 'Haripad', trend: [4,5,6,5,7,6,7] },
-  { name: 'Rubber', variety: 'RSS-4', price: 198, change: -3, market: 'Kottayam', trend: [8,7,6,7,6,5,5] },
-  { name: 'Tapioca', variety: 'H-226', price: 18, change: +1, market: 'Thiruvalla', trend: [3,4,4,5,4,5,5] },
-  { name: 'Banana', variety: 'Nendran', price: 54, change: +6, market: 'Ernakulam', trend: [4,5,5,6,7,7,8] },
-  { name: 'Vegetables', variety: 'Mixed (kg)', price: 42, change: -8, market: 'Kochi', trend: [7,6,7,5,5,4,4] },
+  { name: 'Rice (Paddy)', variety: 'Jyothi', price: 2240, unit: 'qtl', change: +45, market: 'Tiruvalla', trend: [5,6,5,7,8,7,8] },
+  { name: 'Coconut', variety: 'West Coast Tall', price: 32, unit: 'unit', change: +2, market: 'Haripad', trend: [4,5,6,5,7,6,7] },
+  { name: 'Rubber', variety: 'RSS-4', price: 198, unit: 'kg', change: -3, market: 'Kottayam', trend: [8,7,6,7,6,5,5] },
+  { name: 'Tapioca', variety: 'H-226', price: 18, unit: 'kg', change: +1, market: 'Thiruvalla', trend: [3,4,4,5,4,5,5] },
+  { name: 'Banana', variety: 'Nendran', price: 54, unit: 'kg', change: +6, market: 'Ernakulam', trend: [4,5,5,6,7,7,8] },
+  { name: 'Vegetables', variety: 'Mixed Farm Lot', price: 42, unit: 'kg', change: -8, market: 'Kochi', trend: [7,6,7,5,5,4,4] },
 ];
+
+let marketFilter = 'all';
+let marketQuery = '';
+
+function setMarketFilter(mode, btn) {
+  marketFilter = mode;
+  document.querySelectorAll('.market-filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderMarket();
+}
+
+function setMarketSearch(val) {
+  marketQuery = String(val || '').trim().toLowerCase();
+  renderMarket();
+}
 
 function renderMarket() {
   const tbody = document.getElementById('market-tbody');
   if (!tbody) return;
-  tbody.innerHTML = marketData.map(row => {
+  const rows = marketData.filter(row => {
+    if (marketFilter === 'up' && row.change < 0) return false;
+    if (marketFilter === 'down' && row.change >= 0) return false;
+    if (marketQuery) {
+      const hay = `${row.name} ${row.variety} ${row.market}`.toLowerCase();
+      if (!hay.includes(marketQuery)) return false;
+    }
+    return true;
+  });
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.4rem">No commodities match your filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(row => {
     const up = row.change >= 0;
     const sparkBars = row.trend.map((v, i) => {
       const h = (v / 8) * 20;
@@ -204,7 +227,7 @@ function renderMarket() {
     return `<tr>
       <td><strong>${row.name}</strong></td>
       <td style="color:var(--text-muted)">${row.variety}</td>
-      <td><strong>₹${row.price}/qtl</strong></td>
+      <td><strong>₹${row.price.toLocaleString('en-IN')}/${row.unit}</strong></td>
       <td class="${up ? 'price-up' : 'price-down'}">${up ? '▲' : '▼'} ₹${Math.abs(row.change)}</td>
       <td style="color:var(--text-muted)">${row.market}</td>
       <td><div class="sparkline">${sparkBars}</div></td>
@@ -212,6 +235,39 @@ function renderMarket() {
   }).join('');
 }
 renderMarket();
+
+// ── ROI & SAVINGS ESTIMATOR ──────────────────────────────
+const roiCropProfiles = {
+  rice: { waterKLPerHa: 420, profitPerHa: 18500 },
+  coconut: { waterKLPerHa: 310, profitPerHa: 22000 },
+  banana: { waterKLPerHa: 390, profitPerHa: 26500 },
+  turmeric: { waterKLPerHa: 280, profitPerHa: 29000 },
+  veg: { waterKLPerHa: 350, profitPerHa: 24000 },
+};
+
+function updateRoiEstimator() {
+  const haEl = document.getElementById('roi-hectares');
+  const cropEl = document.getElementById('roi-crop');
+  if (!haEl || !cropEl) return;
+  const ha = Math.max(1, parseInt(haEl.value, 10) || 4);
+  const profile = roiCropProfiles[cropEl.value] || roiCropProfiles.rice;
+  const waterSavedKL = Math.round(ha * profile.waterKLPerHa);
+  const estGain = Math.round(ha * profile.profitPerHa);
+  const recPlan = ha <= 5 ? 'Pro (₹499/mo)' : (ha <= 15 ? 'Growth (₹1,199/mo)' : 'Enterprise');
+
+  setText('roi-hec-val', `${ha} ha`);
+  setText('roi-water', `${waterSavedKL.toLocaleString('en-IN')} kL`);
+  setText('roi-savings', `₹${estGain.toLocaleString('en-IN')}`);
+  setText('roi-plan', recPlan);
+}
+updateRoiEstimator();
+
+function selectPlan(planName) {
+  const sel = document.getElementById('register-plan');
+  if (sel) sel.value = planName;
+  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('register-name')?.focus();
+}
 
 // ── CTA FORM ─────────────────────────────────────────────
 function ctaSubmit(e) {
