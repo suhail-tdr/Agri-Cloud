@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/farm-details.css">
+<link rel="stylesheet" href="css/farm-details.css?v=20261210-sat-toolbar">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
 <script src="js/pdf-print.js" defer></script>
@@ -361,7 +361,11 @@
             <button class="sat-tab" type="button" onclick="setSatLayer('stress', this)">Stress Alerts</button>
           </div>
           <div class="sat-toolbar-right">
-            <button class="sat-sensor-toggle active" id="sat-sensor-btn" type="button" onclick="toggleSatSensors()" title="Toggle live IoT sensor pins on map">📡 Sensors</button>
+            <button class="sat-sensor-toggle active" id="sat-sensor-btn" type="button" aria-pressed="true" onclick="toggleSatSensors()" title="Toggle live IoT sensor pins on map">
+              <span class="sat-sensor-dot"></span>
+              <span>Sensors</span>
+              <span class="sat-sensor-state" id="sat-sensor-state">ON</span>
+            </button>
             <select class="sat-pass-select" id="sat-pass-select" onchange="setSatPass(this.value)" aria-label="Satellite pass date">
               <option value="0">Latest Pass (Today)</option>
               <option value="1">-7 Days Pass</option>
@@ -374,10 +378,12 @@
           <svg class="sat-svg" id="sat-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" aria-label="Interactive Farm NDVI Parcel Map"></svg>
           <div class="sat-badge" id="sat-badge-id">● LIVE · AC-KL-2847</div>
           <div class="sat-zoom-controls" aria-label="Map zoom controls">
-            <button class="sat-zoom-btn" type="button" onclick="zoomSatMap(1.3)" title="Zoom in">+</button>
-            <span class="sat-zoom-readout" id="sat-zoom-readout">100%</span>
-            <button class="sat-zoom-btn" type="button" onclick="zoomSatMap(1 / 1.3)" title="Zoom out">−</button>
-            <button class="sat-zoom-btn" type="button" onclick="resetSatZoom()" title="Reset view">Reset</button>
+            <button class="sat-zoom-btn" id="sat-zoom-out" type="button" onclick="zoomSatMap(1 / 1.3)" title="Zoom out" disabled>−</button>
+            <button class="sat-zoom-readout" id="sat-zoom-readout" type="button" onclick="resetSatZoom()" title="Click to reset zoom">100%</button>
+            <button class="sat-zoom-btn" id="sat-zoom-in" type="button" onclick="zoomSatMap(1.3)" title="Zoom in">+</button>
+            <span class="sat-zoom-sep" aria-hidden="true"></span>
+            <button class="sat-zoom-btn stress-focus" type="button" onclick="focusStressZone()" title="Zoom to stressed plots (F3 & F7)">⚠ Stress</button>
+            <button class="sat-zoom-btn" id="sat-zoom-reset" type="button" onclick="resetSatZoom()" title="Reset view" disabled>↺</button>
           </div>
           <div class="sat-lbl" id="sat-map-lbl">14.5 ha · ISRO ResourceSat-2A</div>
           <div class="sat-tooltip" id="sat-tooltip"></div>
@@ -388,7 +394,10 @@
             <strong id="sat-ins-title">Click any field plot to inspect</strong>
             <div style="font-size:0.74rem;color:var(--text-muted)" id="sat-ins-sub">Hover or select F1–F8 for NDVI, moisture, crop health &amp; quick irrigation actions.</div>
           </div>
-          <button class="btn btn-outline btn-sm" type="button" id="sat-ins-action" style="display:none" onclick="triggerDripFromMap()">💧 Schedule Drip</button>
+          <div class="sat-ins-actions">
+            <button class="sat-btn-focus" type="button" onclick="focusSatField(selectedSatFieldId)" title="Zoom map to selected plot">🔍 Focus Plot</button>
+            <button class="sat-btn-drip" type="button" id="sat-ins-action" style="display:none" onclick="triggerDripFromMap()">💧 Schedule Drip</button>
+          </div>
         </div>
 
         <div class="ndvi-legend" id="sat-legend">
@@ -1484,8 +1493,15 @@ function applySatViewBox() {
   const svg = document.getElementById('sat-svg');
   if (!svg) return;
   svg.setAttribute('viewBox', `${satView.x.toFixed(1)} ${satView.y.toFixed(1)} ${satView.w.toFixed(1)} ${satView.h.toFixed(1)}`);
+  const pct = Math.round((640 / satView.w) * 100);
   const readout = document.getElementById('sat-zoom-readout');
-  if (readout) readout.textContent = `${Math.round((640 / satView.w) * 100)}%`;
+  const outBtn = document.getElementById('sat-zoom-out');
+  const inBtn = document.getElementById('sat-zoom-in');
+  const rstBtn = document.getElementById('sat-zoom-reset');
+  if (readout) readout.textContent = `${pct}%`;
+  if (outBtn) outBtn.disabled = satView.w >= 638;
+  if (inBtn) inBtn.disabled = satView.w <= 212;
+  if (rstBtn) rstBtn.disabled = satView.w >= 638 && satView.x <= 1 && satView.y <= 1;
 }
 
 function clampSatView() {
@@ -1508,6 +1524,26 @@ function zoomSatMap(factor, anchorX = 0.5, anchorY = 0.5) {
   applySatViewBox();
 }
 
+function focusSatField(fieldId) {
+  const f = SAT_FIELDS.find(x => x.id === fieldId);
+  if (!f) return;
+  selectedSatFieldId = f.id;
+  satView.w = 340;
+  satView.h = 340 * (360 / 640);
+  satView.x = f.cx - satView.w / 2;
+  satView.y = f.cy - satView.h / 2;
+  clampSatView();
+  renderSatMap();
+}
+
+function focusStressZone() {
+  const stressed = SAT_FIELDS.find(x => getSatFieldValue(x) < 0.5 && x.id !== 'F8') || SAT_FIELDS[2];
+  selectedSatFieldId = stressed.id;
+  satView = { x: 310, y: 15, w: 325, h: 325 * (360 / 640) };
+  clampSatView();
+  renderSatMap();
+}
+
 function resetSatZoom() {
   satView = { x: 0, y: 0, w: 640, h: 360 };
   applySatViewBox();
@@ -1516,7 +1552,12 @@ function resetSatZoom() {
 function toggleSatSensors() {
   satShowSensors = !satShowSensors;
   const btn = document.getElementById('sat-sensor-btn');
-  if (btn) btn.classList.toggle('active', satShowSensors);
+  const state = document.getElementById('sat-sensor-state');
+  if (btn) {
+    btn.classList.toggle('active', satShowSensors);
+    btn.setAttribute('aria-pressed', String(satShowSensors));
+  }
+  if (state) state.textContent = satShowSensors ? 'ON' : 'OFF';
   renderSatMap();
 }
 

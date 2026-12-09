@@ -147,9 +147,11 @@
             <div class="map-controls" aria-label="Threat map controls">
               <button class="map-ctrl-btn active" id="map-preset-global" type="button" onclick="setMapPreset('global')">GLOBAL</button>
               <button class="map-ctrl-btn" id="map-preset-asia" type="button" onclick="setMapPreset('asia')">INDIA/ASIA</button>
-              <button class="map-ctrl-btn" type="button" onclick="zoomThreatMap(1.35)" title="Zoom in">+</button>
-              <button class="map-ctrl-btn" type="button" onclick="zoomThreatMap(1/1.35)" title="Zoom out">-</button>
-              <button class="map-ctrl-btn" type="button" onclick="setMapPreset('global')" title="Reset view">RST</button>
+              <span class="map-ctrl-sep" aria-hidden="true"></span>
+              <button class="map-ctrl-btn" id="map-zoom-out" type="button" onclick="zoomThreatMap(1/1.35)" title="Zoom out" disabled>−</button>
+              <button class="map-zoom-readout" id="map-zoom-readout" type="button" onclick="setMapPreset('global')" title="Click to reset view">1.0×</button>
+              <button class="map-ctrl-btn" id="map-zoom-in" type="button" onclick="zoomThreatMap(1.35)" title="Zoom in">+</button>
+              <button class="map-ctrl-btn" id="map-zoom-reset" type="button" onclick="setMapPreset('global')" title="Reset view" disabled>↺</button>
             </div>
             <div class="ip-map-empty" id="ip-map-empty">AWAITING IP TRAFFIC</div>
             <div class="ip-map-tooltip" id="ip-map-tooltip"></div>
@@ -349,6 +351,7 @@
   let mapPanDrag = null;
   let mapDidPan = false;
   let mapActivePreset = 'global';
+  let selectedCountryFilter = null;
 
   function applyThreatMapViewBox() {
     const svg = document.getElementById('ip-map-svg');
@@ -357,8 +360,16 @@
     }
     const gBtn = document.getElementById('map-preset-global');
     const aBtn = document.getElementById('map-preset-asia');
+    const outBtn = document.getElementById('map-zoom-out');
+    const inBtn = document.getElementById('map-zoom-in');
+    const rstBtn = document.getElementById('map-zoom-reset');
+    const readout = document.getElementById('map-zoom-readout');
     if (gBtn) gBtn.classList.toggle('active', mapActivePreset === 'global');
     if (aBtn) aBtn.classList.toggle('active', mapActivePreset === 'asia');
+    if (readout) readout.textContent = `${(800 / mapView.w).toFixed(1)}×`;
+    if (outBtn) outBtn.disabled = mapView.w >= 798;
+    if (inBtn) inBtn.disabled = mapView.w <= 222;
+    if (rstBtn) rstBtn.disabled = mapView.w >= 798 && mapView.x <= 1 && mapView.y <= 1;
   }
 
   function clampThreatMapView() {
@@ -520,7 +531,18 @@
 
   function clearSelectedIP() {
     selectedIP = null;
+    selectedCountryFilter = null;
     hideMapTooltip();
+    updateMap();
+    updateIPList();
+  }
+
+  function toggleCountryFilter(cc) {
+    selectedCountryFilter = selectedCountryFilter === cc ? null : cc;
+    if (selectedCountryFilter && selectedIP && ipStats[selectedIP]?.geo?.country !== selectedCountryFilter) {
+      selectedIP = null;
+      hideMapTooltip();
+    }
     updateMap();
     updateIPList();
   }
@@ -572,7 +594,8 @@
       const pos = project(stat.geo.lat, stat.geo.lng);
       const color = severityColor(stat.lastEvent);
       const isSelected = selectedIP === ip;
-      const dimmed = selectedIP && !isSelected;
+      const matchesCountry = !selectedCountryFilter || cCode === selectedCountryFilter;
+      const dimmed = (selectedIP && !isSelected) || !matchesCountry;
 
       const midX = (pos.x + home.x) / 2;
       const lift = Math.min(95, Math.hypot(home.x - pos.x, home.y - pos.y) * 0.28 + 18);
@@ -619,9 +642,11 @@
 
     if (pillsEl) {
       const topCountries = Object.entries(countryTotals).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      pillsEl.innerHTML = topCountries.map(([cc, hits]) =>
-        `<span class="map-country-pill">${escapeHtml(cc)}: ${hits}</span>`
-      ).join('') + (selectedIP ? '<button class="map-clear-btn" type="button" onclick="clearSelectedIP()">CLEAR FOCUS</button>' : '');
+      pillsEl.innerHTML = topCountries.map(([cc, hits]) => {
+        const safeCc = escapeHtml(cc);
+        const activeCls = selectedCountryFilter === cc ? ' active' : '';
+        return `<button class="map-country-pill${activeCls}" type="button" onclick="toggleCountryFilter('${safeCc}')">${safeCc}: ${hits}</button>`;
+      }).join('') + ((selectedIP || selectedCountryFilter) ? '<button class="map-clear-btn" type="button" onclick="clearSelectedIP()">× CLEAR</button>' : '');
     }
 
     if (selectedIP && ipStats[selectedIP]) {
