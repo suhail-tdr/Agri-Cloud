@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agri Cloud — Smart Farming Solutions</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16a34a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -11,6 +14,7 @@
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
 <script src="js/i18n.js" defer></script>
+<script src="js/pwa.js" defer></script>
 </head>
 <body>
 
@@ -36,6 +40,7 @@
       <li><a href="#about" data-i18n="nav.about">About</a></li>
     </ul>
     <div class="nav-actions">
+      <span id="idx-net-pill" style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.28rem 0.65rem;border-radius:999px;font-size:0.75rem;font-weight:700;background:rgba(34,197,94,0.14);color:#16a34a;border:1px solid rgba(34,197,94,0.32);white-space:nowrap;">● Online Sync</span>
       <select class="lang-select" aria-label="Select language" onchange="setAgriLang(this.value)">
         <option value="en">EN · English</option>
         <option value="ml">ML · മലയാളം</option>
@@ -772,6 +777,23 @@ if (registerPopupBackdrop) registerPopupBackdrop.addEventListener('click', hideR
 window.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') hideRegisterPopup();
 });
+
+function renderIndexNetworkStatus() {
+  const pill = document.getElementById('idx-net-pill');
+  if (!pill) return;
+  const online = navigator.onLine !== false;
+  const label = window.tAgri
+    ? window.tAgri(online ? 'idx.net.online' : 'idx.net.offline', online ? 'Online Sync' : 'Offline Cache')
+    : (online ? 'Online Sync' : 'Offline Cache');
+  pill.textContent = `● ${label}`;
+  pill.style.background = online ? 'rgba(34,197,94,0.14)' : 'rgba(245,158,11,0.16)';
+  pill.style.color = online ? '#16a34a' : '#d97706';
+  pill.style.borderColor = online ? 'rgba(34,197,94,0.32)' : 'rgba(245,158,11,0.38)';
+}
+window.addEventListener('online', renderIndexNetworkStatus);
+window.addEventListener('offline', renderIndexNetworkStatus);
+window.addEventListener('agri:langchange', renderIndexNetworkStatus);
+document.addEventListener('DOMContentLoaded', renderIndexNetworkStatus);
 </script>
 </body>
 </html>

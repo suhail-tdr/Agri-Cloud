@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agri Cloud — Farm Details</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16a34a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -12,6 +15,7 @@
 <script src="js/icons.js" defer></script>
 <script src="js/i18n.js" defer></script>
 <script src="js/pdf-print.js" defer></script>
+<script src="js/pwa.js" defer></script>
 </head>
 <body>
 <div class="dash-layout">
@@ -66,9 +70,10 @@
   <div class="dash-topbar">
     <button id="menuBtn" style="background:none;border:none;font-size:1.3rem;cursor:pointer;display:none;margin-right:0.5rem" onclick="toggleSidebarMenu(event)">☰</button>
     <div class="dash-page-title" id="pageTitle">Farm Dashboard
-      <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem">Farm ID: <span id="hdr-farmid">AC-KL-2847</span> · <span id="hdr-area">14.5 ha</span> · Kharif 2024</span>
+      <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem">Farm ID: <span id="hdr-farmid">AC-KL-2847</span> · <span id="hdr-area">14.5 ha</span> · <span id="hdr-season">Rabi 2026–27</span></span>
     </div>
     <div class="dash-topbar-actions">
+      <span class="net-pill" id="net-status-pill">● Online Sync</span>
       <select class="lang-select" aria-label="Select language" onchange="setAgriLang(this.value)">
         <option value="en">EN · English</option>
         <option value="ml">ML · മലയാളം</option>
@@ -169,8 +174,8 @@
      2. CROP DETAILS
 ════════════════════════════════════════ -->
 <div id="sec-crops" class="page-section">
-  <div class="sec-h">Crop Details</div>
-  <div class="sec-s">Kharif 2024 · 6 active crops · Farm <span id="crop-farmid">AC-KL-2847</span> · <span id="crop-area">14.5 ha</span> total</div>
+  <div class="sec-h" data-i18n="fd.crops.h">Crop Details</div>
+  <div class="sec-s"><span id="crop-season">Rabi 2026–27</span> · 6 active crops · Farm <span id="crop-farmid">AC-KL-2847</span> · <span id="crop-area">14.5 ha</span> total</div>
   <div class="dash-stats">
     <div class="dstat"><div class="dstat-label">Total Crop Area</div><div class="dstat-num">12.5 ha</div><div class="dstat-sub">2 ha fallow</div><div class="dstat-icon">🗺️</div></div>
     <div class="dstat"><div class="dstat-label">Avg Health</div><div class="dstat-num" style="color:var(--green)">83/100</div><div class="dstat-sub">Good overall</div><div class="dstat-icon">💚</div></div>
@@ -201,14 +206,56 @@
       </div>
     </div>
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📅 Harvest Schedule</h3></div>
+      <div class="dash-card-head">
+        <h3>📅 Harvest Schedule</h3>
+        <button class="btn btn-outline btn-sm" type="button" onclick="downloadSeasonSummaryPdf()">📄 <span data-i18n="fd.crops.season_pdf">Season PDF</span></button>
+      </div>
       <div class="dash-card-body" style="display:flex;flex-direction:column;gap:0.65rem">
         <div style="display:flex;align-items:center;gap:0.75rem;padding:0.7rem;background:var(--bg-alt);border-radius:8px"><span style="font-size:1.3rem">🥬</span><div style="flex:1"><div style="font-weight:600;font-size:0.88rem">Leafy Veg — F5</div><div style="font-size:0.75rem;color:var(--text-muted)">18–20 t · Est. ₹78,000</div></div><span class="tag-g">22 days</span></div>
         <div style="display:flex;align-items:center;gap:0.75rem;padding:0.7rem;background:var(--bg-alt);border-radius:8px"><span style="font-size:1.3rem">🧅</span><div style="flex:1"><div style="font-weight:600;font-size:0.88rem">Shallots — F7</div><div style="font-size:0.75rem;color:var(--text-muted)">21 t · Est. ₹88,200</div></div><span class="tag-a">30 days</span></div>
-        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.7rem;background:var(--bg-alt);border-radius:8px"><span style="font-size:1.3rem">🌾</span><div style="flex:1"><div style="font-weight:600;font-size:0.88rem">Rice — F1 & F2</div><div style="font-size:0.75rem;color:var(--text-muted)">16.8 t · Est. ₹3.66L</div></div><span class="tag-a">38 days</span></div>
+        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.7rem;background:var(--bg-alt);border-radius:8px"><span style="font-size:1.3rem">🌾</span><div style="flex:1"><div style="font-weight:600;font-size:0.88rem">Rice — F1 &amp; F2</div><div style="font-size:0.75rem;color:var(--text-muted)">16.8 t · Est. ₹3.66L</div></div><span class="tag-a">38 days</span></div>
         <div style="display:flex;align-items:center;gap:0.75rem;padding:0.7rem;background:var(--bg-alt);border-radius:8px"><span style="font-size:1.3rem">🍌</span><div style="flex:1"><div style="font-weight:600;font-size:0.88rem">Banana — F6</div><div style="font-size:0.75rem;color:var(--text-muted)">44.8 t · Est. ₹1.52L</div></div><span class="tag-b">50 days</span></div>
         <div style="display:flex;align-items:center;gap:0.75rem;padding:0.7rem;background:var(--bg-alt);border-radius:8px"><span style="font-size:1.3rem">🥥</span><div style="flex:1"><div style="font-weight:600;font-size:0.88rem">Coconut — F3</div><div style="font-size:0.75rem;color:var(--text-muted)">3,400 nuts · Est. ₹62,900</div></div><span class="tag-b">65 days</span></div>
       </div>
+    </div>
+  </div>
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head">
+      <h3>💹 <span data-i18n="fd.crops.ledger_h">Seasonal Expense &amp; Net Profit Ledger</span></h3>
+      <div class="card-tools">
+        <span class="tag-g" id="ledger-net-badge">Net Est.: ₹6.92L</span>
+        <button class="btn btn-outline btn-sm" type="button" onclick="downloadSeasonSummaryPdf()" data-i18n="fd.crops.season_pdf">Season PDF</button>
+      </div>
+    </div>
+    <div class="dash-card-body">
+      <div class="ledger-form">
+        <div><label class="fl">Expense / Input</label><input class="fi" id="ledg-item" type="text" placeholder="e.g. Organic Compost F4"></div>
+        <div><label class="fl">Category &amp; Plot</label><select class="fi" id="ledg-cat"><option>Fertilizer · F1–F7</option><option>Seed / Planting</option><option>Irrigation / Power</option><option>Labor / Spraying</option></select></div>
+        <div><label class="fl">Amount (₹)</label><input class="fi" id="ledg-amt" type="number" min="1" placeholder="2500"></div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="addLedgerExpense()" style="height:40px" data-i18n="fd.crops.add_btn">+ Add Expense</button>
+      </div>
+      <div class="table-scroll">
+        <table class="threat-table" style="width:100%">
+          <thead><tr><th>Item</th><th>Category / Plot</th><th>Cost (₹)</th><th>Logged</th><th>Action</th></tr></thead>
+          <tbody id="ledger-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head">
+      <h3>🗓️ <span data-i18n="fd.crops.cal_h">Seasonal Crop Calendar (Kharif / Rabi / Zaid)</span></h3>
+      <div class="card-tools" style="font-size:0.72rem;gap:0.6rem">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#60a5fa;margin-right:3px"></span>Sow</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#4ade80;margin-right:3px"></span>Grow</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#f59e0b;margin-right:3px"></span>Harvest</span>
+      </div>
+    </div>
+    <div class="dash-card-body table-scroll" style="padding:0.5rem 1rem">
+      <table class="crop-cal-table">
+        <thead><tr id="crop-cal-head"></tr></thead>
+        <tbody id="crop-cal-body"></tbody>
+      </table>
     </div>
   </div>
 </div>
@@ -218,7 +265,7 @@
 ════════════════════════════════════════ -->
 <div id="sec-sensors" class="page-section">
   <div class="sec-h">IoT Sensor Network</div>
-  <div class="sec-s">12 sensors online · LoRaWAN · Last calibrated Nov 10, 2024</div>
+  <div class="sec-s">12 sensors online · LoRaWAN · Last calibrated <span id="sensor-cal-date">Recent</span></div>
   <div class="dash-stats">
     <div class="dstat"><div class="dstat-label">Online</div><div class="dstat-num" style="color:var(--green)">12</div><div class="dstat-sub">All systems normal</div><div class="dstat-icon">📡</div></div>
     <div class="dstat"><div class="dstat-label">Data Points Today</div><div class="dstat-num">8,640</div><div class="dstat-sub">Every 10 seconds</div><div class="dstat-icon">📊</div></div>
@@ -349,12 +396,12 @@
 ════════════════════════════════════════ -->
 <div id="sec-satellite" class="page-section">
   <div class="sec-h">Satellite Maps</div>
-  <div class="sec-s">ISRO ResourceSat-2A · NDVI Analysis · Last pass Nov 12, 2024</div>
+  <div class="sec-s">ISRO ResourceSat-2A · NDVI Analysis · Last pass <span id="sat-last-date">Recent</span></div>
   <div class="dash-stats">
     <div class="dstat"><div class="dstat-label">Avg NDVI</div><div class="dstat-num" style="color:var(--green)">0.74</div><div class="dstat-sub">Good vegetation</div><div class="dstat-icon">🛰️</div></div>
     <div class="dstat amber"><div class="dstat-label">Stressed Area</div><div class="dstat-num">1.2 ha</div><div class="dstat-sub">Field 3 (Coconut)</div><div class="dstat-icon">⚠️</div></div>
     <div class="dstat"><div class="dstat-label">Coverage</div><div class="dstat-num">14.5 ha</div><div class="dstat-sub">100% scanned</div><div class="dstat-icon">🗺️</div></div>
-    <div class="dstat blue"><div class="dstat-label">Next Pass</div><div class="dstat-num">5 days</div><div class="dstat-sub">Nov 19, 2024</div><div class="dstat-icon">📅</div></div>
+    <div class="dstat blue"><div class="dstat-label">Next Pass</div><div class="dstat-num">5 days</div><div class="dstat-sub" id="sat-next-date">Scheduled</div><div class="dstat-icon">📅</div></div>
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
@@ -439,8 +486,8 @@
      6. SOIL REPORTS
 ════════════════════════════════════════ -->
 <div id="sec-soil" class="page-section">
-  <div class="sec-h">Soil Reports</div>
-  <div class="sec-s">KAU Soil Testing Laboratory, Thrissur · Nov 10, 2024</div>
+  <div class="sec-h" data-i18n="fd.soil.h">Soil Reports</div>
+  <div class="sec-s">KAU Soil Testing Laboratory, Thrissur · <span id="soil-report-date">Recent</span></div>
   <div class="dash-card" style="margin-bottom:1.5rem">
     <div class="dash-card-head"><h3>🧪 N-P-K Analysis — All Fields</h3></div>
     <div class="dash-card-body table-scroll" style="padding:0">
@@ -473,14 +520,38 @@
       </div>
     </div>
   </div>
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head"><h3>🧮 <span data-i18n="fd.soil.calc_h">Fertilizer Dosage &amp; Stock-Gap Calculator</span></h3><span class="tag-g">KAU Lab + Live Inventory Sync</span></div>
+    <div class="dash-card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:0.65rem;align-items:end;margin-bottom:0.9rem">
+        <div>
+          <label class="fl" for="fert-field">Select Plot</label>
+          <select class="fi" id="fert-field" onchange="calculateFertilizerPlan()">
+            <option value="F1">Field 1 — Rice (2.2 ha)</option>
+            <option value="F2">Field 2 — Rice (1.8 ha)</option>
+            <option value="F3">Field 3 — Coconut (2.5 ha)</option>
+            <option value="F4">Field 4 — Turmeric (1.8 ha)</option>
+            <option value="F5">Field 5 — Leafy Veg (0.8 ha)</option>
+            <option value="F7" selected>Field 7 — Shallots (1.8 ha · Critical K)</option>
+          </select>
+        </div>
+        <div>
+          <label class="fl" for="fert-area">Target Area (ha)</label>
+          <input class="fi" id="fert-area" type="number" step="0.1" min="0.2" value="1.8" oninput="calculateFertilizerPlan()">
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="calculateFertilizerPlan()" style="height:40px" data-i18n="fd.soil.calc_btn">Calculate Dose</button>
+      </div>
+      <div id="fert-output"></div>
+    </div>
+  </div>
 </div>
 
 <!-- ════════════════════════════════════════
      7. PEST & DISEASE
 ════════════════════════════════════════ -->
 <div id="sec-pest" class="page-section">
-  <div class="sec-h">Pest & Disease Monitor</div>
-  <div class="sec-s">AI-powered detection via leaf image analysis and sensor data</div>
+  <div class="sec-h" data-i18n="fd.pest.h">Pest &amp; Disease Monitor</div>
+  <div class="sec-s" data-i18n="fd.pest.sub">AI-powered detection via leaf image analysis and sensor data</div>
   <div class="dash-stats">
     <div class="dstat red"><div class="dstat-label">Active Alerts</div><div class="dstat-num">2</div><div class="dstat-sub">Require attention</div><div class="dstat-icon">⚠️</div></div>
     <div class="dstat amber"><div class="dstat-label">At-Risk Fields</div><div class="dstat-num">2</div><div class="dstat-sub">F3, F6</div><div class="dstat-icon">🌿</div></div>
@@ -524,14 +595,43 @@
       </div>
     </div>
   </div>
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head"><h3>📸 <span data-i18n="fd.pest.scan_h">Leaf Image Disease Scanner (Client-Side)</span></h3><span class="tag-b">Color Lesion Analysis</span></div>
+    <div class="dash-card-body">
+      <div class="dash-grid2">
+        <div>
+          <div class="scan-drop">
+            <div style="font-size:0.84rem;font-weight:600;margin-bottom:0.45rem">Upload Leaf Photo or Test Preset</div>
+            <input class="fi" id="leaf-upload-input" type="file" accept="image/*" onchange="handleLeafUpload(event)" style="padding:0.45rem;font-size:0.8rem">
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;margin-top:0.6rem">
+              <button class="ai-chip" type="button" onclick="loadSampleLeaf('sigatoka')">🍌 Sample: Banana Sigatoka</button>
+              <button class="ai-chip" type="button" onclick="loadSampleLeaf('blast')">🌾 Sample: Early Leaf Stress</button>
+              <button class="ai-chip" type="button" onclick="loadSampleLeaf('healthy')">🌿 Sample: Healthy Leaf</button>
+            </div>
+          </div>
+          <canvas class="scan-canvas" id="leaf-scan-canvas" width="280" height="150"></canvas>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.35rem">Diagnosis Output</div>
+          <div class="scan-result" id="leaf-scan-result">
+            Upload a crop leaf photo or select a sample preset on the left to compute green chlorophyll vs chlorotic/necrotic lesion ratios.
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem">
+            <button class="btn btn-primary btn-sm" type="button" onclick="analyzeLeafCanvas()">▶ <span data-i18n="fd.pest.scan_btn">Analyze Leaf</span></button>
+            <button class="btn btn-outline btn-sm" type="button" id="leaf-ask-ai-btn" onclick="askAIAboutScan()" disabled>🤖 <span data-i18n="fd.pest.ask_ai">Ask AI Treatment</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ════════════════════════════════════════
      8. INVENTORY
 ════════════════════════════════════════ -->
 <div id="sec-inventory" class="page-section">
-  <div class="sec-h">Farm Inventory</div>
-  <div class="sec-s">Seeds, fertilizers, pesticides and equipment stock levels</div>
+  <div class="sec-h" data-i18n="fd.inv.h">Farm Inventory</div>
+  <div class="sec-s" data-i18n="fd.inv.sub">Seeds, fertilizers, pesticides and equipment stock levels</div>
   <div class="dash-stats">
     <div class="dstat red"><div class="dstat-label">Low Stock</div><div class="dstat-num" id="inv-low-count">5</div><div class="dstat-sub">Need reordering</div><div class="dstat-icon">📦</div></div>
     <div class="dstat"><div class="dstat-label">Total SKUs</div><div class="dstat-num" id="inv-total-count">14</div><div class="dstat-sub">Tracked items</div><div class="dstat-icon">📋</div></div>
@@ -691,6 +791,8 @@
         </div>
         <div class="ai-input-row">
           <input class="fi" type="text" id="ai-input" placeholder="Ask about any plot (F1–F8), NDVI, stock item, pest, or market rate..." data-i18n-placeholder="fd.ai.ph">
+          <button class="btn btn-outline ai-voice-btn" type="button" id="ai-mic-btn" onclick="toggleAIVoiceInput()" title="Speak query (EN / ML / HI)">🎤 <span data-i18n="fd.ai.mic">Voice</span></button>
+          <button class="btn btn-outline ai-voice-btn" type="button" id="ai-tts-btn" onclick="toggleAITts()" title="Read AI replies aloud">🔊 <span data-i18n="fd.ai.tts">Read</span></button>
           <button class="btn btn-primary" type="button" onclick="askAI()" data-i18n="fd.ai.ask">Ask →</button>
           <button class="btn btn-outline" type="button" onclick="exportAIChatPdf()">PDF</button>
           <button class="btn btn-outline" type="button" onclick="clearAIChat()" data-i18n="fd.ai.clear">Clear</button>
@@ -779,6 +881,16 @@
           <div class="settings-item"><div><div class="sitem-label">Security Alerts</div><div class="sitem-sub">Suspicious login attempts</div></div><label class="toggle"><input type="checkbox" id="pref-sec" checked><span class="toggle-sl"></span></label></div>
         </div>
         <button class="btn btn-primary" type="button" style="width:100%" onclick="saveNotifPrefs()">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+  <div class="dash-card" style="margin-top:1.25rem">
+    <div class="dash-card-head"><h3>💾 <span data-i18n="fd.set.backup_h">Workspace Backup &amp; Restore (Offline JSON)</span></h3><span class="tag-g">Portable Local Backup</span></div>
+    <div class="dash-card-body">
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.85rem">Export your seasonal ledger, AI Advisor chat history, theme/language settings, and farm profile to a local JSON file or restore from an existing backup.</p>
+      <div class="backup-actions-row">
+        <button class="btn btn-primary btn-sm" type="button" onclick="exportFarmBackupJson()">⬇ Export Backup JSON</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">⬆ Import Backup JSON<input type="file" accept=".json,application/json" onchange="importFarmBackupJson(event)" style="display:none"></label>
       </div>
     </div>
   </div>
@@ -905,9 +1017,7 @@ function applySession() {
 
   // AI greeting
   const ai_gr = document.getElementById('ai-greeting');
-  if (ai_gr) ai_gr.innerHTML =
-    `Hello ${FIRST} 👋 I'm your Agri Cloud AI Advisor. Ask me anything about your farm — ` +
-    `crop health, irrigation, pest management, or market timing.`;
+  if (ai_gr) ai_gr.textContent = getLocalizedAiGreeting();
 
   // Overview alert banner & Satellite map — personalise farm ID
   const ov_farmid_els = document.querySelectorAll('.ov-farmid');
@@ -955,6 +1065,38 @@ applySession();
 /* ══════════════════════════════════════════════════
    NAVIGATION
 ══════════════════════════════════════════════════ */
+function getCropSeasonLabel() {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  if (m >= 6 && m <= 10) return `Kharif ${y}`;
+  if (m >= 11) return `Rabi ${y}–${String(y + 1).slice(-2)}`;
+  if (m <= 3) return `Rabi ${y - 1}–${String(y).slice(-2)}`;
+  return `Zaid ${y}`;
+}
+
+function formatOffsetDate(offsetDays) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+(function syncDynamicSeasonAndDates() {
+  const season = getCropSeasonLabel();
+  const hdrSeason = document.getElementById('hdr-season');
+  const cropSeason = document.getElementById('crop-season');
+  const sensorCal = document.getElementById('sensor-cal-date');
+  const satLast = document.getElementById('sat-last-date');
+  const satNext = document.getElementById('sat-next-date');
+  const soilDate = document.getElementById('soil-report-date');
+  if (hdrSeason) hdrSeason.textContent = season;
+  if (cropSeason) cropSeason.textContent = season;
+  if (sensorCal) sensorCal.textContent = formatOffsetDate(-14);
+  if (satLast) satLast.textContent = formatOffsetDate(-2);
+  if (satNext) satNext.textContent = formatOffsetDate(5);
+  if (soilDate) soilDate.textContent = formatOffsetDate(-12);
+})();
+
 const PAGE_TITLES = {
   overview:'Farm Dashboard', crops:'Crop Details', sensors:'IoT Sensors',
   irrigation:'Irrigation Control', satellite:'Satellite Maps', soil:'Soil Reports',
@@ -968,7 +1110,7 @@ function show(id, btn) {
   activeSection = id;
   document.querySelectorAll('.dash-nav-item').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  document.getElementById('pageTitle').innerHTML = `${PAGE_TITLES[id]} <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem">Farm ID: ${SESSION.farmId} · ${SESSION.area} ha · Kharif 2024</span>`;
+  document.getElementById('pageTitle').innerHTML = `${PAGE_TITLES[id]} <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem">Farm ID: ${SESSION.farmId} · ${SESSION.area} ha · ${getCropSeasonLabel()}</span>`;
   window.scrollTo(0,0);
   if (id==='overview') drawOvChart();
   if (id==='crops') drawCropHealthChart();
@@ -2542,9 +2684,15 @@ function buildAIResponse(question, snapshot) {
   if (intent !== 'greeting' && intent !== 'general') AI_STATE.lastTopic = intent;
 
   if (intent === 'greeting') {
+    const lang = window.getAgriLang ? window.getAgriLang() : 'en';
+    const greetText = lang === 'ml'
+      ? `നമസ്കാരം ${FIRST}. തത്സമയ സെൻസർ ഡാറ്റ: ആരോഗ്യ സ്കോർ ${snapshot.healthScore}/100, ശരാശരി മണ്ണ് ഈർപ്പം ${snapshot.soilAvg}%, താപനില ${snapshot.tempC}°C.\nഏതെങ്കിലും പ്ലോട്ട് (F1–F8), NDVI, വളം സ്റ്റോക്ക്, രോഗങ്ങൾ അല്ലെങ്കിൽ വിപണി വില ചോദിക്കുക.`
+      : lang === 'hi'
+        ? `नमस्ते ${FIRST}. लाइव सेंसर डेटा: फार्म स्वास्थ्य ${snapshot.healthScore}/100, औसत नमी ${snapshot.soilAvg}%, तापमान ${snapshot.tempC}°C.\nकिसी भी प्लॉट (F1–F8), NDVI, उर्वरक स्टॉक, रोग या मंडी भाव के बारे में पूछें।`
+        : `Hello ${FIRST}. Live telemetry synced: farm health ${snapshot.healthScore}/100, avg moisture ${snapshot.soilAvg}%, air ${snapshot.tempC}°C.\nAsk me about any plot (F1–F8), NDVI stress, fertilizer stock, pests, or mandi prices.`;
     return {
       intentLabel: 'Assistant',
-      text: `Hello ${FIRST}. Live telemetry synced: farm health ${snapshot.healthScore}/100, avg moisture ${snapshot.soilAvg}%, air ${snapshot.tempC}°C.\nAsk me about any plot (F1–F8), NDVI stress, fertilizer stock, pests, or mandi prices.`,
+      text: greetText,
       confidence,
       actions: [{ label: '📊 View Full Summary', onclick: "askAI('Give me a full farm summary right now')" }]
     };
@@ -2634,9 +2782,15 @@ function buildAIResponse(question, snapshot) {
 
   if (intent === 'summary') {
     const lowStockCount = getLiveInventoryItems().filter(it => /low|exp/i.test(it.status)).length;
+    const lang = window.getAgriLang ? window.getAgriLang() : 'en';
+    const summaryText = lang === 'ml'
+      ? `തത്സമയ ഫാം സംഗ്രഹം (${SESSION.farmId}):\n• ആരോഗ്യ സ്കോർ: ${snapshot.healthScore}/100 | ശരാശരി ഈർപ്പം: ${snapshot.soilAvg}%\n• അടിയന്തര പ്ലോട്ടുകൾ: F7 ഉള്ളി (${snapshot.field7Moisture}% ഈർപ്പം, NDVI 0.46) & F3 തെങ്ങ് (${snapshot.field3Moisture}%, NDVI 0.41)\n• പമ്പ്: ${snapshot.pumpStatus} (ഇന്ന് ${Math.round(snapshot.waterToday)} L)\n• സ്റ്റോക്ക് മുന്നറിയിപ്പുകൾ: ${lowStockCount} ഇനങ്ങൾ ശ്രദ്ധിക്കേണ്ടതുണ്ട്`
+      : lang === 'hi'
+        ? `लाइव फार्म सारांश (${SESSION.farmId}):\n• स्वास्थ्य स्कोर: ${snapshot.healthScore}/100 | औसत नमी: ${snapshot.soilAvg}%\n• तत्काल ध्यान देने योग्य प्लॉट: F7 प्याज़ (${snapshot.field7Moisture}% नमी, NDVI 0.46) और F3 नारियल (${snapshot.field3Moisture}%, NDVI 0.41)\n• पंप स्थिति: ${snapshot.pumpStatus} (आज ${Math.round(snapshot.waterToday)} L)\n• स्टॉक अलर्ट: ${lowStockCount} आइटम पर ध्यान ज़रूरी`
+        : `Live Farm Briefing (${SESSION.farmId}):\n• Health Score: ${snapshot.healthScore}/100 | Avg Moisture: ${snapshot.soilAvg}%\n• Urgent Plots: F7 Shallots (${snapshot.field7Moisture}% moisture, NDVI 0.46) & F3 Coconut (${snapshot.field3Moisture}%, NDVI 0.41)\n• Pump: ${snapshot.pumpStatus} (${Math.round(snapshot.waterToday)} L today)\n• Inventory Alerts: ${lowStockCount} items need attention`;
     return {
       intentLabel: 'Farm Summary',
-      text: `Live Farm Briefing (${SESSION.farmId}):\n• Health Score: ${snapshot.healthScore}/100 | Avg Moisture: ${snapshot.soilAvg}%\n• Urgent Plots: F7 Shallots (${snapshot.field7Moisture}% moisture, NDVI 0.46) & F3 Coconut (${snapshot.field3Moisture}%, NDVI 0.41)\n• Pump: ${snapshot.pumpStatus} (${Math.round(snapshot.waterToday)} L today)\n• Inventory Alerts: ${lowStockCount} items need attention`,
+      text: summaryText,
       confidence,
       actions: [
         { label: '💧 Drip F7 Now', onclick: "triggerDripFromAI('F7')" },
@@ -2725,14 +2879,26 @@ function streamBotText(container, fullText, meta, done) {
   }, speed);
 }
 
+function getLocalizedAiGreeting() {
+  const lang = window.getAgriLang ? window.getAgriLang() : 'en';
+  if (lang === 'ml') {
+    return `നമസ്കാരം ${FIRST} 👋 ഞാൻ നിങ്ങളുടെ Agri Cloud AI ഉപദേശകനാണ്. പ്ലോട്ട് NDVI, ജലസേചനം, സ്റ്റോക്ക്, കീട-രോഗങ്ങൾ, അല്ലെങ്കിൽ വിപണി വിലയെക്കുറിച്ച് ചോദിക്കാം.`;
+  }
+  if (lang === 'hi') {
+    return `नमस्ते ${FIRST} 👋 मैं आपका Agri Cloud AI सलाहकार हूँ। प्लॉट NDVI, सिंचाई, स्टॉक, कीट-रोग या मंडी भाव के बारे में कुछ भी पूछें।`;
+  }
+  return `Hello ${FIRST} 👋 I'm your Agri Cloud AI Advisor. Ask me anything about your farm — live plot NDVI, irrigation, inventory stock, pests, weather, or market rates.`;
+}
+
 function clearAIChat() {
   const chat = document.getElementById('ai-chat');
   if (!chat) return;
-  chat.innerHTML = `<div class="ai-msg bot" id="ai-greeting">Hello ${escapeHtml(FIRST)} 👋 I'm your Agri Cloud AI Advisor. Ask me anything about your farm — live plot NDVI, irrigation, inventory stock, pests, weather, or market rates.</div>`;
+  chat.innerHTML = `<div class="ai-msg bot" id="ai-greeting">${escapeHtml(getLocalizedAiGreeting())}</div>`;
   AI_STATE.history = [];
   AI_STATE.lastFieldId = null;
   AI_STATE.lastTopic = null;
   try { localStorage.removeItem(AI_HISTORY_KEY); } catch (e) {}
+  if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel();
   showToast('🧹 AI chat cleared');
 }
 
@@ -2817,6 +2983,7 @@ function askAI(preset) {
       if (AI_STATE.history.length > 20) AI_STATE.history.shift();
       saveAIHistory();
       AI_STATE.isResponding = false;
+      if (aiTtsEnabled) speakAIText(result.text);
     });
   }, 650);
 }
@@ -2910,6 +3077,568 @@ const themeBtn = document.getElementById('themeToggle');
 if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 updateThemeToggleLabel();
 window.dispatchEvent(new Event('resize'));
+
+// ── 1. ONLINE / OFFLINE RURAL SYNC INDICATOR ─────────────────────────────────
+function renderNetworkStatus() {
+  const pill = document.getElementById('net-status-pill');
+  if (!pill) return;
+  const lang = window.getAgriLang ? window.getAgriLang() : 'en';
+  const online = navigator.onLine !== false;
+  pill.classList.toggle('offline', !online);
+  if (online) {
+    pill.textContent = lang === 'ml' ? '● ഓൺലൈൻ സിങ്ക്' : lang === 'hi' ? '● ऑनलाइन सिंक' : '● Online Sync';
+    pill.title = 'Live browser storage synced; ready for PDF export and chart updates.';
+  } else {
+    pill.textContent = lang === 'ml' ? '● ഓഫ്‌ലൈൻ കാഷ്' : lang === 'hi' ? '● ऑफ़लाइन कैश' : '● Offline Cache';
+    pill.title = 'Offline mode: telemetry, ledger, and leaf scanner continue running locally.';
+  }
+}
+window.addEventListener('online', () => { renderNetworkStatus(); if (typeof showToast === 'function') showToast('Connection restored — local cache synced', 'ok'); });
+window.addEventListener('offline', () => { renderNetworkStatus(); if (typeof showToast === 'function') showToast('Offline mode active — changes saved locally', 'info'); });
+
+// ── 2. CLIENT-SIDE LEAF DISEASE IMAGE SCANNER ────────────────────────────────
+let leafImageLoaded = false;
+let lastLeafScan = null;
+
+function initLeafCanvasPlaceholder() {
+  const canvas = document.getElementById('leaf-scan-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0d1912';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = 'rgba(74, 222, 128, 0.25)';
+  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+  ctx.fillStyle = '#9db8a6';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Upload leaf photo or choose a sample preset', canvas.width / 2, canvas.height / 2 - 4);
+  ctx.fillStyle = '#4ade80';
+  ctx.font = '11px monospace';
+  ctx.fillText('RGB Chlorophyll & Lesion Analyzer Ready', canvas.width / 2, canvas.height / 2 + 16);
+}
+
+function loadSampleLeaf(preset) {
+  const canvas = document.getElementById('leaf-scan-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.fillStyle = '#0c1510';
+  ctx.fillRect(0, 0, w, h);
+
+  // Leaf silhouette
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(36, h / 2);
+  ctx.quadraticCurveTo(w * 0.42, 16, w - 30, h / 2);
+  ctx.quadraticCurveTo(w * 0.42, h - 16, 36, h / 2);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(36, 20, w - 30, h - 20);
+  if (preset === 'healthy') {
+    grad.addColorStop(0, '#1f8a45');
+    grad.addColorStop(1, '#2db55d');
+  } else if (preset === 'sigatoka') {
+    grad.addColorStop(0, '#4d7c2b');
+    grad.addColorStop(1, '#6f8b32');
+  } else {
+    grad.addColorStop(0, '#467432');
+    grad.addColorStop(1, '#7a7f2e');
+  }
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Midrib vein
+  ctx.strokeStyle = 'rgba(210, 245, 190, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(38, h / 2);
+  ctx.lineTo(w - 34, h / 2);
+  ctx.stroke();
+
+  if (preset === 'sigatoka') {
+    const spots = [
+      [105, 58, 16, 6], [142, 92, 20, 7], [176, 54, 18, 6],
+      [198, 96, 15, 6], [122, 88, 13, 5], [216, 68, 14, 5]
+    ];
+    spots.forEach(([x, y, rx, ry]) => {
+      ctx.fillStyle = '#c9a227';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx + 3, ry + 2, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#5c3416';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (preset === 'blast') {
+    const diamonds = [
+      [112, 62, 18, 9], [160, 86, 22, 11], [196, 64, 16, 8], [144, 52, 14, 7]
+    ];
+    diamonds.forEach(([x, y, rx, ry]) => {
+      ctx.fillStyle = '#9e471b';
+      ctx.beginPath();
+      ctx.moveTo(x - rx, y);
+      ctx.lineTo(x, y - ry);
+      ctx.lineTo(x + rx, y);
+      ctx.lineTo(x, y + ry);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#d1c7b7';
+      ctx.beginPath();
+      ctx.arc(x, y, ry * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+  ctx.restore();
+  leafImageLoaded = true;
+  analyzeLeafCanvas(preset);
+}
+
+function handleLeafUpload(event) {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+  const canvas = document.getElementById('leaf-scan-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      ctx.fillStyle = '#0c1510';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+      leafImageLoaded = true;
+      analyzeLeafCanvas();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function analyzeLeafCanvas(presetHint) {
+  const canvas = document.getElementById('leaf-scan-canvas');
+  const out = document.getElementById('leaf-scan-result');
+  const askBtn = document.getElementById('leaf-ask-ai-btn');
+  if (!canvas || !out) return;
+  if (!leafImageLoaded) {
+    out.innerHTML = 'Upload a leaf photo or pick a sample leaf first to run RGB chlorophyll &amp; lesion analysis.';
+    return;
+  }
+  const ctx = canvas.getContext('2d');
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let leafPixels = 0;
+  let healthyGreen = 0;
+  let yellowSpot = 0;
+  let brownLesion = 0;
+
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+    if (a < 40 || (r < 32 && g < 35 && b < 32)) continue;
+    leafPixels++;
+    if (g > r + 15 && g > b + 15) {
+      healthyGreen++;
+    } else if (r > 130 && g > 105 && b < 110) {
+      yellowSpot++;
+    } else if (r > g && r > 70 && b < 115) {
+      brownLesion++;
+    }
+  }
+
+  const total = Math.max(leafPixels, 1);
+  const greenPct = Math.round((healthyGreen / total) * 100);
+  const stressPct = Math.min(100, Math.round(((yellowSpot + brownLesion) / total) * 100));
+  const necroticPct = Math.round((brownLesion / total) * 100);
+
+  let diagnosis = 'Healthy Chlorophyll Canopy';
+  let severity = 'Low';
+  let treatment = 'Continue routine scouting; no fungicide spray needed.';
+
+  if (presetHint === 'blast' || (necroticPct >= 6 && brownLesion > yellowSpot * 0.55)) {
+    diagnosis = 'Suspected Rice Blast / Necrotic Diamond Lesion';
+    severity = stressPct >= 18 ? 'High' : 'Moderate';
+    treatment = 'Drain standing water briefly, avoid excess Urea top-dressing, and apply Tricyclazole 75 WP (0.6 g/L) per label.';
+  } else if (presetHint === 'sigatoka' || stressPct >= 9 || yellowSpot > healthyGreen * 0.14) {
+    diagnosis = 'Suspected Yellow Sigatoka / Chlorotic Leaf Spot';
+    severity = stressPct >= 20 ? 'High' : 'Moderate';
+    treatment = 'Prune badly spotted lower leaves, improve drainage/spacing, and spray Propiconazole (1 ml/L) or Neem oil rotation.';
+  }
+
+  lastLeafScan = { diagnosis, severity, greenPct, stressPct, treatment };
+  out.innerHTML =
+    `<strong>${escapeHtml(diagnosis)}</strong> · Severity: <strong>${escapeHtml(severity)}</strong><br>` +
+    `Healthy Green: <strong>${greenPct}%</strong> · Chlorosis/Lesions: <strong>${stressPct}%</strong><br>` +
+    `<span>${escapeHtml(treatment)}</span>`;
+  if (askBtn) askBtn.disabled = false;
+
+  if (typeof addActivityLog === 'function') {
+    addActivityLog({
+      type: 'Leaf Scan',
+      typeTone: severity === 'Low' ? 'ok' : 'warn',
+      desc: `${diagnosis} (${stressPct}% stressed pixels)`,
+      field: 'F1–F8',
+      src: 'Client Canvas',
+      status: severity === 'Low' ? 'Healthy' : 'Action Advised',
+      statusTone: severity === 'Low' ? 'ok' : 'warn'
+    });
+  }
+}
+
+function askAIAboutScan() {
+  if (!lastLeafScan) return;
+  if (typeof askAI === 'function') {
+    askAI(`Leaf scanner detected ${lastLeafScan.diagnosis} with ${lastLeafScan.stressPct}% lesion/chlorotic pixels (${lastLeafScan.severity} severity). What organic and fungicide steps should I take for my plots?`);
+    const aiPanel = document.getElementById('ai-chat');
+    if (aiPanel) aiPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+// ── 3. FERTILIZER DOSAGE & STOCK-GAP CALCULATOR ──────────────────────────────
+const FERT_PLANS = {
+  F1: { name: 'Field 1 — Rice', ureaPerHa: 95, mopPerHa: 50, npkPerHa: 65 },
+  F2: { name: 'Field 2 — Rice', ureaPerHa: 95, mopPerHa: 50, npkPerHa: 65 },
+  F3: { name: 'Field 3 — Coconut', ureaPerHa: 65, mopPerHa: 115, npkPerHa: 75 },
+  F4: { name: 'Field 4 — Turmeric', ureaPerHa: 75, mopPerHa: 95, npkPerHa: 80 },
+  F5: { name: 'Field 5 — Leafy Veg', ureaPerHa: 55, mopPerHa: 45, npkPerHa: 60 },
+  F7: { name: 'Field 7 — Shallots', ureaPerHa: 70, mopPerHa: 85, npkPerHa: 80 }
+};
+
+function parseInventoryKg(item) {
+  if (!item || !item.stock) return 0;
+  const m = String(item.stock).replace(/,/g, '').match(/([\d.]+)/);
+  return m ? parseFloat(m[1]) : 0;
+}
+
+function calculateFertilizerPlan() {
+  const fieldEl = document.getElementById('fert-field');
+  const areaEl = document.getElementById('fert-area');
+  const outEl = document.getElementById('fert-output');
+  if (!fieldEl || !areaEl || !outEl) return;
+
+  const plan = FERT_PLANS[fieldEl.value] || FERT_PLANS.F1;
+  const area = Math.max(0.1, Math.min(50, parseFloat(areaEl.value) || 1));
+  const inv = typeof getLiveInventoryItems === 'function' ? getLiveInventoryItems() : [];
+
+  const matchStock = (needle) => {
+    const found = inv.find((item) => String(item.name || '').toLowerCase().includes(needle));
+    return found ? parseInventoryKg(found) : 0;
+  };
+
+  const rows = [
+    { label: 'Urea (46% N)', need: Math.round(plan.ureaPerHa * area), stock: matchStock('urea') },
+    { label: 'MOP Potash', need: Math.round(plan.mopPerHa * area), stock: matchStock('potash') || matchStock('mop') },
+    { label: 'NPK Complex', need: Math.round(plan.npkPerHa * area), stock: matchStock('npk') }
+  ];
+
+  outEl.innerHTML = rows.map((row) => {
+    const gap = Math.max(0, row.need - row.stock);
+    const toneClass = gap > 0 ? 'fert-gap-alert' : 'fert-gap-ok';
+    const gapLabel = gap > 0 ? `Order +${gap} kg` : 'Stock OK';
+    return `<div class="fert-gap-row">
+      <span><strong>${escapeHtml(row.label)}</strong> (${row.need} kg needed)</span>
+      <span>In stock: ${row.stock} kg · <strong class="${toneClass}">${escapeHtml(gapLabel)}</strong></span>
+    </div>`;
+  }).join('');
+}
+
+// ── 4. SEASONAL EXPENSE & PROFIT LEDGER + SEASON SUMMARY PDF ─────────────────
+const LEDGER_STORAGE_KEY = 'agri_crop_ledger';
+const ESTIMATED_HARVEST_GROSS_INR = 747100;
+const DEFAULT_LEDGER = [
+  { id: 'ldg-1', item: 'Urea, MOP & Bio-Neem Inputs', cat: 'Fertilizer · F1–F7', amt: 19800, loggedAt: 'Season Start' },
+  { id: 'ldg-2', item: 'Kuruvai Paddy & Shallot Bulbs', cat: 'Seed / Planting', amt: 14200, loggedAt: 'Day 4' },
+  { id: 'ldg-3', item: 'Drip Laterals & Pump Electricity', cat: 'Irrigation / Power', amt: 9400, loggedAt: 'Day 18' },
+  { id: 'ldg-4', item: 'Weeding & Sprayer Crew (12 days)', cat: 'Labor / Spraying', amt: 11700, loggedAt: 'Day 29' }
+];
+
+function loadLedger() {
+  try {
+    const raw = localStorage.getItem(LEDGER_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  return DEFAULT_LEDGER.slice();
+}
+
+function saveLedger(entries) {
+  try {
+    localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(entries));
+  } catch (e) {}
+}
+
+function renderLedger() {
+  const tbody = document.getElementById('ledger-tbody');
+  const badge = document.getElementById('ledger-net-badge');
+  if (!tbody) return;
+  const entries = loadLedger();
+  let totalCost = 0;
+
+  tbody.innerHTML = entries.map((entry) => {
+    const amt = Number(entry.amt) || 0;
+    totalCost += amt;
+    return `<tr>
+      <td>${escapeHtml(entry.item)}</td>
+      <td><span class="tag-b">${escapeHtml(entry.cat || 'Input')}</span></td>
+      <td><strong>₹${amt.toLocaleString('en-IN')}</strong></td>
+      <td style="font-size:0.75rem;color:var(--text-muted)">${escapeHtml(entry.loggedAt || 'Logged')}</td>
+      <td><button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:11px;" onclick="deleteLedgerExpense('${escapeHtml(entry.id)}')">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  if (badge) {
+    const net = ESTIMATED_HARVEST_GROSS_INR - totalCost;
+    const netLakhs = (net / 100000).toFixed(2);
+    badge.textContent = `Net Est.: ${net >= 0 ? '' : '-'}₹${Math.abs(Number(netLakhs)).toFixed(2)}L`;
+    badge.className = net >= 0 ? 'tag-g' : 'tag-r';
+  }
+}
+
+function addLedgerExpense() {
+  const itemEl = document.getElementById('ledg-item');
+  const catEl = document.getElementById('ledg-cat');
+  const amtEl = document.getElementById('ledg-amt');
+  if (!itemEl || !catEl || !amtEl) return;
+  const item = itemEl.value.trim();
+  const amt = parseFloat(amtEl.value);
+  if (!item || !Number.isFinite(amt) || amt <= 0) {
+    if (typeof showToast === 'function') showToast('Enter a valid expense item and positive amount', 'warn');
+    return;
+  }
+  const entries = loadLedger();
+  const nowLabel = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  entries.unshift({ id: `ldg-${Date.now()}`, item, cat: catEl.value || 'Fertilizer · F1–F7', amt: Math.round(amt), loggedAt: nowLabel });
+  saveLedger(entries);
+  itemEl.value = '';
+  amtEl.value = '';
+  renderLedger();
+  if (typeof showToast === 'function') showToast('Season ledger entry saved locally', 'ok');
+}
+
+function deleteLedgerExpense(id) {
+  const entries = loadLedger().filter((entry) => entry.id !== id);
+  saveLedger(entries);
+  renderLedger();
+}
+
+function downloadSeasonSummaryPdf() {
+  if (typeof hasPerm === 'function' && !hasPerm('Export Reports')) {
+    if (typeof showToast === 'function') showToast('🔒 Read-only role: Export Reports permission required', 'warn');
+    return;
+  }
+  const entries = loadLedger();
+  let totalCost = 0;
+  const rows = entries.map((e) => {
+    const amt = Number(e.amt) || 0;
+    totalCost += amt;
+    return [e.item, e.cat || 'Input', `INR ${amt.toLocaleString('en-IN')}`, e.loggedAt || 'Logged'];
+  });
+  const net = ESTIMATED_HARVEST_GROSS_INR - totalCost;
+  if (typeof window.downloadPdfReport === 'function') {
+    window.downloadPdfReport({
+      title: 'Agri Cloud — Season Summary & Profit Report',
+      subtitle: `${SESSION.farmId || 'AC-KL-2847'} · Crop Harvest & Financial Ledger`,
+      filename: `agri-season-summary-${new Date().toISOString().slice(0, 10)}`,
+      meta: [
+        { label: 'Est. Harvest Value', value: `INR ${ESTIMATED_HARVEST_GROSS_INR.toLocaleString('en-IN')}` },
+        { label: 'Logged Season Costs', value: `INR ${totalCost.toLocaleString('en-IN')}` },
+        { label: 'Projected Net Profit', value: `${net >= 0 ? '' : '-'}INR ${Math.abs(net).toLocaleString('en-IN')}` },
+        { label: 'Sync State', value: navigator.onLine !== false ? 'Online Synced' : 'Offline Cache' }
+      ],
+      columns: ['Expense / Input', 'Category / Plot', 'Cost (INR)', 'Logged'],
+      rows,
+      emptyMessage: 'No seasonal ledger expenses recorded yet.'
+    });
+    if (typeof showToast === 'function') showToast('📄 Season Summary PDF downloaded');
+  } else if (typeof showToast === 'function') {
+    showToast('PDF generator unavailable', 'warn');
+  }
+}
+
+// ── 5. AI VOICE INPUT & SPEECH READ-ALOUD ────────────────────────────────────
+let aiTtsEnabled = false;
+let aiRecognition = null;
+
+function getSpeechLocale() {
+  const lang = window.getAgriLang ? window.getAgriLang() : 'en';
+  if (lang === 'ml') return 'ml-IN';
+  if (lang === 'hi') return 'hi-IN';
+  return 'en-IN';
+}
+
+function speakAIText(text) {
+  if (!aiTtsEnabled || typeof window.speechSynthesis === 'undefined' || !text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const clean = String(text).replace(/[•|🤖💧🛰️📦📊🧹🔒]/g, ' ').replace(/\s+/g, ' ').trim();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = getSpeechLocale();
+    utter.rate = 1;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function toggleAITts() {
+  if (typeof window.speechSynthesis === 'undefined') {
+    showToast('🔇 Voice read-aloud unsupported in this browser', 'warn');
+    return;
+  }
+  aiTtsEnabled = !aiTtsEnabled;
+  const btn = document.getElementById('ai-tts-btn');
+  if (btn) btn.classList.toggle('active', aiTtsEnabled);
+  if (!aiTtsEnabled) {
+    window.speechSynthesis.cancel();
+    showToast('🔇 AI voice read-aloud off');
+  } else {
+    showToast('🔊 AI voice read-aloud enabled');
+    const last = AI_STATE.history && AI_STATE.history[AI_STATE.history.length - 1];
+    if (last && last.answer) speakAIText(last.answer);
+  }
+}
+
+function toggleAIVoiceInput() {
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = document.getElementById('ai-mic-btn');
+  if (!Rec) {
+    showToast('🎤 Voice recognition requires Chrome or Edge', 'warn');
+    return;
+  }
+  if (aiRecognition) {
+    try { aiRecognition.stop(); } catch (e) {}
+    aiRecognition = null;
+    if (btn) btn.classList.remove('active');
+    return;
+  }
+  try {
+    const rec = new Rec();
+    rec.lang = getSpeechLocale();
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    aiRecognition = rec;
+    if (btn) btn.classList.add('active');
+    rec.onresult = (ev) => {
+      const transcript = ev.results?.[0]?.[0]?.transcript?.trim();
+      const input = document.getElementById('ai-input');
+      if (transcript && input) {
+        input.value = transcript;
+        askAI(transcript);
+      }
+    };
+    rec.onerror = () => showToast('🎤 Could not capture voice query', 'warn');
+    rec.onend = () => {
+      aiRecognition = null;
+      if (btn) btn.classList.remove('active');
+    };
+    rec.start();
+    showToast(`🎤 Listening (${rec.lang})...`);
+  } catch (e) {
+    aiRecognition = null;
+    if (btn) btn.classList.remove('active');
+  }
+}
+
+// ── 6. SEASONAL CROP CALENDAR MATRIX ─────────────────────────────────────────
+const CROP_CALENDAR = [
+  { crop: '🌾 Rice (F1–F2)', months: [0,0,0,0,0,1,2,2,3,1,2,3] },
+  { crop: '🥥 Coconut (F3)', months: [2,2,3,2,2,2,2,2,3,2,2,3] },
+  { crop: '🌿 Turmeric (F4)', months: [3,3,0,0,1,1,2,2,2,2,2,3] },
+  { crop: '🥬 Leafy Veg (F5)', months: [1,2,3,1,2,3,1,2,3,1,2,3] },
+  { crop: '🍌 Banana (F6)', months: [2,2,3,2,1,2,2,2,3,2,2,3] },
+  { crop: '🧅 Shallots (F7)', months: [2,3,1,2,3,0,0,0,1,2,3,1] }
+];
+
+function renderCropCalendar() {
+  const head = document.getElementById('crop-cal-head');
+  const body = document.getElementById('crop-cal-body');
+  if (!head || !body) return;
+  const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const nowMonth = new Date().getMonth();
+  head.innerHTML = '<th>Crop / Plot</th>' + labels.map((m, idx) =>
+    `<th class="${idx === nowMonth ? 'cal-now' : ''}">${m}</th>`
+  ).join('');
+  const clsMap = { 0: '', 1: 'cal-sow', 2: 'cal-grow', 3: 'cal-harv' };
+  const titleMap = { 0: 'Fallow', 1: 'Sowing / Planting', 2: 'Vegetative Growth', 3: 'Harvest Window' };
+  body.innerHTML = CROP_CALENDAR.map(row =>
+    `<tr><td>${escapeHtml(row.crop)}</td>` +
+    row.months.map((code, idx) =>
+      `<td><div class="cal-cell ${clsMap[code] || ''}" title="${titleMap[code] || ''}${idx === nowMonth ? ' (Current Month)' : ''}"></div></td>`
+    ).join('') + '</tr>'
+  ).join('');
+}
+
+// ── 7. FARM WORKSPACE JSON BACKUP & RESTORE ──────────────────────────────────
+function exportFarmBackupJson() {
+  const payload = {
+    app: 'AgriCloud',
+    exportedAt: new Date().toISOString(),
+    farmId: SESSION.farmId || 'AC-KL-2847',
+    storage: {
+      agri_crop_ledger: loadLedger(),
+      agri_ai_history: AI_STATE.history || [],
+      agri_lang: window.getAgriLang ? window.getAgriLang() : 'en',
+      agri_theme: localStorage.getItem(THEME_KEY) || 'light'
+    }
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `agricloud-farm-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('💾 Farm JSON backup exported');
+}
+
+function importFarmBackupJson(event) {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || '{}'));
+      const store = data && data.storage ? data.storage : data;
+      if (!store || typeof store !== 'object') throw new Error('Invalid backup');
+      if (Array.isArray(store.agri_crop_ledger)) {
+        saveLedger(store.agri_crop_ledger);
+        renderLedger();
+      }
+      if (Array.isArray(store.agri_ai_history)) {
+        localStorage.setItem(AI_HISTORY_KEY, JSON.stringify(store.agri_ai_history.slice(-20)));
+        if (typeof restoreAIHistory === 'function') restoreAIHistory();
+      }
+      if (typeof store.agri_theme === 'string') {
+        localStorage.setItem(THEME_KEY, store.agri_theme);
+        applyTheme(store.agri_theme);
+      }
+      if (typeof store.agri_lang === 'string' && window.setAgriLang) {
+        window.setAgriLang(store.agri_lang);
+      }
+      showToast('♻️ Farm backup restored cleanly');
+    } catch (e) {
+      showToast('⚠ Invalid farm backup JSON file', 'warn');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+window.addEventListener('agri:langchange', () => {
+  renderNetworkStatus();
+  const ai_gr = document.getElementById('ai-greeting');
+  if (ai_gr && (!AI_STATE.history || AI_STATE.history.length === 0)) {
+    ai_gr.textContent = getLocalizedAiGreeting();
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderNetworkStatus();
+  initLeafCanvasPlaceholder();
+  calculateFertilizerPlan();
+  renderLedger();
+  renderCropCalendar();
+});
 </script>
 </body>
 </html>

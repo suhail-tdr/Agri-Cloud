@@ -794,6 +794,72 @@
   }
 
   .ip-addr { color: var(--green); }
+  .ip-item.blocked {
+    border-left: 2px solid var(--red);
+    background: rgba(255,51,85,0.06);
+    padding-left: 0.4rem;
+  }
+  .ip-item.blocked .ip-addr { color: #ff8096; }
+  .ip-blocked-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 5px;
+    font-size: 0.5rem;
+    letter-spacing: 1px;
+    border: 1px solid rgba(255,51,85,0.45);
+    background: rgba(255,51,85,0.14);
+    color: #ff6b85;
+  }
+  .ip-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+  .ip-block-btn {
+    background: rgba(255,51,85,0.08);
+    border: 1px solid rgba(255,51,85,0.3);
+    color: #ff8da1;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.52rem;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .ip-block-btn:hover { background: rgba(255,51,85,0.2); border-color: var(--red); color: #fff; }
+  .ip-block-btn.is-blocked { background: rgba(0,255,106,0.08); border-color: rgba(0,255,106,0.3); color: var(--green); }
+  .ip-block-btn.is-blocked:hover { background: rgba(0,255,106,0.18); color: #fff; }
+  .fw-drawer {
+    display: none;
+    border-top: 1px solid rgba(0,255,106,0.14);
+    padding: 0.75rem 1.25rem;
+    background: rgba(2,12,6,0.72);
+  }
+  .fw-drawer.open { display: block; }
+  .fw-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.55rem;
+  }
+  .fw-tabs { display: inline-flex; gap: 4px; }
+  .fw-rules-pre {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(0,255,106,0.16);
+    color: #a8ffc5;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.58rem;
+    line-height: 1.5;
+    max-height: 140px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
   .ip-count {
     background: rgba(0,255,106,0.1);
     border: 1px solid rgba(0,255,106,0.2);
@@ -817,8 +883,35 @@
   }
 
   .ctrl-btn:hover { border-color: var(--green); color: #e8fff0; background: rgba(0,255,106,0.12); transform: translateY(-1px); }
+  .ctrl-btn.active-guard { border-color: var(--green); background: rgba(0,255,106,0.16); color: var(--green); }
   .ctrl-btn.danger { border-color: rgba(255,51,85,0.3); color: rgba(255,51,85,0.6); }
   .ctrl-btn.danger:hover { border-color: var(--red); color: #ffe8ed; background: rgba(255,51,85,0.12); }
+
+  /* MITRE ATT&CK chips & badges */
+  .mitre-bar {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    padding: 0.5rem 1.25rem;
+    border-bottom: 1px solid rgba(0,255,106,0.08);
+    background: rgba(0,18,7,0.45);
+    font-family: 'Share Tech Mono', monospace; font-size: 0.54rem;
+  }
+  .mitre-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 3px;
+    border: 1px solid rgba(0,255,106,0.2); background: rgba(0,255,106,0.06);
+    color: var(--text-dim); cursor: pointer;
+  }
+  .mitre-chip strong { color: var(--green); }
+  .mitre-chip:hover { border-color: var(--green); color: #e8fff0; }
+  .mitre-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-family: 'Share Tech Mono', monospace; font-size: 0.54rem;
+    letter-spacing: 0.5px; white-space: nowrap;
+  }
+  .mitre-crit { background: rgba(255,51,85,0.14); border: 1px solid rgba(255,51,85,0.38); color: #ff7b93; }
+  .mitre-warn { background: rgba(255,180,0,0.12); border: 1px solid rgba(255,180,0,0.38); color: #ffd166; }
+  .mitre-info { background: rgba(0,207,255,0.1); border: 1px solid rgba(0,207,255,0.3); color: #7ce8ff; }
+  .mitre-ok { background: rgba(0,255,106,0.1); border: 1px solid rgba(0,255,106,0.3); color: var(--green); }
 
   /* Empty state */
   .empty {

@@ -8,17 +8,17 @@ Valid logins open role-specific farmer or infrastructure dashboards, while brute
 
 ## Features
 
-- **Public Smart-Farm Portal (`index.html`)**: Animated hero with rice-paddy horizon silhouettes, interactive crop monitor, `°C`/`°F` 5-day weather forecast, searchable commodity price table with rising/falling filters, interactive **Farm ROI & Water Savings Estimator** with Starter/Pro/Enterprise plans, FAQ, and plan-aware trial registration synced to `localStorage`.
+- **Public Smart-Farm Portal (`index.html`)**: Animated hero with rice-paddy horizon silhouettes, PWA offline cache (`sw.js` + `manifest.json`), live `navigator.onLine` **Online Sync / Offline Cache** indicator (`#idx-net-pill`), interactive crop monitor, `°C`/`°F` 5-day weather forecast, searchable commodity price table with rising/falling filters, interactive **Farm ROI & Water Savings Estimator** with Starter/Pro/Enterprise plans, FAQ, and plan-aware trial registration synced to `localStorage`.
 - **Role-Based Authentication & Trap Router (`login.html`)**: Animated terraced rice paddy field canvas (with night-mode fireflies synced to `agri_theme`), Show/Hide Access Key toggle, Caps Lock indicator, `KEEP SESSION ACTIVE`, inline key help, collapsible quick demo/trap helper, 3-dot persistent lockout (`hp_blocked_until`), instant SQLi detection, and username or Farm ID login.
-- **Authorized Farmer Dashboard (`farm-details.html`)**: Live IoT sensor telemetry, interactive **NDVI Map — Full Farm**, dynamic 5-day weather forecast, soil N-P-K reports, irrigation zone scheduler, crop & disease scanner, market ticker, upgraded **AI Farm Advisor** chatbot (reading live sensor/NDVI/inventory data with inline drip/map actions, confidence badges & PDF transcript export), RBAC permission checks (`Irrigation Control`, `Export Reports`), and Settings password updates saved to `agri_custom_users`.
-- **Multi-Language Support (`js/i18n.js`)**: Shared **English (`en`)**, **Malayalam (`ml` · മലയാളം)**, and **Hindi (`hi` · हिन्दी)** selector synced across `index.html`, `login.html`, and `farm-details.html` via `agri_lang`.
+- **Authorized Farmer Dashboard (`farm-details.html`)**: Live IoT sensor telemetry, **Online Sync / Offline Cache** pill (`#net-status-pill`), interactive **NDVI Map — Full Farm**, dynamic 5-day weather forecast, soil N-P-K reports + **Fertilizer Dosage & Stock-Gap Calculator** synced to live inventory, irrigation zone scheduler, crop status + **Seasonal Expense & Net Profit Ledger (`agri_crop_ledger`)** with **Season Summary PDF** + **Seasonal Crop Calendar**, **Client-Side Leaf Image Disease Scanner** (photo upload + sample presets with RGB chlorophyll/lesion analysis & 1-click AI follow-up), market ticker, multilingual **AI Farm Advisor** chatbot (with **🎤 Voice Ask** & **🔊 Read Reply** speech synthesis, live sensor/NDVI/inventory telemetry, inline drip/map actions, confidence badges & PDF transcript export), **Workspace JSON Backup & Restore**, RBAC permission checks (`Irrigation Control`, `Export Reports`), and Settings password updates saved to `agri_custom_users`.
+- **Multi-Language Support (`js/i18n.js`)**: Shared **English (`en`)**, **Malayalam (`ml` · മലയാളം)**, and **Hindi (`hi` · हिन्दी)** selector synced across `index.html`, `login.html`, and `farm-details.html` via `agri_lang`, including section headings, calculator/scanner/ledger/calendar/voice controls, offline sync indicator, and localized AI Advisor greetings & farm summaries.
 - **Interactive NDVI & IP Threat Maps (100% Self-Contained SVG)**:
   - **NDVI Map (`farm-details.html`)**: Organic field parcels with multi-stop NDVI/NDWI/stress heatmaps, crop-row textures, animated irrigation canal, toggleable live sensor pins (`ON`/`OFF`), HUD zoom/pan (`−`, `100%`, `+`, `⚠ Stress`, `↺`), `🔍 Focus Plot`, and `💧 Schedule Drip`.
   - **IP Threat Map (`honeypot_dashboard.html`)**: Detailed world coastlines, attack arcs, animated radar sweep around `AGRI-CLUSTER-07`, `GLOBAL` / `INDIA/ASIA` presets, zoom/pan controls (`−`, `1.0×`, `+`, `↺`), clickable country-origin filter pills, node tooltips, and an **Offline Geo Only** (`hp_offline_geo`) privacy toggle.
-- **Server Telemetry & User Access Console (`server-data.html`)**: 12-section operations view covering system metrics, TimescaleDB tables, LoRaWAN nodes, raw sensor data, API logs, data pipeline, security/access control (merged browser + Python honeypot logs), backups, runtime config, and a **Registrations & Add New User / Permissions** manager (`Owner`, `Operator`, `Viewer`, `Admin`, `Root` presets) with 1-click lead approval.
+- **Server Telemetry & User Access Console (`server-data.html`)**: 12-section operations view covering system metrics, TimescaleDB tables, LoRaWAN nodes, raw sensor data, API logs, data pipeline, security/access control (merged browser + Python honeypot logs), **JSON Workspace State Backup & Restore**, runtime config, and a **Registrations & Add New User / Permissions** manager (`Owner`, `Operator`, `Viewer`, `Admin`, `Root` presets) with 1-click lead approval.
 - **Deceptive Honeypot Cluster (`fake-page.html`)**: Realistic decoy `AGRI-CLUSTER-07` admin console featuring fake DB tables, canary API keys, access logs, SSH keys, IoT nodes, and an interactive Web Terminal that logs copies, clicks, and `terminal` shell commands locally (`fp_fake_logs`) and relays high-signal decoy events to `honeypot.py`.
-- **SOC Connection Dashboard (`honeypot_dashboard.html`) & Activity Monitor (`honeypot_monitoring.html`)**: Real-time `storage`-synced feeds, log search & event/command filtering, `PAUSE / RESUME FEED`, clickable `SOURCE IP` map focus, Threat Level gauge, browser fingerprinting, suspicion scoring (`0–100`), EmailJS alert config, simulated attack/trap generators, and forensic **`EXPORT JSON`** incident bundles.
-- **All-in-One Python Honeypot & Web Server (`honeypot.py`)**: Multi-threaded TCP trap on port `8888`, secondary IoT MQTT decoy listener on port `1883`, static web portal server + JSON API (`/api/logs`, `/api/log`, `/api/clear`) on `http://127.0.0.1:8889`, and persistent logging to `honeypot_log.txt`.
+- **SOC Connection Dashboard (`honeypot_dashboard.html`) & Activity Monitor (`honeypot_monitoring.html`)**: Real-time `storage`-synced feeds, log search & event/command filtering, **MITRE ATT&CK** technique tagging (`T1190`, `T1110`, `T1078`, `T1087`, `T1595`) with clickable filter pills, `PAUSE / RESUME FEED`, clickable `SOURCE IP` map focus, persistent **IP Blocklist & Auto-Block Thresholds (`hp_blocked_ips`, `hp_auto_block`)** with **Firewall Rule Exporter** (`ufw`, `iptables`, `nginx deny`), Threat Level gauge, browser fingerprinting, suspicion scoring (`0–100`), EmailJS alert config, simulated attack/trap generators, and forensic **`EXPORT JSON`** incident bundles.
+- **All-in-One Python Honeypot & Web Server (`honeypot.py`)**: Multi-threaded TCP trap on port `8888`, secondary IoT MQTT decoy listener on port `1883`, static web portal server + JSON API (`/api/logs`, `/api/log`, `/api/clear`) + fake HTTP canary endpoints (`/.env`, `/wp-login.php`, `/phpmyadmin`, `/api/v1/secrets`) on `http://127.0.0.1:8889`, and persistent logging to `honeypot_log.txt`.
 - **CSV, Print & Direct PDF Exports (`js/pdf-print.js`)**: Shared offline report engine (`printPdfReport` and `downloadPdfReport`) available across `honeypot_dashboard.html`, `honeypot_monitoring.html`, `farm-details.html`, and `server-data.html` (respecting active table/feed filters).
 
 ---
@@ -55,8 +55,12 @@ Agri-Cloud/
 │   ├── i18n.js                Shared English / Malayalam / Hindi translation switcher (`agri_lang`)
 │   ├── honeypot.js            Client-side telemetry tracker posting to local port 8889 & localStorage
 │   ├── icons.js               Lucide SVG icon mapper
-│   └── pdf-print.js           Print-dialog PDF & standalone downloadable PDF generator
+│   ├── pdf-print.js           Print-dialog PDF & standalone downloadable PDF generator
+│   └── pwa.js                 Service Worker registration for offline PWA shell caching
 │
+├── sw.js                      Service Worker caching app shell HTML/CSS/JS/SVG for offline reloads
+├── manifest.json              PWA web app manifest for mobile/desktop installation
+├── icon.svg                   AgriCloud vector app & favicon icon
 ├── docs/                      Supporting architecture & design documents (HLD / LLD PDFs)
 ├── README.md                  Project documentation (this file)
 └── README.old.md              Archived initial README
@@ -134,7 +138,8 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 
 ### `honeypot_dashboard.html` — SOC Threat Intelligence
 - Tracks total visits, login attempts, denied/quarantined sessions, unique IPs, and live decoy trap counts (`fp_fake_logs`).
-- Filters connection logs by search query or event type (`ALL`, `DENIED`, `SQLi`, `ATTEMPT`, `VISIT`); clicking any row's `SOURCE IP` focuses that attacker on the **IP Threat Map**.
+- Filters connection logs by search query, MITRE ATT&CK technique pill (`T1190`, `T1110`, `T1078`, `T1087`, `T1595`), or event type (`ALL`, `DENIED`, `SQLi`, `ATTEMPT`, `VISIT`); clicking any row's `SOURCE IP` focuses that attacker on the **IP Threat Map**.
+- Includes **BLOCK / UNBLOCK** per IP (`hp_blocked_ips`), an **AUTO-BLOCK** threshold toggle (`hp_auto_block`, auto-blocking SQLi or 3+ denials/traps), red dashed rings on blocked map nodes, and a **FIREWALL RULES** drawer to copy or export `UFW`, `IPTABLES`, or `NGINX` deny scripts.
 - Includes an **Offline Geo** toggle (`GEO: AUTO` / `GEO: OFFLINE`) for air-gapped demos without external `ipwho.is` lookups.
 - Supports **EXPORT CSV**, **EXPORT JSON** (full forensic incident bundle), **PRINT PDF**, **DOWNLOAD PDF**, **SIM ATTACK**, and **CLEAR**, plus instant cross-tab `storage` sync.
 
@@ -144,11 +149,14 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 
 ### `farm-details.html` — Farmer Operations, NDVI Map & AI Advisor
 - **NDVI Map — Full Farm**: Switch between **NDVI Health**, **NDWI Moisture**, and **Stress Alerts** across Today / `-7 Days` / `-14 Days` satellite passes; toggle live **Sensors** (`ON`/`OFF`); zoom/pan or click **`⚠ Stress`** / **`🔍 Focus Plot`**; and trigger **`💧 Schedule Drip`** for stressed plots.
-- **AI Farm Advisor (`#sec-ai`)**: Answers field, NDVI/NDWI, live inventory, irrigation, pest, weather, and mandi questions using real-time DOM telemetry (`SAT_FIELDS`, `#inv-tbody`), maintains follow-up field context, displays confidence badges and 1-click inline action buttons (`Trigger Drip`, `Open on NDVI Map`), persists history in `agri_ai_history`, and exports transcripts as PDF.
-- Enforces assigned role permissions (`Irrigation Control`, `Export Reports`), syncs dark mode (`agri_theme`) and language (`agri_lang`) across pages, updates user passwords in `agri_custom_users`, and generates PDF reports.
+- **Client-Side Leaf Image Disease Scanner (`#sec-pest`)**: Upload a leaf image or pick a preset leaf sample (`Sigatoka`, `Blast`, `Healthy`) to compute chlorophyll vs chlorotic/necrotic lesion pixel ratios on canvas, record findings in Activity Logs, and launch a 1-click **"Ask AI Treatment"** prompt.
+- **Fertilizer Dosage & Stock-Gap Calculator (`#sec-soil`)**: Computes plot Urea, MOP Potash, and NPK requirements by crop & area (`ha`) against live **Inventory** quantities (`#inv-tbody`) to highlight exact order shortfalls.
+- **Seasonal Expense & Net Profit Ledger & Crop Calendar (`#sec-crops`)**: Persists input expenses in `agri_crop_ledger`, updates projected seasonal net margin dynamically, generates a **Season Summary PDF**, and renders a 12-month **Seasonal Crop Calendar**.
+- **AI Farm Advisor (`#sec-ai`)**: Answers field, NDVI/NDWI, live inventory, irrigation, pest, weather, and mandi questions using real-time DOM telemetry (`SAT_FIELDS`, `#inv-tbody`), renders localized greetings & farm summaries (`en`/`ml`/`hi`), supports **🎤 Voice Ask** & **🔊 Read Reply**, maintains follow-up field context, displays confidence badges and 1-click inline action buttons (`Trigger Drip`, `Open on NDVI Map`), persists history in `agri_ai_history`, and exports transcripts as PDF.
+- **Settings & Offline PWA (`#sec-settings`)**: Live `navigator.onLine` **Online Sync / Offline Cache** pill (`#net-status-pill`), offline PWA caching (`sw.js`), JSON **Workspace Backup & Restore**, assigned role permissions (`Irrigation Control`, `Export Reports`), dynamic season calculation (`Kharif`, `Rabi`, `Zaid`), dark mode (`agri_theme`), language (`agri_lang`), and user password updates in `agri_custom_users`.
 
 ### `server-data.html` — Server Telemetry & User Provisioning
-- Inspects mock infrastructure services, PostgreSQL/TimescaleDB stats, LoRaWAN sensor nodes, raw telemetry tables, API/system logs, backups, and server configuration.
+- Inspects mock infrastructure services, PostgreSQL/TimescaleDB stats, LoRaWAN sensor nodes, raw telemetry tables, API/system logs, backups (with **Export / Restore State JSON**), and server configuration.
 - Merges browser honeypot events with live `honeypot.py` TCP/web probe logs under **Access Control** with Print/Download PDF reports.
 - Provides an **Add New User & Permissions** builder, 1-click approval from `index.html` trial registrations, and CSV/PDF directory exports.
 
@@ -156,7 +164,7 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 
 ## Browser Storage (`localStorage` & `sessionStorage`)
 
-Client-side state and logs remain local to the browser (`honeypot_logs`, `fp_fake_logs`, `agri_page_telemetry`, `hp_denied`, `hp_blocked_until`, `hp_offline_geo`, `agri_registrations`, `agri_custom_users`, `agri_remember_user`, `agri_session`, `agri_ai_history`, `agri_lang`, and `agri_theme`). Clear site data in your browser or use the dashboard **CLEAR** controls to reset demo state.
+Client-side state and logs remain local to the browser (`honeypot_logs`, `hp_blocked_ips`, `hp_auto_block`, `fp_fake_logs`, `agri_page_telemetry`, `hp_denied`, `hp_blocked_until`, `hp_offline_geo`, `agri_registrations`, `agri_custom_users`, `agri_remember_user`, `agri_session`, `agri_ai_history`, `agri_crop_ledger`, `agri_lang`, and `agri_theme`). Clear site data in your browser or use the dashboard **CLEAR** controls to reset demo state.
 
 ---
 

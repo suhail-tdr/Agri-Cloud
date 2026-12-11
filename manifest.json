@@ -1,0 +1,18 @@
+{
+  "name": "AgriCloud Smart Farm",
+  "short_name": "AgriCloud",
+  "description": "Smart farming dashboard, offline field cache, NDVI maps, and IoT operations.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09150d",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

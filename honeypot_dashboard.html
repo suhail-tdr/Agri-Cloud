@@ -105,18 +105,20 @@
           </div>
           <span class="log-filter-count" id="log-filter-count">0 / 0</span>
         </div>
+        <div class="mitre-bar" id="mitre-bar"><span style="color:var(--text-dim)">MITRE ATT&amp;CK: AWAITING TELEMETRY</span></div>
         <div class="log-scroll">
           <table class="log-table">
             <thead><tr>
               <th>#</th>
               <th>TIMESTAMP</th>
               <th>EVENT</th>
+              <th>MITRE</th>
               <th>OPERATOR ID</th>
               <th>SOURCE IP</th>
               <th>STATUS</th>
             </tr></thead>
             <tbody id="log-body">
-              <tr><td colspan="6" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>
+              <tr><td colspan="7" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>
             </tbody>
           </table>
         </div>
@@ -194,9 +196,29 @@
 
       <!-- Top IPs -->
       <div class="panel">
-        <div class="panel-head"><span>TOP SOURCE IPs</span></div>
+        <div class="panel-head">
+          <span>TOP SOURCE IPs <span id="ip-block-count" style="color:var(--red);margin-left:6px;font-size:0.58rem"></span></span>
+          <div style="display:inline-flex;gap:0.35rem;flex-wrap:wrap">
+            <button class="ctrl-btn active-guard" type="button" onclick="toggleAutoBlock()" id="autoblock-btn" title="Auto-block IPs on SQLi or 3+ denied/trap hits" style="padding:0.25rem 0.6rem;font-size:0.54rem">AUTO-BLOCK: ON</button>
+            <button class="ctrl-btn" type="button" onclick="toggleFirewallBox()" id="fw-toggle-btn" style="padding:0.25rem 0.6rem;font-size:0.54rem">FIREWALL RULES</button>
+          </div>
+        </div>
         <div class="panel-body panel-body-tight" id="ip-list">
           <div class="empty">AWAITING DATA</div>
+        </div>
+        <div class="fw-drawer" id="fw-drawer">
+          <div class="fw-toolbar">
+            <div class="fw-tabs">
+              <button class="map-ctrl-btn active" type="button" data-fw-fmt="ufw" onclick="setFirewallFormat('ufw')">UFW</button>
+              <button class="map-ctrl-btn" type="button" data-fw-fmt="iptables" onclick="setFirewallFormat('iptables')">IPTABLES</button>
+              <button class="map-ctrl-btn" type="button" data-fw-fmt="nginx" onclick="setFirewallFormat('nginx')">NGINX</button>
+            </div>
+            <div class="fw-tabs">
+              <button class="ctrl-btn" type="button" onclick="copyFirewallRules()" style="padding:0.22rem 0.55rem;font-size:0.52rem">COPY</button>
+              <button class="ctrl-btn" type="button" onclick="downloadFirewallScript()" style="padding:0.22rem 0.55rem;font-size:0.52rem">EXPORT .SH</button>
+            </div>
+          </div>
+          <pre class="fw-rules-pre" id="fw-rules-code"></pre>
         </div>
       </div>
 
@@ -222,6 +244,153 @@
   let rowCounter = 0;
   let logFilterType = 'ALL';
   let logSearchQuery = '';
+  const BLOCKED_IPS_KEY = 'hp_blocked_ips';
+  const AUTO_BLOCK_KEY = 'hp_auto_block';
+  let blockedIPs = loadBlockedIPs();
+  let autoBlockEnabled = localStorage.getItem(AUTO_BLOCK_KEY) !== '0';
+  let firewallFormat = 'ufw';
+
+  function updateAutoBlockBtn() {
+    const btn = document.getElementById('autoblock-btn');
+    if (!btn) return;
+    btn.textContent = autoBlockEnabled ? 'AUTO-BLOCK: ON' : 'AUTO-BLOCK: OFF';
+    btn.classList.toggle('active-guard', autoBlockEnabled);
+  }
+
+  function toggleAutoBlock() {
+    autoBlockEnabled = !autoBlockEnabled;
+    try { localStorage.setItem(AUTO_BLOCK_KEY, autoBlockEnabled ? '1' : '0'); } catch (e) {}
+    updateAutoBlockBtn();
+    if (autoBlockEnabled) {
+      let added = 0;
+      Object.entries(ipStats).forEach(([ip, stat]) => {
+        if ((stat.hasSql || (stat.deniedCount || 0) >= 3) && !blockedIPs.has(ip)) {
+          blockedIPs.add(ip);
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveBlockedIPs();
+        updateIPList();
+        updateMap();
+        renderFirewallDrawer();
+      }
+      showDashToast(`AUTO-BLOCK ENABLED${added ? ` (${added} IPs BLOCKED)` : ''}`, 'green');
+    } else {
+      showDashToast('AUTO-BLOCK DISABLED', 'amber');
+    }
+  }
+
+  function evaluateAutoBlock(ip, event) {
+    if (!autoBlockEnabled || !ip || !ipStats[ip]) return;
+    const stat = ipStats[ip];
+    const shouldBlock = event === 'SQL_INJECTION_DETECTED' || stat.hasSql || (stat.deniedCount || 0) >= 3;
+    if (shouldBlock && !blockedIPs.has(ip)) {
+      blockedIPs.add(ip);
+      saveBlockedIPs();
+      showDashToast(`AUTO-BLOCKED ${ip} (${event === 'SQL_INJECTION_DETECTED' ? 'SQLi DETECTED' : '3+ DENIALS'})`, 'red');
+    }
+  }
+
+  function loadBlockedIPs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BLOCKED_IPS_KEY) || '[]');
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function saveBlockedIPs() {
+    try {
+      localStorage.setItem(BLOCKED_IPS_KEY, JSON.stringify([...blockedIPs]));
+    } catch (e) {}
+  }
+
+  function buildFirewallText() {
+    const list = [...blockedIPs];
+    if (list.length === 0) {
+      return '# No blocked IPs yet. Click BLOCK on any top attacker IP above.';
+    }
+    if (firewallFormat === 'iptables') {
+      return list.map(ip => `sudo iptables -A INPUT -s ${ip} -j DROP`).join('\n');
+    }
+    if (firewallFormat === 'nginx') {
+      return list.map(ip => `deny ${ip};`).join('\n');
+    }
+    return list.map(ip => `sudo ufw insert 1 deny from ${ip} to any comment "AgriCloud SOC"`).join('\n');
+  }
+
+  function renderFirewallDrawer() {
+    const countEl = document.getElementById('ip-block-count');
+    if (countEl) {
+      countEl.textContent = blockedIPs.size > 0 ? `[${blockedIPs.size} BLOCKED]` : '';
+    }
+    const codeEl = document.getElementById('fw-rules-code');
+    if (codeEl) codeEl.textContent = buildFirewallText();
+    document.querySelectorAll('[data-fw-fmt]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.fwFmt === firewallFormat);
+    });
+  }
+
+  function toggleFirewallBox() {
+    const drawer = document.getElementById('fw-drawer');
+    if (!drawer) return;
+    drawer.classList.toggle('open');
+    renderFirewallDrawer();
+  }
+
+  function setFirewallFormat(fmt) {
+    firewallFormat = fmt;
+    renderFirewallDrawer();
+  }
+
+  function toggleBlockIP(ip) {
+    if (!ip) return;
+    if (blockedIPs.has(ip)) {
+      blockedIPs.delete(ip);
+      showDashToast(`UNBLOCKED ${ip}`, 'green');
+    } else {
+      blockedIPs.add(ip);
+      showDashToast(`BLOCKED ${ip} — RULE READY`, 'red');
+    }
+    saveBlockedIPs();
+    updateIPList();
+    updateMap();
+    renderFirewallDrawer();
+  }
+
+  async function copyFirewallRules() {
+    if (blockedIPs.size === 0) {
+      showDashToast('NO BLOCKED IPs TO COPY', 'amber');
+      return;
+    }
+    const text = buildFirewallText();
+    try {
+      await navigator.clipboard.writeText(text);
+      showDashToast(`COPIED ${firewallFormat.toUpperCase()} RULES (${blockedIPs.size} IPs)`, 'green');
+    } catch (e) {
+      showDashToast('COPY FAILED — USE EXPORT .SH', 'amber');
+    }
+  }
+
+  function downloadFirewallScript() {
+    if (blockedIPs.size === 0) {
+      showDashToast('NO BLOCKED IPs TO EXPORT', 'amber');
+      return;
+    }
+    const ext = firewallFormat === 'nginx' ? 'conf' : 'sh';
+    const header = firewallFormat === 'nginx'
+      ? '# Agri Cloud Honeypot — Blocked Attacker IPs\n'
+      : '#!/usr/bin/env bash\n# Agri Cloud Honeypot — SOC Firewall Block Rules\n';
+    const blob = new Blob([header + buildFirewallText() + '\n'], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `agricloud-blocklist-${firewallFormat}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showDashToast(`EXPORTED ${firewallFormat.toUpperCase()} BLOCKLIST (${blockedIPs.size} IPs)`, 'green');
+  }
 
   // ── IP GEO DATABASE & MAP ────────────────────────────────
   const MAP_W = 800;
@@ -657,6 +826,14 @@
         style: dimmed ? 'opacity:0.35;' : ''
       });
 
+      const isBlocked = blockedIPs.has(ip);
+      if (isBlocked) {
+        g.appendChild(createSvgEl('circle', {
+          cx: pos.x, cy: pos.y, r: radius + 5,
+          fill: 'none', stroke: '#ff3355', 'stroke-width': 1.3,
+          'stroke-dasharray': '2.5 2'
+        }));
+      }
       g.appendChild(createSvgEl('circle', {
         cx: pos.x, cy: pos.y, r: radius + 2,
         fill: 'none', stroke: color, 'stroke-width': 1.1,
@@ -712,12 +889,16 @@
 
     ipCounts[sourceIP] = (ipCounts[sourceIP] || 0) + 1;
     const prev = ipStats[sourceIP];
+    const isDeniedOrTrap = ['ACCESS_DENIED', 'HONEYPOT_REDIRECT', 'HONEYPOT_HIT', 'SQL_INJECTION_DETECTED'].includes(event);
     ipStats[sourceIP] = {
       count: ipCounts[sourceIP],
+      deniedCount: ((prev && prev.deniedCount) || 0) + (isDeniedOrTrap ? 1 : 0),
+      hasSql: Boolean((prev && prev.hasSql) || event === 'SQL_INJECTION_DETECTED'),
       lastEvent: event,
       lastUser: user || '—',
       geo: (prev && prev.geo) || resolveIPGeo(sourceIP)
     };
+    evaluateAutoBlock(sourceIP, event);
 
     renderTable();
     updateStats();
@@ -778,13 +959,52 @@
     renderTable();
   }
 
+  function classifyMitre(event) {
+    if (event === 'SQL_INJECTION_DETECTED') return { id: 'T1190', name: 'Exploit Public App', cls: 'mitre-crit' };
+    if (event === 'HONEYPOT_REDIRECT') return { id: 'T1110', name: 'Brute Force / Lockout', cls: 'mitre-crit' };
+    if (event === 'ACCESS_DENIED') return { id: 'T1078', name: 'Invalid Creds', cls: 'mitre-warn' };
+    if (event === 'HONEYPOT_HIT') return { id: 'T1087', name: 'Canary / Recon Trap', cls: 'mitre-warn' };
+    if (event === 'LOGIN_ATTEMPT') return { id: 'T1110.001', name: 'Password Guessing', cls: 'mitre-info' };
+    if (event === 'PAGE_VISIT') return { id: 'T1595', name: 'Active Scanning', cls: 'mitre-info' };
+    if (event === 'LOGIN_SUCCESS') return { id: 'T1078.004', name: 'Valid Session', cls: 'mitre-ok' };
+    return { id: 'T1592', name: 'Recon Telemetry', cls: 'mitre-info' };
+  }
+
+  function renderMitreSummary(activeLogs) {
+    const bar = document.getElementById('mitre-bar');
+    if (!bar) return;
+    if (!activeLogs.length) {
+      bar.innerHTML = '<span style="color:var(--text-dim)">MITRE ATT&amp;CK: AWAITING TELEMETRY</span>';
+      return;
+    }
+    const tally = {};
+    activeLogs.forEach(entry => {
+      const m = classifyMitre(entry.event);
+      if (!tally[m.id]) tally[m.id] = { id: m.id, name: m.name, count: 0 };
+      tally[m.id].count++;
+    });
+    bar.innerHTML = Object.values(tally)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5)
+      .map(m => `<button type="button" class="mitre-chip" onclick="filterByMitre('${escapeHtml(m.id)}')" title="Click to search ${escapeHtml(m.id)}"><strong>${escapeHtml(m.id)}</strong> ${escapeHtml(m.name)} (${m.count})</button>`)
+      .join('');
+  }
+
+  function filterByMitre(techId) {
+    const searchEl = document.getElementById('log-search');
+    const next = logSearchQuery === techId.toLowerCase() ? '' : techId;
+    if (searchEl) searchEl.value = next;
+    setLogSearch(next);
+  }
+
   function matchesLogFilter(entry) {
     if (logFilterType === 'DENIED' && !['ACCESS_DENIED', 'HONEYPOT_REDIRECT'].includes(entry.event)) return false;
     if (logFilterType === 'SQLi' && entry.event !== 'SQL_INJECTION_DETECTED') return false;
     if (logFilterType === 'ATTEMPT' && !['LOGIN_ATTEMPT', 'HONEYPOT_HIT'].includes(entry.event)) return false;
     if (logFilterType === 'VISIT' && entry.event !== 'PAGE_VISIT') return false;
     if (logSearchQuery) {
-      const hay = `${entry.ts} ${entry.event} ${entry.user} ${entry.ip}`.toLowerCase();
+      const mitre = classifyMitre(entry.event);
+      const hay = `${entry.ts} ${entry.event} ${entry.user} ${entry.ip} ${mitre.id} ${mitre.name}`.toLowerCase();
       if (!hay.includes(logSearchQuery)) return false;
     }
     return true;
@@ -795,23 +1015,26 @@
     const countEl = document.getElementById('log-filter-count');
     const filtered = logs.filter(matchesLogFilter);
     if (countEl) countEl.textContent = `${filtered.length} / ${logs.length}`;
+    renderMitreSummary(logs);
 
     if (logs.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>';
       return;
     }
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="empty">NO EVENTS MATCH CURRENT FILTER</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">NO EVENTS MATCH CURRENT FILTER</td></tr>';
       return;
     }
     tbody.innerHTML = filtered.slice(0, 50).map((e, i) => {
       const meta = getEventMeta(e.event);
+      const mitre = classifyMitre(e.event);
       const isSelectedIp = selectedIP && e.ip === selectedIP;
       const safeIp = escapeHtml(e.ip || '—');
       return `<tr class="${i === 0 ? 'new-entry' : ''}${isSelectedIp ? ' selected-ip-row' : ''}">
         <td style="color:var(--text-dim)">${e.id.toString().padStart(3,'0')}</td>
         <td style="color:var(--text-dim)">${escapeHtml(e.ts)}</td>
         <td>${meta.badge}</td>
+        <td><span class="mitre-badge ${mitre.cls}" title="${escapeHtml(mitre.name)}">${escapeHtml(mitre.id)}</span></td>
         <td>${escapeHtml(e.user)}</td>
         <td>${e.ip ? `<span class="log-row-ip" data-ip="${safeIp}" title="Click to focus IP on threat map">${safeIp}</span>` : '—'}</td>
         <td style="color:${meta.color}">${meta.status}</td>
@@ -836,10 +1059,11 @@
   function exportCsv() {
     const { hasFilter, activeLogs } = getExportLogs();
     const rows = [
-      ['ID', 'Timestamp', 'Event', 'Operator ID', 'Source IP', 'Status'],
+      ['ID', 'Timestamp', 'Event', 'MITRE ATT&CK', 'Operator ID', 'Source IP', 'Status'],
       ...activeLogs.map(entry => {
         const meta = getEventMeta(entry.event);
-        return [entry.id, entry.ts, entry.event, entry.user, entry.ip || '—', meta.status];
+        const mitre = classifyMitre(entry.event);
+        return [entry.id, entry.ts, entry.event, `${mitre.id} ${mitre.name}`, entry.user, entry.ip || '—', meta.status];
       }),
     ].map(row => row.map(csvEscape).join(',')).join('\r\n');
 
@@ -867,8 +1091,11 @@
         totalConnections: logs.length,
         exportedConnections: activeLogs.length,
         uniqueIps: Object.keys(ipStats).length,
+        blockedIpsCount: blockedIPs.size,
+        autoBlockEnabled,
         decoyTrapEvents: decoy.length
       },
+      blockedIps: [...blockedIPs],
       ipStats,
       connectionLogs: activeLogs,
       decoyTrapEvents: decoy
@@ -974,24 +1201,36 @@
     const sorted = Object.entries(ipCounts).sort((a,b) => b[1]-a[1]).slice(0,5);
     if (sorted.length === 0) {
       listEl.innerHTML = '<div class="empty">AWAITING DATA</div>';
+      renderFirewallDrawer();
       return;
     }
     listEl.innerHTML = sorted.map(([ip, count]) => {
       const geo = ipStats[ip]?.geo;
       const loc = geo ? `${geo.city}, ${geo.country}` : 'RESOLVING';
       const isSelected = selectedIP === ip ? ' selected' : '';
-      return `<div class="ip-item${isSelected}" data-ip="${escapeHtml(ip)}">
+      const isBlocked = blockedIPs.has(ip);
+      return `<div class="ip-item${isSelected}${isBlocked ? ' blocked' : ''}" data-ip="${escapeHtml(ip)}">
         <div class="ip-meta">
-          <span class="ip-addr">${escapeHtml(ip)}</span>
+          <span class="ip-addr">${escapeHtml(ip)}${isBlocked ? '<span class="ip-blocked-tag">BLOCKED</span>' : ''}</span>
           <span class="ip-geo">${escapeHtml(loc)}</span>
         </div>
-        <span class="ip-count">${count}</span>
+        <div class="ip-actions">
+          <button type="button" class="ip-block-btn${isBlocked ? ' is-blocked' : ''}" data-block-ip="${escapeHtml(ip)}">${isBlocked ? 'UNBLOCK' : 'BLOCK'}</button>
+          <span class="ip-count">${count}</span>
+        </div>
       </div>`;
     }).join('');
 
     listEl.querySelectorAll('.ip-item').forEach(item => {
       item.addEventListener('click', () => selectIP(item.dataset.ip));
     });
+    listEl.querySelectorAll('[data-block-ip]').forEach(btn => {
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        toggleBlockIP(btn.dataset.blockIp);
+      });
+    });
+    renderFirewallDrawer();
   }
 
   // ── POLL localStorage + honeypot.py JSON feed ────────────
@@ -1107,6 +1346,11 @@
   window.addEventListener('storage', ev => {
     if (ev.key === 'honeypot_logs') pollLogs();
     if (ev.key === 'fp_fake_logs') updateTrapSummary();
+    if (ev.key === BLOCKED_IPS_KEY) {
+      blockedIPs = loadBlockedIPs();
+      updateIPList();
+      updateMap();
+    }
     if (ev.key === 'hp_offline_geo') {
       offlineGeoMode = localStorage.getItem('hp_offline_geo') === '1';
       updateGeoModeBtn();
@@ -1114,7 +1358,9 @@
   });
 
   // ── INIT ─────────────────────────────────────────────────
+  updateAutoBlockBtn();
   updateGeoModeBtn();
+  renderFirewallDrawer();
   initMap();
   updateMap();
   pollLogs(); // Check existing logs immediately

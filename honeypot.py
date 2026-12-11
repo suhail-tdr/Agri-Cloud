@@ -22,6 +22,42 @@ MAX_MEMORY_LOGS = 500          # Max events kept in memory for JSON feed
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ALLOWED_WEB_EXTS = {".html", ".css", ".js", ".svg", ".png", ".jpg", ".ico", ".json"}
 
+CANARY_ROUTES = {
+    "/.env": (
+        200,
+        "text/plain; charset=utf-8",
+        "APP_NAME=AgriCloud-Cluster-07\nAPP_ENV=production\nDB_HOST=10.42.8.14\n"
+        "DB_USER=agri_replicator\nDB_PASS=TrapCanary#2026\nAWS_ACCESS_KEY_ID=AKIAIOSFODNN7CANARY07\n",
+    ),
+    "/wp-login.php": (
+        200,
+        "text/html; charset=utf-8",
+        "<!doctype html><html><head><title>Log In &lsaquo; AgriCloud Portal — WordPress</title></head>"
+        "<body style='font-family:sans-serif;background:#f0f0f1;padding:48px'><form method='post' action='/wp-login.php' "
+        "style='max-width:320px;margin:auto;background:#fff;padding:24px;border:1px solid #c3c4c7'>"
+        "<h3>AgriCloud Admin</h3><p><label>Username<br><input name='log' style='width:100%'></label></p>"
+        "<p><label>Password<br><input name='pwd' type='password' style='width:100%'></label></p>"
+        "<button type='submit'>Log In</button></form></body></html>",
+    ),
+    "/phpmyadmin": (
+        200,
+        "text/html; charset=utf-8",
+        "<!doctype html><html><head><title>phpMyAdmin · agri-db-prod</title></head>"
+        "<body style='font-family:sans-serif;background:#f5f5f5;padding:48px'><div style='max-width:360px;margin:auto;"
+        "background:#fff;padding:24px;border:1px solid #ccc'><h3>phpMyAdmin (agri_telemetry)</h3>"
+        "<p>Access logged by AGRI-CLUSTER-07.</p></div></body></html>",
+    ),
+    "/api/v1/secrets": (
+        403,
+        "application/json; charset=utf-8",
+        json.dumps({
+            "node": "AGRI-CLUSTER-07",
+            "status": "quarantined",
+            "error": "Unauthorized secret vault probe recorded",
+        }),
+    ),
+}
+
 
 # ─────────────────────────────────────────────
 #  IN-MEMORY LOG STORE (for live dashboard)
@@ -213,9 +249,24 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
+    def _serve_canary(self, path, method="GET"):
+        status_code, content_type, body_text = CANARY_ROUTES[path]
+        ua = self.headers.get("User-Agent", "unknown")
+        client_ip = self.client_address[0]
+        event_name = "LOGIN_ATTEMPT" if (method == "POST" and path == "/wp-login.php") else "HONEYPOT_HIT"
+        log_web_event(event_name, f"CANARY:{path}", client_ip, f"{method} {path} UA={ua}")
+        body = body_text.encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         path = self.path.split("?")[0]
-        if path == "/api/logs":
+        if path in CANARY_ROUTES:
+            self._serve_canary(path, "GET")
+        elif path == "/api/logs":
             with _log_lock:
                 snapshot = list(_recent_logs)
             self._send_json(200, {
@@ -230,6 +281,9 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
+        if path in CANARY_ROUTES:
+            self._serve_canary(path, "POST")
+            return
         if path == "/api/clear":
             with _log_lock:
                 _recent_logs.clear()

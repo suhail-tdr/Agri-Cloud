@@ -623,6 +623,8 @@
     <button class="btn btn-primary" onclick="triggerManualBackup()">▶ Run Manual Backup</button>
     <button class="btn btn-outline" onclick="showToast('♻️ Restore point selected — verify in staging first')">♻️ Restore from Backup</button>
     <button class="btn btn-outline" onclick="showToast('🧪 Integrity check passed: 6/6 SHA-256 checksums valid')">🧪 Verify Integrity</button>
+    <button class="btn btn-outline" onclick="exportWorkspaceBackupJson()">⬇ Export State JSON</button>
+    <label class="btn btn-outline" style="cursor:pointer;margin:0">⬆ Restore State JSON<input type="file" accept=".json,application/json" onchange="importWorkspaceBackupJson(event)" style="display:none"></label>
   </div>
 </div>
 
@@ -1202,6 +1204,52 @@ function triggerManualBackup() {
     wrap.prepend(row);
   }
   showToast("💾 Manual backup completed → s3://agri-cloud-kl");
+}
+
+function exportWorkspaceBackupJson() {
+  const keys = ["agri_custom_users", "agri_registrations", "agri_crop_ledger", "honeypot_logs", "hp_blocked_ips", "agri_server_config"];
+  const storage = {};
+  keys.forEach((k) => {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw !== null) storage[k] = JSON.parse(raw);
+    } catch (e) {}
+  });
+  const blob = new Blob([JSON.stringify({ app: "AgriCloud-ServerOps", exportedAt: new Date().toISOString(), storage }, null, 2)], { type: "application/json;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `agricloud-workspace-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("💾 Workspace JSON backup exported");
+}
+
+function importWorkspaceBackupJson(ev) {
+  const file = ev?.target?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || "{}"));
+      const store = parsed && parsed.storage ? parsed.storage : parsed;
+      const allowed = ["agri_custom_users", "agri_registrations", "agri_crop_ledger", "honeypot_logs", "hp_blocked_ips", "agri_server_config"];
+      let restored = 0;
+      allowed.forEach((k) => {
+        if (store[k] !== undefined) {
+          localStorage.setItem(k, JSON.stringify(store[k]));
+          restored++;
+        }
+      });
+      if (!restored) throw new Error("No recognized keys");
+      if (typeof renderRegTable === "function") renderRegTable();
+      if (typeof renderAdminUsers === "function") renderAdminUsers();
+      showToast(`♻️ Restored ${restored} workspace datasets`);
+    } catch (e) {
+      showToast("⚠️ Invalid workspace JSON backup", "warn");
+    }
+    ev.target.value = "";
+  };
+  reader.readAsText(file);
 }
 
 const SERVER_CFG_KEY = "agri_server_config";
