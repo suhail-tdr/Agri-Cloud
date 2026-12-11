@@ -374,6 +374,17 @@ html { scroll-behavior: smooth; }
 }
 .register-select option { color:#1a2e1d; background:white; }
 
+/* ── HERO RICE PADDY HORIZON ─────────────────────────── */
+.hero-rice-bg {
+  position:absolute; left:0; right:0; bottom:-2px; width:100%; height:130px;
+  pointer-events:none; opacity:0.5;
+}
+.hero-rice-wave { animation: riceWave 9s ease-in-out infinite alternate; transform-origin: bottom center; }
+@keyframes riceWave {
+  0% { transform: scaleY(1) translateX(0); }
+  100% { transform: scaleY(1.06) translateX(-14px); }
+}
+
 @media (max-width:900px) {
   .roi-grid, .plans-grid { grid-template-columns:1fr; }
 }

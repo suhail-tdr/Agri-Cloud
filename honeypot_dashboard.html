@@ -86,6 +86,7 @@
         <span>▶ LIVE CONNECTION LOG</span>
         <div class="panel-actions">
           <button class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
+          <button class="ctrl-btn" onclick="exportIncidentBundle()">EXPORT JSON</button>
           <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
           <button class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
           <button class="ctrl-btn" onclick="simulateAttack()">SIM ATTACK</button>
@@ -852,6 +853,37 @@
     link.remove();
     URL.revokeObjectURL(url);
     showDashToast(hasFilter ? `CSV EXPORTED (FILTERED: ${activeLogs.length} / ${logs.length})` : `CSV EXPORTED (${logs.length} EVENTS)`);
+  }
+
+  function exportIncidentBundle() {
+    const { activeLogs } = getExportLogs();
+    let decoy = [];
+    try { decoy = JSON.parse(localStorage.getItem('fp_fake_logs') || '[]'); } catch {}
+    const bundle = {
+      exportedAt: new Date().toISOString(),
+      node: HOME_NODE,
+      threatLevel: document.getElementById('threat-label')?.textContent || 'MONITORING',
+      summary: {
+        totalConnections: logs.length,
+        exportedConnections: activeLogs.length,
+        uniqueIps: Object.keys(ipStats).length,
+        decoyTrapEvents: decoy.length
+      },
+      ipStats,
+      connectionLogs: activeLogs,
+      decoyTrapEvents: decoy
+    };
+    const jsonText = JSON.stringify(bundle, null, 2);
+    const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `agricloud-incident-bundle-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showDashToast(`INCIDENT BUNDLE EXPORTED (${activeLogs.length} LOGS + ${decoy.length} DECOY)`);
   }
 
   function buildDashboardPdfOptions() {

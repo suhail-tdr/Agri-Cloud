@@ -545,6 +545,21 @@
   }
   .status-home:hover { opacity: 1; background: rgba(90,158,47,0.12); }
 
+  .lang-select {
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(90,158,47,0.35);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    padding: 2px 7px;
+    border-radius: 3px;
+    cursor: pointer;
+    outline: none;
+  }
+  .lang-select option { background: #fffcf0; color: #2d1a08; }
+  body.dark-mode .lang-select { background: rgba(0,30,10,0.7); border-color: rgba(0,255,106,0.3); color: #a0ffb8; }
+  body.dark-mode .lang-select option { background: #08180d; color: #a0ffb8; }
+
   /* ── PASSWORD TOGGLE & CAPS LOCK ────────────────── */
   .pass-wrap { position: relative; display: flex; align-items: center; }
   .pass-wrap .field-input { padding-right: 3.1rem; }

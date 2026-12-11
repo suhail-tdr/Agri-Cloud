@@ -37,9 +37,11 @@ def verify_http_feed(host="127.0.0.1", port=8889):
             post_data = json.loads(post_resp.read().decode("utf-8"))
         with urllib.request.urlopen(f"{base_url}/api/logs", timeout=5) as get_resp:
             get_data = json.loads(get_resp.read().decode("utf-8"))
+        with urllib.request.urlopen(f"{base_url}/index.html", timeout=5) as web_resp:
+            web_status = web_resp.status
         print(
             f"[+] JSON Feed API OK ({base_url}) — POST id={post_data.get('entry', {}).get('id')}, "
-            f"total buffered logs={get_data.get('count', 0)}"
+            f"total buffered logs={get_data.get('count', 0)}, static portal HTTP {web_status}"
         )
     except urllib.error.URLError as e:
         print(f"[!] JSON Feed API check failed ({base_url}): {e}")

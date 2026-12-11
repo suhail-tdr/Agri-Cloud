@@ -874,7 +874,7 @@ function runTerminalCommand(ev) {
   }
 
   hpLog(`Executed terminal command in Live Terminal: "${cmd.slice(0, 80)}"`, {
-    event: 'click',
+    event: 'terminal',
     section: 'Live Terminal',
     command: cmd.slice(0, 120)
   });
@@ -963,6 +963,19 @@ function hpLog(activity, extra) {
     if (existing.length > MAX_LOGS) existing.length = MAX_LOGS;
     localStorage.setItem(HP_KEY, JSON.stringify(existing));
   } catch (e) {}
+
+  if (location.protocol !== 'file:' && ['visit', 'copy', 'terminal', 'print', 'section', 'exit'].includes(entry.type)) {
+    fetch('http://127.0.0.1:8889/api/log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event: `DECOY_${String(entry.type).toUpperCase()}`,
+        user: entry.user || 'trap',
+        activity: entry.activity
+      }),
+      keepalive: true
+    }).catch(() => {});
+  }
 }
 
 /* ── EVENT: PAGE VISIT ───────────────────────────────────── */

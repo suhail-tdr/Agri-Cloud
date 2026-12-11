@@ -43,7 +43,7 @@
     <div class="dash-user">
       <div class="dash-avatar">AA</div>
       <div class="dash-user-info"><div class="dash-user-name">agri@admin</div><div class="dash-user-role">System Admin · Root</div></div>
-      <button class="dash-logout" onclick="location.href='login.html'" title="Logout">⏻</button>
+      <button class="dash-logout" onclick="sessionStorage.removeItem('agri_session');location.href='login.html'" title="Logout">⏻</button>
     </div>
   </div>
 </aside>
@@ -1629,8 +1629,20 @@ function approveRegistrationToForm(idx) {
   document.getElementById("nu-phone").value = r.phone || "";
   document.getElementById("nu-district").value = r.location || "";
   generateUserKey();
-  applyRolePreset("Owner");
-  document.getElementById("nu-plan").value = "Trial";
+  const regPlan = String(r.plan || "Trial");
+  if (/enterprise/i.test(regPlan)) {
+    document.getElementById("nu-role").value = "Owner";
+    applyRolePreset("Owner");
+    document.getElementById("nu-plan").value = "Enterprise";
+  } else if (/pro/i.test(regPlan)) {
+    document.getElementById("nu-role").value = "Owner";
+    applyRolePreset("Owner");
+    document.getElementById("nu-plan").value = "Pro";
+  } else {
+    document.getElementById("nu-role").value = "Operator";
+    applyRolePreset("Operator");
+    document.getElementById("nu-plan").value = "Trial";
+  }
   document.getElementById("user-provision-form").scrollIntoView({ behavior: "smooth", block: "start" });
   showToast(`📝 Pre-filled provisioning form for ${r.name || "signup"}`);
 }

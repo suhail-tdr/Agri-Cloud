@@ -4,6 +4,8 @@ import threading    # For handling multiple connections at once
 import os           # For file path operations
 import json         # For HTTP JSON feed to dashboard
 import re           # For parsing existing log file lines
+import mimetypes    # For static web asset MIME types
+from urllib.parse import unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
@@ -12,10 +14,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 # ─────────────────────────────────────────────
 HOST = "0.0.0.0"               # Listen on ALL network interfaces
 PORT = 8888                    # Honeypot port (simulating Agri-IoT portal)
-HTTP_HOST = "127.0.0.1"        # Local dashboard JSON API host
-HTTP_PORT = 8889               # Local dashboard JSON API port
+MQTT_PORT = 1883               # Optional IoT MQTT decoy listener port
+HTTP_HOST = "127.0.0.1"        # Local web + dashboard JSON API host
+HTTP_PORT = 8889               # Local web + dashboard JSON API port
 LOG_FILE = "honeypot_log.txt"  # Where logs are saved
 MAX_MEMORY_LOGS = 500          # Max events kept in memory for JSON feed
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ALLOWED_WEB_EXTS = {".html", ".css", ".js", ".svg", ".png", ".jpg", ".ico", ".json"}
 
 
 # ─────────────────────────────────────────────
@@ -167,7 +172,7 @@ def log_web_event(event, user, ip_address, details=""):
 
 
 class DashboardFeedHandler(BaseHTTPRequestHandler):
-    """Lightweight CORS-enabled JSON endpoint for honeypot_dashboard.html."""
+    """Static web server + CORS-enabled JSON endpoint for AgriCloud dashboards."""
 
     def _send_json(self, status_code, payload):
         body = json.dumps(payload).encode("utf-8")
@@ -180,6 +185,27 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _serve_static(self, raw_path):
+        rel = unquote(raw_path).lstrip("/") or "index.html"
+        target = os.path.abspath(os.path.join(BASE_DIR, rel))
+        if not target.startswith(BASE_DIR + os.sep) and target != BASE_DIR:
+            self._send_json(403, {"error": "Forbidden"})
+            return
+        if os.path.isdir(target):
+            target = os.path.join(target, "index.html")
+        _, ext = os.path.splitext(target)
+        if ext.lower() not in ALLOWED_WEB_EXTS or not os.path.isfile(target):
+            self._send_json(404, {"error": "Not found"})
+            return
+        mime, _ = mimetypes.guess_type(target)
+        with open(target, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", mime or "application/octet-stream")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_OPTIONS(self):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -188,17 +214,19 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/api/logs":
+        path = self.path.split("?")[0]
+        if path == "/api/logs":
             with _log_lock:
                 snapshot = list(_recent_logs)
             self._send_json(200, {
                 "node": "AGRI-CLUSTER-07",
                 "port": PORT,
+                "mqtt_port": MQTT_PORT,
                 "count": len(snapshot),
                 "logs": snapshot,
             })
         else:
-            self._send_json(404, {"error": "Not found"})
+            self._serve_static(path)
 
     def do_POST(self):
         path = self.path.split("?")[0]
@@ -236,19 +264,26 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
 
 
 def start_http_feed():
-    """Start local HTTP JSON feed for dashboard polling in a background thread."""
+    """Start local HTTP web portal + JSON feed in a background thread."""
     try:
         httpd = ThreadingHTTPServer((HTTP_HOST, HTTP_PORT), DashboardFeedHandler)
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()
+        print(f"  [*] Web Portal    : http://{HTTP_HOST}:{HTTP_PORT}/index.html")
         print(f"  [*] JSON feed API : http://{HTTP_HOST}:{HTTP_PORT}/api/logs")
         return httpd
     except OSError as e:
-        print(f"  [!] JSON feed disabled ({HTTP_HOST}:{HTTP_PORT} unavailable: {e})")
+        print(f"  [!] HTTP portal/API disabled ({HTTP_HOST}:{HTTP_PORT} unavailable: {e})")
         return None
 
 
-def handle_connection(client_socket, client_address):
+MQTT_DECOY_BANNER = (
+    "\n[AGRI-CLUSTER-07 LoRaWAN/MQTT Broker v5.0]\n"
+    "[!] AUTHENTICATION REQUIRED — UNAUTHORIZED TELEMETRY PROBE LOGGED\n"
+)
+
+
+def handle_connection(client_socket, client_address, listen_port=PORT, banner=FAKE_BANNER):
     """
     HANDLE ONE CONNECTION
     ─────────────────────
@@ -259,12 +294,40 @@ def handle_connection(client_socket, client_address):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     try:
-        client_socket.send(FAKE_BANNER.encode("utf-8"))
-        log_connection(ip_address, PORT, timestamp)
+        client_socket.send(banner.encode("utf-8"))
+        log_connection(ip_address, listen_port, timestamp)
     except Exception as e:
         print(f"[ERROR] Problem handling connection from {ip_address}: {e}")
     finally:
         client_socket.close()
+
+
+def start_secondary_decoy(port, banner):
+    """Optionally bind a secondary IoT decoy port (e.g. 1883 MQTT)."""
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind((HOST, port))
+        sock.listen(5)
+
+        def accept_loop():
+            while True:
+                try:
+                    c_sock, c_addr = sock.accept()
+                    threading.Thread(
+                        target=handle_connection,
+                        args=(c_sock, c_addr, port, banner),
+                        daemon=True,
+                    ).start()
+                except OSError:
+                    break
+
+        threading.Thread(target=accept_loop, daemon=True).start()
+        print(f"  [*] IoT MQTT Trap : {HOST}:{port}")
+        return sock
+    except OSError as e:
+        print(f"  [!] Secondary IoT trap port {port} skipped ({e})")
+        return None
 
 
 def start_honeypot():
@@ -278,6 +341,7 @@ def start_honeypot():
     print(f"  [*] Logging to    : {os.path.abspath(LOG_FILE)}")
     print(f"  [*] Started at    : {datetime.datetime.now()}")
     http_server = start_http_feed()
+    mqtt_socket = start_secondary_decoy(MQTT_PORT, MQTT_DECOY_BANNER)
     print("=" * 60)
     print("  [*] Waiting for connections... (Press Ctrl+C to stop)\n")
 
@@ -297,7 +361,7 @@ def start_honeypot():
             client_socket, client_address = server_socket.accept()
             thread = threading.Thread(
                 target=handle_connection,
-                args=(client_socket, client_address),
+                args=(client_socket, client_address, PORT, FAKE_BANNER),
                 daemon=True
             )
             thread.start()
@@ -305,6 +369,8 @@ def start_honeypot():
         print("\n\n[!] Honeypot stopped by user.")
         print(f"[*] All logs saved to: {os.path.abspath(LOG_FILE)}")
     finally:
+        if mqtt_socket:
+            mqtt_socket.close()
         if http_server:
             http_server.shutdown()
             http_server.server_close()

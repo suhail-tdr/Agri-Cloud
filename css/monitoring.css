@@ -566,3 +566,19 @@ body::before {
   .feed-thead > *:nth-child(2), .fi > .fi-ts,
   .feed-thead > *:nth-child(5), .fi > .fi-meta { display: none; }
 }
+
+.fi.terminal { border-left-color: #a855f7; background: rgba(168,85,247,0.05); }
+.badge-terminal { background: rgba(168,85,247,0.16); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.42); }
+.sb-collapse-btn {
+  display: none; width: calc(100% - 1.5rem); margin: 0.75rem auto 0;
+  background: rgba(0,255,106,0.08); border: 1px solid rgba(0,255,106,0.28);
+  color: var(--green); font-family: var(--mono); font-size: 0.56rem; letter-spacing: 1.5px;
+  padding: 0.45rem 0.75rem; cursor: pointer;
+}
+@media(max-width:860px){
+  .sb-collapse-btn { display: block; }
+  .sidebar.collapsed-mob .fp,
+  .sidebar.collapsed-mob .sb-counts,
+  .sidebar.collapsed-mob .risk-wrap,
+  .sidebar.collapsed-mob .sec-list { display: none; }
+}

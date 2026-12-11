@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/farm-details.css?v=20261210-sat-toolbar">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
+<script src="js/i18n.js" defer></script>
 <script src="js/pdf-print.js" defer></script>
 </head>
 <body>
@@ -26,23 +27,23 @@
     </a>
   </div>
   <nav class="dash-nav">
-    <div class="dash-nav-section">OVERVIEW</div>
-    <button class="dash-nav-item active" onclick="show('overview',this)"><span class="nav-icon">📊</span> Farm Dashboard</button>
-    <button class="dash-nav-item" onclick="show('crops',this)"><span class="nav-icon">🌾</span> Crop Details</button>
-    <button class="dash-nav-item" onclick="show('sensors',this)"><span class="nav-icon">📡</span> IoT Sensors</button>
-    <div class="dash-nav-section">MANAGEMENT</div>
-    <button class="dash-nav-item" onclick="show('irrigation',this)"><span class="nav-icon">🚿</span> Irrigation Control</button>
-    <button class="dash-nav-item" onclick="show('satellite',this)"><span class="nav-icon">🛰️</span> Satellite Maps</button>
-    <button class="dash-nav-item" onclick="show('soil',this)"><span class="nav-icon">🧪</span> Soil Reports</button>
-    <button class="dash-nav-item" onclick="show('pest',this)"><span class="nav-icon">💊</span> Pest & Disease<span class="nav-badge">2</span></button>
-    <button class="dash-nav-item" onclick="show('inventory',this)"><span class="nav-icon">📦</span> Inventory</button>
-    <div class="dash-nav-section">INTELLIGENCE</div>
-    <button class="dash-nav-item" onclick="show('market',this)"><span class="nav-icon">📈</span> Market Prices</button>
-    <button class="dash-nav-item" onclick="show('weather',this)"><span class="nav-icon">☁️</span> Weather</button>
-    <button class="dash-nav-item" onclick="show('ai',this)"><span class="nav-icon">🤖</span> AI Advisor</button>
-    <div class="dash-nav-section">SYSTEM</div>
-    <button class="dash-nav-item" onclick="show('logs',this)"><span class="nav-icon">📋</span> Activity Logs</button>
-    <button class="dash-nav-item" onclick="show('settings',this)"><span class="nav-icon">⚙️</span> Settings</button>
+    <div class="dash-nav-section" data-i18n="fd.sec.overview">OVERVIEW</div>
+    <button class="dash-nav-item active" onclick="show('overview',this)"><span class="nav-icon">📊</span> <span data-i18n="fd.nav.overview">Farm Dashboard</span></button>
+    <button class="dash-nav-item" onclick="show('crops',this)"><span class="nav-icon">🌾</span> <span data-i18n="fd.nav.crops">Crop Details</span></button>
+    <button class="dash-nav-item" onclick="show('sensors',this)"><span class="nav-icon">📡</span> <span data-i18n="fd.nav.sensors">IoT Sensors</span></button>
+    <div class="dash-nav-section" data-i18n="fd.sec.mgmt">MANAGEMENT</div>
+    <button class="dash-nav-item" onclick="show('irrigation',this)"><span class="nav-icon">🚿</span> <span data-i18n="fd.nav.irrigation">Irrigation Control</span></button>
+    <button class="dash-nav-item" onclick="show('satellite',this)"><span class="nav-icon">🛰️</span> <span data-i18n="fd.nav.satellite">Satellite Maps</span></button>
+    <button class="dash-nav-item" onclick="show('soil',this)"><span class="nav-icon">🧪</span> <span data-i18n="fd.nav.soil">Soil Reports</span></button>
+    <button class="dash-nav-item" onclick="show('pest',this)"><span class="nav-icon">💊</span> <span data-i18n="fd.nav.pest">Pest &amp; Disease</span><span class="nav-badge">2</span></button>
+    <button class="dash-nav-item" onclick="show('inventory',this)"><span class="nav-icon">📦</span> <span data-i18n="fd.nav.inventory">Inventory</span></button>
+    <div class="dash-nav-section" data-i18n="fd.sec.intel">INTELLIGENCE</div>
+    <button class="dash-nav-item" onclick="show('market',this)"><span class="nav-icon">📈</span> <span data-i18n="fd.nav.market">Market Prices</span></button>
+    <button class="dash-nav-item" onclick="show('weather',this)"><span class="nav-icon">☁️</span> <span data-i18n="fd.nav.weather">Weather</span></button>
+    <button class="dash-nav-item" onclick="show('ai',this)"><span class="nav-icon">🤖</span> <span data-i18n="fd.nav.ai">AI Advisor</span></button>
+    <div class="dash-nav-section" data-i18n="fd.sec.sys">SYSTEM</div>
+    <button class="dash-nav-item" onclick="show('logs',this)"><span class="nav-icon">📋</span> <span data-i18n="fd.nav.logs">Activity Logs</span></button>
+    <button class="dash-nav-item" onclick="show('settings',this)"><span class="nav-icon">⚙️</span> <span data-i18n="fd.nav.settings">Settings</span></button>
   </nav>
   <div class="dash-sidebar-footer">
     <div class="dash-user">
@@ -51,7 +52,7 @@
         <div class="dash-user-name" id="sb-name">Suresh Kumar</div>
         <div class="dash-user-role" id="sb-role">Farm Owner · Pro Plan</div>
       </div>
-      <button class="dash-logout" onclick="location.href='index.html'" title="Logout">⏻</button>
+      <button class="dash-logout" onclick="logoutFarmPortal()" title="Logout">⏻</button>
     </div>
   </div>
 </aside>
@@ -68,6 +69,11 @@
       <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem">Farm ID: <span id="hdr-farmid">AC-KL-2847</span> · <span id="hdr-area">14.5 ha</span> · Kharif 2024</span>
     </div>
     <div class="dash-topbar-actions">
+      <select class="lang-select" aria-label="Select language" onchange="setAgriLang(this.value)">
+        <option value="en">EN · English</option>
+        <option value="ml">ML · മലയാളം</option>
+        <option value="hi">HI · हिन्दी</option>
+      </select>
       <button id="themeToggle" class="theme-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙 Dark</button>
       <span style="font-size:0.78rem;color:var(--text-muted)">Synced: <span style="color:var(--green);font-weight:600" id="sync-time">2 min ago</span></span>
       <button class="dash-notif-btn" type="button" onclick="show('logs',null); showToast('🔔 Viewing recent farm activity & alerts')" title="Recent alerts">🔔<span class="dash-notif-badge"></span></button>
@@ -91,10 +97,10 @@
   </div>
   <!-- KPI Stats -->
   <div class="dash-stats">
-    <div class="dstat"><div class="dstat-label">Health Score</div><div class="dstat-num" style="color:var(--green)" id="ov-health">87/100</div><div class="dstat-sub">↑ 4pts from last week</div><div class="dstat-icon">💚</div></div>
-    <div class="dstat amber"><div class="dstat-label">Water Usage Today</div><div class="dstat-num" id="ov-water">4,820 L</div><div class="dstat-sub">↑ 12% vs avg (heat)</div><div class="dstat-icon">💧</div></div>
-    <div class="dstat"><div class="dstat-label">Active Crops</div><div class="dstat-num">6<span style="font-size:1rem;color:var(--text-muted)">/8</span></div><div class="dstat-sub">2 fields fallow</div><div class="dstat-icon">🌾</div></div>
-    <div class="dstat blue"><div class="dstat-label">Est. Harvest Value</div><div class="dstat-num">₹4.2L</div><div class="dstat-sub">Next 45 days · 6 crops</div><div class="dstat-icon">📈</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.ov.health">Health Score</div><div class="dstat-num" style="color:var(--green)" id="ov-health">87/100</div><div class="dstat-sub">↑ 4pts from last week</div><div class="dstat-icon">💚</div></div>
+    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.ov.water">Water Usage Today</div><div class="dstat-num" id="ov-water">4,820 L</div><div class="dstat-sub">↑ 12% vs avg (heat)</div><div class="dstat-icon">💧</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.ov.crops">Active Crops</div><div class="dstat-num">6<span style="font-size:1rem;color:var(--text-muted)">/8</span></div><div class="dstat-sub">2 fields fallow</div><div class="dstat-icon">🌾</div></div>
+    <div class="dstat blue"><div class="dstat-label" data-i18n="fd.ov.yield">Est. Harvest Value</div><div class="dstat-num">₹4.2L</div><div class="dstat-sub">Next 45 days · 6 crops</div><div class="dstat-icon">📈</div></div>
   </div>
   <div class="dash-grid2">
     <!-- Live sensors -->
@@ -352,18 +358,18 @@
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🛰️ NDVI Map — Full Farm</h3><span class="tag-b" id="sat-pass-badge">Latest Pass · 10:24 AM</span></div>
+      <div class="dash-card-head"><h3>🛰️ <span data-i18n="fd.sat.h">NDVI Map — Full Farm</span></h3><span class="tag-b" id="sat-pass-badge">Latest Pass · 10:24 AM</span></div>
       <div class="dash-card-body">
         <div class="sat-toolbar">
           <div class="sat-layer-tabs" role="tablist" aria-label="Satellite map layers">
-            <button class="sat-tab active" type="button" onclick="setSatLayer('ndvi', this)">NDVI Health</button>
-            <button class="sat-tab" type="button" onclick="setSatLayer('ndwi', this)">NDWI Moisture</button>
-            <button class="sat-tab" type="button" onclick="setSatLayer('stress', this)">Stress Alerts</button>
+            <button class="sat-tab active" type="button" onclick="setSatLayer('ndvi', this)" data-i18n="fd.sat.ndvi">NDVI Health</button>
+            <button class="sat-tab" type="button" onclick="setSatLayer('ndwi', this)" data-i18n="fd.sat.ndwi">NDWI Moisture</button>
+            <button class="sat-tab" type="button" onclick="setSatLayer('stress', this)" data-i18n="fd.sat.stress">Stress Alerts</button>
           </div>
           <div class="sat-toolbar-right">
             <button class="sat-sensor-toggle active" id="sat-sensor-btn" type="button" aria-pressed="true" onclick="toggleSatSensors()" title="Toggle live IoT sensor pins on map">
               <span class="sat-sensor-dot"></span>
-              <span>Sensors</span>
+              <span data-i18n="fd.sat.sensors">Sensors</span>
               <span class="sat-sensor-state" id="sat-sensor-state">ON</span>
             </button>
             <select class="sat-pass-select" id="sat-pass-select" onchange="setSatPass(this.value)" aria-label="Satellite pass date">
@@ -652,36 +658,42 @@
      11. AI ADVISOR
 ════════════════════════════════════════ -->
 <div id="sec-ai" class="page-section">
-  <div class="sec-h">AI Farm Advisor</div>
-  <div class="sec-s">Powered by Agri Cloud ML · Trained on 5M+ Indian farm data points</div>
+  <div class="sec-h" data-i18n="fd.ai.h">AI Farm Advisor</div>
+  <div class="sec-s" data-i18n="fd.ai.sub">Powered by Agri Cloud ML · Trained on 5M+ Indian farm data points</div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🤖 This Week's Recommendations</h3></div>
+      <div class="dash-card-head"><h3>🤖 This Week's Recommendations</h3><span style="font-size:0.72rem;color:var(--text-muted)">Click any card to ask AI</span></div>
       <div class="dash-card-body">
         <div class="alert-feed">
-          <div class="alert-item critical"><div class="alert-icon">🧅</div><div class="alert-body"><div class="alert-title">Apply NPK 17:17:17 to Field 7 — within 7 days</div><div class="alert-time">Confidence 96% · Soil K very low · Critical bulb stage</div></div></div>
-          <div class="alert-item warning"><div class="alert-icon">🍌</div><div class="alert-body"><div class="alert-title" id="dash-mancozeb-advisory">Spray Mancozeb before the heavy rain</div><div class="alert-time">Confidence 84% · Wet leaf + Sigatoka detected</div></div></div>
-          <div class="alert-item"><div class="alert-icon">🌾</div><div class="alert-body"><div class="alert-title">Rice F1&2: Topdress Urea 20 kg/ha at panicle initiation (Day 45)</div><div class="alert-time">Confidence 91% · NDVI + tiller count analysis</div></div></div>
-          <div class="alert-item"><div class="alert-icon">💰</div><div class="alert-body"><div class="alert-title">Hold Turmeric — price trending up 8–10% next 3 weeks</div><div class="alert-time">Market AI · ₹14,200 → projected ₹15,400</div></div></div>
+          <div class="alert-item critical ai-rec-clickable" onclick="askAI('Give step-by-step plan for Field 7 NPK and irrigation')"><div class="alert-icon">🧅</div><div class="alert-body"><div class="alert-title">Apply NPK 17:17:17 to Field 7 — within 7 days</div><div class="alert-time">Confidence 96% · Soil K very low · Critical bulb stage</div></div></div>
+          <div class="alert-item warning ai-rec-clickable" onclick="askAI('How to treat Banana leaf blight before rain?')"><div class="alert-icon">🍌</div><div class="alert-body"><div class="alert-title" id="dash-mancozeb-advisory">Spray Mancozeb before the heavy rain</div><div class="alert-time">Confidence 84% · Wet leaf + Sigatoka detected</div></div></div>
+          <div class="alert-item ai-rec-clickable" onclick="askAI('Give status and fertilizer plan for Rice F1 and F2')"><div class="alert-icon">🌾</div><div class="alert-body"><div class="alert-title">Rice F1&amp;2: Topdress Urea 20 kg/ha at panicle initiation (Day 45)</div><div class="alert-time">Confidence 91% · NDVI + tiller count analysis</div></div></div>
+          <div class="alert-item ai-rec-clickable" onclick="askAI('Best time to sell Turmeric?')"><div class="alert-icon">💰</div><div class="alert-body"><div class="alert-title">Hold Turmeric — price trending up 8–10% next 3 weeks</div><div class="alert-time">Market AI · ₹14,200 → projected ₹15,400</div></div></div>
         </div>
       </div>
     </div>
     <div class="dash-card">
-      <div class="dash-card-head"><h3>💬 Ask AI Advisor</h3></div>
+      <div class="dash-card-head">
+        <h3>💬 Ask AI Advisor</h3>
+        <span class="ai-status-pill"><span id="ai-status-dot" style="color:var(--green)">●</span><span id="ai-status">Live sensor sync active</span> · <span id="ai-last-sync">--</span></span>
+      </div>
       <div class="dash-card-body">
         <div class="ai-chat" id="ai-chat">
-          <div class="ai-msg bot" id="ai-greeting">Hello 👋 I'm your Agri Cloud AI Advisor. Ask me anything about your farm — crop health, irrigation, pest management, or market timing.</div>
+          <div class="ai-msg bot" id="ai-greeting">Hello 👋 I'm your Agri Cloud AI Advisor. Ask me anything about your farm — live plot NDVI, irrigation, inventory stock, pests, weather, or market rates.</div>
         </div>
         <div class="ai-chips">
-          <span class="ai-chip" onclick="askAI('When to harvest Shallots F7?')">Shallots harvest?</span>
-          <span class="ai-chip" onclick="askAI('How to treat Banana leaf blight?')">Banana disease?</span>
-          <span class="ai-chip" onclick="askAI('Should I irrigate Field 3 today?')">Irrigate F3?</span>
-          <span class="ai-chip" onclick="askAI('Best time to sell Turmeric?')">Turmeric market?</span>
+          <span class="ai-chip" onclick="askAI('Give me a full farm summary right now')">📊 Farm summary</span>
+          <span class="ai-chip" onclick="askAI('Which fields have low NDVI right now?')">🛰️ NDVI check</span>
+          <span class="ai-chip" onclick="askAI('Should I irrigate Field 3 today?')">💧 Irrigate F3?</span>
+          <span class="ai-chip" onclick="askAI('How much urea and potash do we have?')">📦 Fertilizer stock</span>
+          <span class="ai-chip" onclick="askAI('How to treat Banana leaf blight?')">🍌 Banana blight</span>
+          <span class="ai-chip" onclick="askAI('Best time to sell Turmeric?')">💰 Turmeric price</span>
         </div>
-        <div style="display:flex;gap:0.5rem">
-          <input class="fi" type="text" id="ai-input" placeholder="Ask about any crop, field, pest, irrigation, weather, or prices..." style="flex:1">
-          <button class="btn btn-primary" onclick="askAI()">Ask →</button>
-          <button class="btn btn-outline" onclick="clearAIChat()">Clear</button>
+        <div class="ai-input-row">
+          <input class="fi" type="text" id="ai-input" placeholder="Ask about any plot (F1–F8), NDVI, stock item, pest, or market rate..." data-i18n-placeholder="fd.ai.ph">
+          <button class="btn btn-primary" type="button" onclick="askAI()" data-i18n="fd.ai.ask">Ask →</button>
+          <button class="btn btn-outline" type="button" onclick="exportAIChatPdf()">PDF</button>
+          <button class="btn btn-outline" type="button" onclick="clearAIChat()" data-i18n="fd.ai.clear">Clear</button>
         </div>
       </div>
     </div>
@@ -795,10 +807,14 @@ const SESSION_DEFAULTS = {
   username: 'farmer.rajan',
 };
 
+let HAS_AUTH_SESSION = false;
 let SESSION = SESSION_DEFAULTS;
 try {
   const raw = sessionStorage.getItem('agri_session');
-  if (raw) SESSION = Object.assign({}, SESSION_DEFAULTS, JSON.parse(raw));
+  if (raw) {
+    HAS_AUTH_SESSION = true;
+    SESSION = Object.assign({}, SESSION_DEFAULTS, JSON.parse(raw));
+  }
 } catch(e) {}
 
 const THEME_KEY = 'agri_theme';
@@ -900,6 +916,37 @@ function applySession() {
   const satLbl = document.getElementById('sat-map-lbl');
   if (satBadge) satBadge.textContent = `● LIVE · ${SESSION.farmId}`;
   if (satLbl) satLbl.textContent = `${SESSION.area} ha · ISRO ResourceSat-2A`;
+
+  if (!HAS_AUTH_SESSION && sb_rl) {
+    sb_rl.textContent = 'Demo Preview · ' + SESSION.plan + ' Plan';
+  }
+  applySessionPermissions();
+}
+
+function hasPerm(permName) {
+  if (!Array.isArray(SESSION.permissions) || SESSION.permissions.length === 0) return true;
+  if (SESSION.role === 'Root' || SESSION.role === 'Admin') return true;
+  return SESSION.permissions.includes(permName);
+}
+
+function applySessionPermissions() {
+  if (!hasPerm('Irrigation Control')) {
+    document.querySelectorAll('#sat-ins-action, button[onclick*="startIrrigation"], button[onclick*="pauseAllZones"]').forEach(btn => {
+      btn.title = 'Requires Irrigation Control permission';
+      btn.style.opacity = '0.55';
+    });
+  }
+  if (!hasPerm('Export Reports')) {
+    document.querySelectorAll('button[onclick*="downloadSatellitePdf"], button[onclick*="exportActivity"], button[onclick*="Pdf"]').forEach(btn => {
+      btn.title = 'Requires Export Reports permission';
+      btn.style.opacity = '0.55';
+    });
+  }
+}
+
+function logoutFarmPortal() {
+  sessionStorage.removeItem('agri_session');
+  location.href = 'login.html';
 }
 
 // Run immediately so everything is set before first paint
@@ -1980,6 +2027,10 @@ function pauseAllIrrigation() {
 }
 
 function startIrrigation(){
+  if (!hasPerm('Irrigation Control')) {
+    showToast('🔒 Read-only role: Irrigation Control permission required');
+    return;
+  }
   if (irrigationTimer) clearTimeout(irrigationTimer);
   const field=document.getElementById('irr-field').value;
   const dur=Math.max(1, parseInt(document.getElementById('irr-dur').value, 10) || 30);
@@ -2201,14 +2252,39 @@ function updateFarmPassword() {
   if (!cur || !nw) { showToast('⚠ Enter current and new password'); return; }
   if (nw.length < 6) { showToast('⚠ New password must be at least 6 characters'); return; }
   if (nw !== cf) { showToast('⚠ New passwords do not match'); return; }
+
+  try {
+    const custom = JSON.parse(localStorage.getItem('agri_custom_users') || '{}');
+    const uname = SESSION.username || 'farmer.rajan';
+    const existing = custom[uname] || {
+      dest: 'farm-details.html',
+      name: SESSION.name,
+      initials: SESSION.initials || 'SK',
+      farmId: SESSION.farmId,
+      district: SESSION.district,
+      area: SESSION.area,
+      plan: SESSION.plan,
+      crops: SESSION.crops,
+      role: SESSION.role || 'Owner',
+      permissions: Array.isArray(SESSION.permissions) ? SESSION.permissions : []
+    };
+    if (existing.pass && existing.pass !== cur) {
+      showToast('⛔ Current password is incorrect');
+      return;
+    }
+    existing.pass = nw;
+    custom[uname] = existing;
+    localStorage.setItem('agri_custom_users', JSON.stringify(custom));
+  } catch (e) {}
+
   document.getElementById('pw-current').value = '';
   document.getElementById('pw-new').value = '';
   document.getElementById('pw-confirm').value = '';
   addActivityLog({
     ts: formatTime(new Date()), type: 'Security', typeTone: 'visit',
-    desc: 'Account access key updated from Settings', field: '—', src: 'Profile', status: 'Updated', statusTone: 'success'
+    desc: `Account access key updated for ${SESSION.username || SESSION.farmId}`, field: '—', src: 'Profile', status: 'Saved', statusTone: 'success'
   });
-  showToast('🔒 Password updated!');
+  showToast('🔒 Password updated & saved for next login!');
 }
 
 function saveNotifPrefs() {
@@ -2226,9 +2302,12 @@ loadFarmSettings();
 /* ══════════════════════════════════════════════════
    AI ADVISOR
 ══════════════════════════════════════════════════ */
+const AI_HISTORY_KEY = 'agri_ai_history';
 const AI_STATE = {
   history: [],
   lastSnapshot: null,
+  lastFieldId: null,
+  lastTopic: null,
   isResponding: false,
 };
 
@@ -2284,54 +2363,102 @@ function updateAILiveStatus(snapshot) {
   if (dotEl) dotEl.style.color = snapshot.field3Moisture < 40 || snapshot.field7Moisture < 35 ? 'var(--amber)' : 'var(--green)';
 }
 
+function extractFieldReference(question) {
+  const m = question.match(/\b(?:field\s*([1-8])|f([1-8]))\b/i);
+  if (m) return `F${m[1] || m[2]}`;
+  if (/coconut/i.test(question)) return 'F3';
+  if (/shallot|onion/i.test(question)) return 'F7';
+  if (/turmeric/i.test(question)) return 'F4';
+  if (/banana|sigatoka/i.test(question)) return 'F6';
+  if (/leafy|amaranth/i.test(question)) return 'F5';
+  if (/rice|paddy/i.test(question)) return 'F1';
+  if (/fallow/i.test(question)) return 'F8';
+  return null;
+}
+
 function classifyIntent(question) {
   const q = question.toLowerCase();
   if (/(hello|hi|hey|good morning|good evening)/.test(q)) return 'greeting';
-  if (/(urea|mop|npk|dap|mancozeb|chlorpyriphos|neem oil|potash|sticky trap|trichoderma|sprayer nozzle|mulch|seeds|fertilizer|fertiliser|item|stock)/.test(q)) return 'item';
-  if (/(irrigat|water|drip|moisture|pump|field 3|f3|field 7|f7)/.test(q)) return 'irrigation';
+  if (/(ndvi|ndwi|satellite|heatmap|vegetation|stress map|canopy)/.test(q)) return 'satellite';
+  if (/(urea|mop|npk|dap|mancozeb|chlorpyriphos|neem oil|potash|sticky trap|trichoderma|sprayer nozzle|mulch|seeds|fertilizer|fertiliser|item|stock|inventory)/.test(q)) return 'item';
+  if (/(irrigat|water|drip|moisture|pump|how long|run it)/.test(q)) return 'irrigation';
   if (/(disease|pest|blight|sigatoka|fung|beetle|leaf)/.test(q)) return 'disease';
   if (/(harvest|yield|when to harvest|ready)/.test(q)) return 'harvest';
   if (/(price|market|sell|mandi|profit|rate|what is the .* rate|cost)/.test(q)) return 'market';
   if (/(weather|rain|wind|humid|temperature|temp)/.test(q)) return 'weather';
   if (/(soil|npk|ph|fertili|nutrient|potassium|nitrogen)/.test(q)) return 'soil';
-  if (/(summary|status|overview|report|what now)/.test(q)) return 'summary';
+  if (/(summary|status|overview|report|what now|attention|priority)/.test(q)) return 'summary';
+  if (AI_STATE.lastTopic && /(there|that plot|it|how long|details|more)/i.test(q)) return AI_STATE.lastTopic;
   return 'general';
 }
 
 function estimateConfidence(intent, question, snapshot) {
   const base = {
     greeting: 0.98,
+    satellite: 0.95,
     irrigation: 0.94,
     disease: 0.89,
     harvest: 0.86,
     market: 0.84,
     weather: 0.88,
     soil: 0.87,
-    summary: 0.92,
-    general: 0.72,
-  }[intent] || 0.72;
+    summary: 0.93,
+    item: 0.92,
+    general: 0.74,
+  }[intent] || 0.74;
 
   let boost = 0;
-  if (/(f3|f7|field 3|field 7|banana|shallot|turmeric|rice|coconut)/i.test(question)) boost += 0.03;
+  if (extractFieldReference(question)) boost += 0.03;
   if (snapshot && snapshot.tempC != null && snapshot.soilAvg != null) boost += 0.02;
   return Math.min(0.99, base + boost);
 }
 
-function buildIrrigationAdvice(snapshot, qLower) {
+function getLiveInventoryItems() {
+  return [...document.querySelectorAll('#inv-tbody tr')].map(row => {
+    const cells = row.querySelectorAll('td');
+    if (cells.length < 5) return null;
+    return {
+      name: cells[0].textContent.trim(),
+      category: cells[1].textContent.trim(),
+      stock: cells[2].textContent.trim(),
+      minLevel: cells[3].textContent.trim(),
+      status: cells[4].textContent.trim()
+    };
+  }).filter(Boolean);
+}
+
+function openFieldOnMapFromAI(fieldId) {
+  selectedSatFieldId = fieldId;
+  show('satellite', document.querySelector('.dash-nav-item[onclick*="satellite"]'));
+  focusSatField(fieldId);
+}
+
+function triggerDripFromAI(fieldId) {
+  selectedSatFieldId = fieldId;
+  triggerDripFromMap();
+}
+
+function buildIrrigationAdvice(snapshot, qLower, fieldId) {
   const f3 = snapshot.field3Moisture;
   const f7 = snapshot.field7Moisture;
   const criticalF3 = f3 < 40;
   const criticalF7 = f7 < 35;
 
-  if (qLower.includes('f7') || qLower.includes('shallot')) {
+  if (fieldId === 'F7' || qLower.includes('shallot')) {
     return criticalF7
-      ? `Field 7 is critical at ${f7}%. Start irrigation now for 25-30 min and recheck after 20 min. Keep soil above 42% during bulb stage.`
+      ? `Field 7 (Shallots) is critical at ${f7}%. Start drip irrigation now for 25–30 min and recheck after 20 min. Keep soil above 42% during bulb stage.`
       : `Field 7 moisture is ${f7}%, which is acceptable now. Recheck in 4 hours and irrigate if it drops below 40%.`;
   }
-  if (qLower.includes('f3') || qLower.includes('coconut')) {
+  if (fieldId === 'F3' || qLower.includes('coconut')) {
     return criticalF3
-      ? `Field 3 is low at ${f3}%. Run drip irrigation now for 35-45 min. This should push it toward the 48-52% safe band.`
-      : `Field 3 is at ${f3}%. No emergency, but schedule the next cycle before morning heat to keep moisture stable.`;
+      ? `Field 3 (Coconut) is low at ${f3}%. Run drip irrigation now for 35–45 min to push soil moisture back toward 48–52%.`
+      : `Field 3 is at ${f3}%. No emergency, but schedule the next cycle before morning heat.`;
+  }
+  if (fieldId && typeof SAT_FIELDS !== 'undefined') {
+    const f = SAT_FIELDS.find(x => x.id === fieldId);
+    if (f) {
+      return `${f.name} (${f.crop}) currently has ${f.moisture} soil moisture and NDWI ${f.ndwi[0].toFixed(2)}. Note: ${f.note}.`;
+    }
   }
 
   if (criticalF3 || criticalF7) {
@@ -2342,148 +2469,257 @@ function buildIrrigationAdvice(snapshot, qLower) {
 
 function buildItemAdvice(question) {
   const q = question.toLowerCase();
-  const items = [
-    { keys: ['urea'], name: 'Urea (46%)', stock: '18 kg', action: 'Reorder soon', use: 'Good for topdressing rice and leafy crops.' },
-    { keys: ['mop', 'potash'], name: 'Potash (Muriate, Granular)', stock: '9 kg', action: 'Low stock', use: 'Useful for bulb filling, fruit quality, and potassium support.' },
-    { keys: ['npk', '17:17:17'], name: 'NPK 17:17:17', stock: '85 kg', action: 'Available', use: 'Balanced fertilizer for general crop feeding.' },
-    { keys: ['mancozeb', 'fungicide'], name: 'Mancozeb 75% WP', stock: '2.4 kg', action: 'Use before rain', use: 'Helps protect banana and vegetable crops from fungal disease.' },
-    { keys: ['chlorpyriphos', 'insecticide'], name: 'Chlorpyriphos 20 EC', stock: '3.8 L', action: 'Available', use: 'Used for insect control when pest pressure rises.' },
-    { keys: ['neem oil'], name: 'Neem Oil (Cold-pressed)', stock: '4.5 L', action: 'Expiring soon', use: 'A mild bio-pesticide for early pest management.' },
-    { keys: ['sticky trap', 'traps'], name: 'Yellow Sticky Traps', stock: '64 pcs', action: 'Enough stock', use: 'Helps monitor and reduce flying pests.' },
-    { keys: ['trichoderma'], name: 'Trichoderma Bio-fungicide', stock: '1.1 kg', action: 'Use soon', use: 'Supports root health and disease suppression.' },
-    { keys: ['sprayer nozzle', 'nozzles'], name: 'Sprayer Nozzles (Cone Type)', stock: '6 pcs', action: 'Low stock', use: 'Needed for spraying and regular field treatment.' },
-    { keys: ['rice seed', 'seeds'], name: 'Rice Seeds (Kuruvai)', stock: '22 kg', action: 'Available', use: 'Good for next sowing or gap filling.' },
-  ];
+  const liveItems = getLiveInventoryItems();
+  const matchedLive = liveItems.filter(it => {
+    const tokens = it.name.toLowerCase().split(/[\s(),/-]+/).filter(w => w.length >= 3);
+    return tokens.some(tok => q.includes(tok)) || q.includes(it.category.toLowerCase());
+  });
 
-  const match = items.find(item => item.keys.some(key => q.includes(key)));
-  if (match) {
-    return `Item: ${match.name}. Stock: ${match.stock}. Status: ${match.action}.\nUse: ${match.use}\nIf you want, I can also tell you whether to reorder it now or hold for later.`;
+  if (matchedLive.length > 0) {
+    const lines = matchedLive.slice(0, 3).map(it =>
+      `• ${it.name}: ${it.stock} (min ${it.minLevel}) — ${it.status}`
+    );
+    return `Live Inventory match:\n${lines.join('\n')}`;
   }
 
-  return `I can help with farm items like urea, potash, NPK, mancozeb, neem oil, traps, seeds, and sprayer parts.\nTry asking: "How much urea do we have?" or "Should I reorder potash now?"`;
+  const lowStock = liveItems.filter(it => /low|exp/i.test(it.status));
+  if (/(low|reorder|short|check|all|stock|inventory)/.test(q) && lowStock.length) {
+    return `Attention needed in Inventory (${lowStock.length} flagged):\n` +
+      lowStock.slice(0, 4).map(it => `• ${it.name}: ${it.stock} (${it.status})`).join('\n');
+  }
+
+  return `I checked ${liveItems.length} live inventory items. Ask about any item name (e.g., Urea, Potash, NPK, Mancozeb, Neem Oil) or ask "Which stock is low?".`;
 }
 
 function buildMarketAdvice(question) {
   const q = question.toLowerCase();
   const market = {
-    rice: '₹2,180/qtl',
-    turmeric: '₹14,200/qtl',
-    banana: '₹3,400/qtl',
-    coconut: '₹18.50/unit',
-    onion: '₹4,200/qtl',
-    rubber: '₹198/kg',
-    amaranthus: '₹1,080/qtl',
+    rice: '₹2,180/qtl (▲ +2.3%)',
+    turmeric: '₹14,200/qtl (▲ +5.7% — hold 2–3 weeks)',
+    banana: '₹3,400/qtl (▼ -1.4%)',
+    coconut: '₹18.50/unit (▲ +0.8%)',
+    onion: '₹4,200/qtl (▼ -0.6%)',
+    rubber: '₹198/kg (▼ -1.5%)',
+    amaranthus: '₹1,080/qtl (steady)',
   };
 
-  if (q.includes('rice')) return `Rice rate is ${market.rice}. Sell part now if you need cash, and keep good stock for a better price later.`;
-  if (q.includes('turmeric')) return `Turmeric rate is ${market.turmeric}. It is holding well, so stagger selling instead of selling all at once.`;
-  if (q.includes('banana')) return `Banana rate is ${market.banana}. Sell when the bunch is ready and transport is available.`;
-  if (q.includes('coconut')) return `Coconut rate is ${market.coconut}. Small lot selling is usually safer for steady income.`;
-  if (q.includes('onion') || q.includes('shallot')) return `Small onion / shallot rate is ${market.onion}. Check your local trader before selling in bulk.`;
-  if (q.includes('rubber')) return `Rubber rate is ${market.rubber}. Good to sell when tapping output is steady.`;
-  if (q.includes('amaranthus') || q.includes('leafy')) return `Leafy veg rate is ${market.amaranthus}. Fresh harvest and quick sale usually get the best return.`;
+  if (q.includes('rice')) return `Rice (Kuruvai) rate is ${market.rice}. Sell part now for liquidity and store quality grain for stronger post-harvest bids.`;
+  if (q.includes('turmeric')) return `Turmeric rate is ${market.turmeric}. Price momentum is positive — stagger sales in 2–3 tranches instead of selling all at once.`;
+  if (q.includes('banana')) return `Banana (Nendran) rate is ${market.banana}. Sell harvested bunches promptly rather than holding ripe stock.`;
+  if (q.includes('coconut')) return `Coconut rate is ${market.coconut}. Small-lot periodic sales keep cashflow steady.`;
+  if (q.includes('onion') || q.includes('shallot')) return `Small onion / shallot rate is ${market.onion}. Compare local Tiruvalla & Kottayam trader quotes before bulk dispatch.`;
+  if (q.includes('rubber')) return `Rubber (RSS-4) rate is ${market.rubber}. Good to sell when tapping output is steady.`;
+  if (q.includes('amaranthus') || q.includes('leafy')) return `Leafy veg rate is ${market.amaranthus}. Fresh morning harvest yields the highest return.`;
 
-  return `I can answer market questions for rice, turmeric, banana, coconut, onion, rubber, and leafy crops.\nTry asking: "What is the rice rate?" or "Best time to sell turmeric?"`;
+  return `Live mandi benchmarks: Turmeric ${market.turmeric}, Rice ${market.rice}, Coconut ${market.coconut}, Shallots ${market.onion}. Ask about any crop for timing guidance.`;
+}
+
+function buildSatelliteAdvice(fieldId) {
+  if (typeof SAT_FIELDS === 'undefined') return 'Satellite parcel telemetry is available in the Satellite Maps section.';
+  if (fieldId) {
+    const f = SAT_FIELDS.find(x => x.id === fieldId);
+    if (f) {
+      const delta = (f.ndvi[0] - f.ndvi[1]).toFixed(2);
+      const sign = delta >= 0 ? '+' : '';
+      return `${f.name} (${f.crop}, ${f.area}):\n• Latest NDVI: ${f.ndvi[0].toFixed(2)} (${sign}${delta} vs -7d)\n• NDWI Moisture: ${f.ndwi[0].toFixed(2)} (Soil ${f.moisture})\n• Advisory: ${f.note}`;
+    }
+  }
+  const stressed = SAT_FIELDS.filter(f => f.id !== 'F8' && f.ndvi[0] < 0.55);
+  const healthy = SAT_FIELDS.filter(f => f.ndvi[0] >= 0.75);
+  return `Satellite NDVI Summary (${SAT_FIELDS.length} plots, 14.5 ha):\n` +
+    `• Stressed plots (<0.55): ${stressed.map(f => `${f.id} ${f.crop} (${f.ndvi[0].toFixed(2)})`).join(', ') || 'None'}\n` +
+    `• High-vigor plots (≥0.75): ${healthy.map(f => `${f.id} (${f.ndvi[0].toFixed(2)})`).join(', ')}\n` +
+    `• Priority: Focus drip irrigation on F3 Coconut and F7 Shallots.`;
 }
 
 function buildAIResponse(question, snapshot) {
   const intent = classifyIntent(question);
   const qLower = question.toLowerCase();
+  const resolvedField = extractFieldReference(question) || (intent === AI_STATE.lastTopic ? AI_STATE.lastFieldId : null);
   const confidence = estimateConfidence(intent, question, snapshot);
+
+  if (resolvedField) AI_STATE.lastFieldId = resolvedField;
+  if (intent !== 'greeting' && intent !== 'general') AI_STATE.lastTopic = intent;
 
   if (intent === 'greeting') {
     return {
-      text: `Hello ${FIRST}. I can help with your farm in simple words.\nCurrent status: health ${snapshot.healthScore}/100, moisture ${snapshot.soilAvg}%, alerts ${snapshot.activeAlerts}.\nAsk me about irrigation, diseases, harvest, items, or market rates.`,
+      intentLabel: 'Assistant',
+      text: `Hello ${FIRST}. Live telemetry synced: farm health ${snapshot.healthScore}/100, avg moisture ${snapshot.soilAvg}%, air ${snapshot.tempC}°C.\nAsk me about any plot (F1–F8), NDVI stress, fertilizer stock, pests, or mandi prices.`,
       confidence,
+      actions: [{ label: '📊 View Full Summary', onclick: "askAI('Give me a full farm summary right now')" }]
+    };
+  }
+
+  if (intent === 'satellite') {
+    const fTarget = resolvedField || 'F3';
+    return {
+      intentLabel: 'Satellite NDVI',
+      text: buildSatelliteAdvice(resolvedField),
+      confidence,
+      actions: [
+        { label: `🛰️ Open ${fTarget} on NDVI Map`, onclick: `openFieldOnMapFromAI('${fTarget}')` },
+        { label: `💧 Drip ${fTarget}`, onclick: `triggerDripFromAI('${fTarget}')` }
+      ]
     };
   }
 
   if (intent === 'item') {
     return {
+      intentLabel: 'Inventory',
       text: buildItemAdvice(question),
       confidence,
+      actions: [{ label: '📦 Open Inventory', onclick: "show('inventory', document.querySelector('.dash-nav-item[onclick*=inventory]'))" }]
     };
   }
 
   if (intent === 'market') {
     return {
+      intentLabel: 'Market AI',
       text: buildMarketAdvice(question),
       confidence,
+      actions: [{ label: '📈 Open Market Prices', onclick: "show('market', document.querySelector('.dash-nav-item[onclick*=market]'))" }]
     };
   }
 
   if (intent === 'irrigation') {
+    const targetF = resolvedField === 'F7' ? 'F7' : (resolvedField === 'F3' || !resolvedField ? 'F3' : resolvedField);
     return {
-      text: `${buildIrrigationAdvice(snapshot, qLower)}\nLive values: avg moisture ${snapshot.soilAvg}%, F3 ${snapshot.field3Moisture}%, F7 ${snapshot.field7Moisture}%, water used today ${Math.round(snapshot.waterToday)} L.`,
+      intentLabel: 'Irrigation',
+      text: `${buildIrrigationAdvice(snapshot, qLower, resolvedField)}\nLive telemetry: avg ${snapshot.soilAvg}%, F3 ${snapshot.field3Moisture}%, F7 ${snapshot.field7Moisture}%, water used today ${Math.round(snapshot.waterToday)} L.`,
       confidence,
+      actions: [
+        { label: `💧 Trigger Drip (${targetF})`, onclick: `triggerDripFromAI('${targetF}')` },
+        { label: `🛰️ Inspect ${targetF} Map`, onclick: `openFieldOnMapFromAI('${targetF}')` }
+      ]
     };
   }
 
   if (intent === 'disease') {
     return {
-      text: `Disease risk is higher when humidity stays high. Live humidity is ${snapshot.humidity}% and temperature is ${snapshot.tempC}°C.\nFor Banana (F6): spray before rain, remove infected leaves, and avoid overhead irrigation for a few days.\nFor Coconut (F3): keep traps and field sanitation active.`,
+      intentLabel: 'Pest & Disease',
+      text: `Disease risk rises under humid conditions (${snapshot.humidity}% RH, ${snapshot.tempC}°C).\n• Banana (F6): Sigatoka watch — spray Mancozeb before rain, remove infected leaves, and pause overhead watering.\n• Coconut (F3): Maintain pheromone traps and crown sanitation.`,
       confidence,
+      actions: [{ label: '💊 Open Disease Scanner', onclick: "show('pest', document.querySelector('.dash-nav-item[onclick*=pest]'))" }]
     };
   }
 
   if (intent === 'harvest') {
     return {
-      text: `Harvest guidance: Shallots (F7) are on track for about 28-32 days if moisture is kept above 42%.\nLeafy vegetables should be harvested before heavy rain when possible.\nIf you want, I can give a simple field-wise harvest plan.`,
+      intentLabel: 'Harvest Plan',
+      text: `Harvest schedule:\n• Leafy Veg (F5): Peak NDVI 0.86 — harvest ready in ~22 days (prioritize before heavy rain).\n• Shallots (F7): 28–32 days remaining if moisture recovers above 42%.\n• Rice (F1–F2): Panicle stage — harvest window ~40–45 days.`,
       confidence,
+      actions: [{ label: '🌾 Open Crop Details', onclick: "show('crops', document.querySelector('.dash-nav-item[onclick*=crops]'))" }]
     };
   }
 
   if (intent === 'weather') {
     const rainRisk = snapshot.humidity > 75 ? 'high' : snapshot.humidity > 65 ? 'moderate' : 'low';
+    const rainTitle = getText('dash-rain-advisory-title', 'Heavy rain watch');
     return {
-      text: `Weather advice: temp ${snapshot.tempC}°C, humidity ${snapshot.humidity}%, wind ${snapshot.wind} km/h.\nRain and fungus risk is ${rainRisk}. Spray in low-wind hours and avoid watering just before rain.`,
+      intentLabel: 'Weather Advisory',
+      text: `Live conditions: ${snapshot.tempC}°C, humidity ${snapshot.humidity}%, wind ${snapshot.wind} km/h (${rainRisk} fungal risk).\nAlert: ${rainTitle}. Schedule sprays during calm morning hours (6–10 AM) and pause irrigation before storm bands.`,
       confidence,
+      actions: [{ label: '☁️ Open 5-Day Forecast', onclick: "show('weather', document.querySelector('.dash-nav-item[onclick*=weather]'))" }]
     };
   }
 
   if (intent === 'soil') {
     return {
-      text: `Soil advice: first fix moisture in F3 and F7, then add the right fertilizer.\nAction order: 1) water recovery, 2) targeted NPK, 3) check again tomorrow.\nAsk me for a simple soil plan if you want field-wise steps.`,
+      intentLabel: 'Soil N-P-K',
+      text: `Soil priority order: 1) Restore moisture in F3 (${snapshot.field3Moisture}%) and F7 (${snapshot.field7Moisture}%), 2) Apply NPK 17:17:17 on Field 7 where K is low, 3) Topdress Urea 20 kg/ha on Rice F1–F2.\nNutrient uptake improves sharply once soil moisture exceeds 45%.`,
       confidence,
+      actions: [{ label: '🧪 Open Soil Reports', onclick: "show('soil', document.querySelector('.dash-nav-item[onclick*=soil]'))" }]
     };
   }
 
   if (intent === 'summary') {
+    const lowStockCount = getLiveInventoryItems().filter(it => /low|exp/i.test(it.status)).length;
     return {
-      text: `Live farm summary: health ${snapshot.healthScore}/100, moisture ${snapshot.soilAvg}%, F3 ${snapshot.field3Moisture}%, F7 ${snapshot.field7Moisture}%, water today ${Math.round(snapshot.waterToday)} L, pump ${snapshot.pumpStatus}.\nTop priority now: protect weak plots and bring low moisture back up.`,
+      intentLabel: 'Farm Summary',
+      text: `Live Farm Briefing (${SESSION.farmId}):\n• Health Score: ${snapshot.healthScore}/100 | Avg Moisture: ${snapshot.soilAvg}%\n• Urgent Plots: F7 Shallots (${snapshot.field7Moisture}% moisture, NDVI 0.46) & F3 Coconut (${snapshot.field3Moisture}%, NDVI 0.41)\n• Pump: ${snapshot.pumpStatus} (${Math.round(snapshot.waterToday)} L today)\n• Inventory Alerts: ${lowStockCount} items need attention`,
       confidence,
+      actions: [
+        { label: '💧 Drip F7 Now', onclick: "triggerDripFromAI('F7')" },
+        { label: '🛰️ View NDVI Stress', onclick: "openFieldOnMapFromAI('F3')" }
+      ]
     };
   }
 
   return {
-    text: `I can help with simple farm questions. Try asking about a crop, field, item, irrigation, or market rate.\nExample: "What is the urea stock?" or "What is the turmeric rate?"\nLive baseline: health ${snapshot.healthScore}/100, moisture ${snapshot.soilAvg}%, humidity ${snapshot.humidity}%.`,
+    intentLabel: 'General Help',
+    text: `I read your live farm sensors (health ${snapshot.healthScore}/100, soil ${snapshot.soilAvg}%, F3 ${snapshot.field3Moisture}%, F7 ${snapshot.field7Moisture}%).\nTry asking:\n• "Check NDVI on Field 6"\n• "How much Urea do we have?"\n• "Should I irrigate F7?"\n• "Turmeric rate today?"`,
     confidence,
+    actions: [{ label: '📊 Full Summary', onclick: "askAI('Give me a full farm summary right now')" }]
   };
 }
 
-function addChatMessage(role, text) {
+function saveAIHistory() {
+  try {
+    localStorage.setItem(AI_HISTORY_KEY, JSON.stringify(AI_STATE.history.slice(-15)));
+  } catch (e) {}
+}
+
+function renderBotActions(container, actions) {
+  if (!Array.isArray(actions) || !actions.length) return;
+  const bar = document.createElement('div');
+  bar.className = 'ai-msg-actions';
+  actions.forEach(a => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ai-action-btn';
+    btn.textContent = a.label;
+    btn.setAttribute('onclick', a.onclick);
+    bar.appendChild(btn);
+  });
+  container.appendChild(bar);
+}
+
+function addChatMessage(role, text, meta) {
   const chat = document.getElementById('ai-chat');
   const msg = document.createElement('div');
   msg.className = `ai-msg ${role}`;
-  msg.style.whiteSpace = 'pre-line';
-  msg.textContent = role === 'bot' ? `🤖 ${text}` : text;
+  if (role === 'bot' && meta) {
+    const top = document.createElement('div');
+    top.className = 'ai-msg-meta';
+    top.innerHTML = `<span>🤖 ${escapeHtml(meta.intentLabel || 'AI Advisor')} · ${escapeHtml(meta.time || '')}</span>` +
+      `<span class="ai-conf-tag">${Math.round((meta.confidence || 0.85) * 100)}% conf</span>`;
+    const body = document.createElement('div');
+    body.className = 'ai-msg-body';
+    body.textContent = text;
+    msg.appendChild(top);
+    msg.appendChild(body);
+    renderBotActions(msg, meta.actions);
+  } else {
+    msg.style.whiteSpace = 'pre-line';
+    msg.textContent = role === 'bot' ? `🤖 ${text}` : text;
+  }
   chat.appendChild(msg);
   chat.scrollTop = chat.scrollHeight;
   return msg;
 }
 
-function streamBotText(container, fullText, done) {
-  container.textContent = '🤖 ';
-  container.style.whiteSpace = 'pre-line';
+function streamBotText(container, fullText, meta, done) {
+  container.innerHTML = '';
+  const top = document.createElement('div');
+  top.className = 'ai-msg-meta';
+  top.innerHTML = `<span>🤖 ${escapeHtml(meta.intentLabel || 'AI Advisor')} · ${escapeHtml(meta.time || '')}</span>` +
+    `<span class="ai-conf-tag">${Math.round((meta.confidence || 0.85) * 100)}% conf</span>`;
+  const body = document.createElement('div');
+  body.className = 'ai-msg-body';
+  container.appendChild(top);
+  container.appendChild(body);
+
   let i = 0;
-  const speed = 16;
+  const speed = 14;
   const timer = setInterval(() => {
-    i += 3;
-    container.textContent = '🤖 ' + fullText.slice(0, i);
+    i += 4;
+    body.textContent = fullText.slice(0, i);
     const chat = document.getElementById('ai-chat');
     if (chat) chat.scrollTop = chat.scrollHeight;
     if (i >= fullText.length) {
       clearInterval(timer);
+      renderBotActions(container, meta.actions);
+      if (chat) chat.scrollTop = chat.scrollHeight;
       if (done) done();
     }
   }, speed);
@@ -2492,9 +2728,39 @@ function streamBotText(container, fullText, done) {
 function clearAIChat() {
   const chat = document.getElementById('ai-chat');
   if (!chat) return;
-  chat.innerHTML = `<div class="ai-msg bot" id="ai-greeting">Hello ${FIRST} 👋 I'm your Agri Cloud AI Advisor. Ask me anything about your farm — crop health, irrigation, pest management, or market timing.</div>`;
+  chat.innerHTML = `<div class="ai-msg bot" id="ai-greeting">Hello ${escapeHtml(FIRST)} 👋 I'm your Agri Cloud AI Advisor. Ask me anything about your farm — live plot NDVI, irrigation, inventory stock, pests, weather, or market rates.</div>`;
   AI_STATE.history = [];
+  AI_STATE.lastFieldId = null;
+  AI_STATE.lastTopic = null;
+  try { localStorage.removeItem(AI_HISTORY_KEY); } catch (e) {}
   showToast('🧹 AI chat cleared');
+}
+
+function exportAIChatPdf() {
+  if (!hasPerm('Export Reports')) {
+    showToast('🔒 Read-only role: Export Reports permission required');
+    return;
+  }
+  if (typeof window.downloadPdfReport !== 'function') return;
+  window.downloadPdfReport({
+    title: 'Agri Cloud — AI Farm Advisor Transcript',
+    subtitle: `${SESSION.name} (${SESSION.farmId})`,
+    filename: `agri-ai-advisor-${new Date().toISOString().slice(0,10)}`,
+    meta: [
+      { label: 'Farm ID', value: SESSION.farmId },
+      { label: 'Questions', value: AI_STATE.history.length }
+    ],
+    columns: ['Time', 'Topic', 'Question', 'Confidence', 'Recommendation'],
+    rows: AI_STATE.history.map(item => [
+      new Date(item.at || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+      item.intentLabel || 'General',
+      item.question || '',
+      `${Math.round((item.confidence || 0.8) * 100)}%`,
+      String(item.answer || '').replace(/\n+/g, ' | ')
+    ]),
+    emptyMessage: 'No AI advisor questions asked in this session yet.'
+  });
+  showToast('📄 AI Advisor PDF downloaded');
 }
 
 function askAI(preset) {
@@ -2504,20 +2770,20 @@ function askAI(preset) {
 
   AI_STATE.isResponding = true;
   addChatMessage('user', q);
-  input.value = '';
+  if (!preset) input.value = '';
 
   const chat = document.getElementById('ai-chat');
   const typing = document.createElement('div');
   typing.className = 'ai-msg bot ai-typing';
-  typing.textContent = 'AI analysing live sensor feed.';
+  typing.textContent = '🤖 Analysing live sensors, NDVI & inventory.';
   chat.appendChild(typing);
   chat.scrollTop = chat.scrollHeight;
 
   let dots = 0;
   const dotsTimer = setInterval(() => {
     dots = (dots + 1) % 4;
-    typing.textContent = 'AI analysing live sensor feed' + '.'.repeat(dots);
-  }, 350);
+    typing.textContent = '🤖 Analysing live sensors, NDVI & inventory' + '.'.repeat(dots);
+  }, 280);
 
   setTimeout(() => {
     clearInterval(dotsTimer);
@@ -2528,22 +2794,51 @@ function askAI(preset) {
     updateAILiveStatus(snapshot);
 
     const result = buildAIResponse(q, snapshot);
+    const meta = {
+      intentLabel: result.intentLabel,
+      confidence: result.confidence,
+      time: formatTime(snapshot.timestamp),
+      actions: result.actions || []
+    };
+
     const botDiv = document.createElement('div');
     botDiv.className = 'ai-msg bot';
     chat.appendChild(botDiv);
 
-    streamBotText(botDiv, result.text, () => {
+    streamBotText(botDiv, result.text, meta, () => {
       AI_STATE.history.push({
         question: q,
         answer: result.text,
+        intentLabel: result.intentLabel,
         confidence: result.confidence,
+        actions: result.actions || [],
         at: snapshot.timestamp.toISOString(),
       });
       if (AI_STATE.history.length > 20) AI_STATE.history.shift();
+      saveAIHistory();
       AI_STATE.isResponding = false;
     });
-  }, 900);
+  }, 650);
 }
+
+(function restoreAIHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(AI_HISTORY_KEY) || '[]');
+    if (Array.isArray(saved) && saved.length) {
+      AI_STATE.history = saved.slice(-15);
+      AI_STATE.history.forEach(item => {
+        addChatMessage('user', item.question);
+        addChatMessage('bot', item.answer, {
+          intentLabel: item.intentLabel || 'AI Advisor',
+          confidence: item.confidence || 0.88,
+          time: item.at ? formatTime(new Date(item.at)) : '',
+          actions: item.actions || []
+        });
+      });
+    }
+  } catch (e) {}
+  updateAILiveStatus(getLiveFarmSnapshot());
+})();
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && document.activeElement.id === 'ai-input' && !e.shiftKey) {

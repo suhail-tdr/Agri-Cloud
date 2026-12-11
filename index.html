@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/index.css">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
+<script src="js/i18n.js" defer></script>
 </head>
 <body>
 
@@ -27,29 +28,39 @@
       <span class="logo-text">Agri <span>Cloud</span></span>
     </a>
     <ul class="nav-links">
-      <li><a href="#solutions">Solutions</a></li>
-      <li><a href="#how">How It Works</a></li>
-      <li><a href="#crops">Crop Monitor</a></li>
-      <li><a href="#weather">Weather</a></li>
-      <li><a href="#pricing">Plans</a></li>
-      <li><a href="#about">About</a></li>
+      <li><a href="#solutions" data-i18n="nav.solutions">Solutions</a></li>
+      <li><a href="#how" data-i18n="nav.how">How It Works</a></li>
+      <li><a href="#crops" data-i18n="nav.crops">Crop Monitor</a></li>
+      <li><a href="#weather" data-i18n="nav.weather">Weather</a></li>
+      <li><a href="#pricing" data-i18n="nav.pricing">Plans</a></li>
+      <li><a href="#about" data-i18n="nav.about">About</a></li>
     </ul>
     <div class="nav-actions">
-      <a href="login.html" class="btn btn-outline">Farm Login</a>
-      <a href="#contact" class="btn btn-primary">Get Started</a>
+      <select class="lang-select" aria-label="Select language" onchange="setAgriLang(this.value)">
+        <option value="en">EN · English</option>
+        <option value="ml">ML · മലയാളം</option>
+        <option value="hi">HI · हिन्दी</option>
+      </select>
+      <a href="login.html" class="btn btn-outline" data-i18n="nav.login">Farm Login</a>
+      <a href="#contact" class="btn btn-primary" data-i18n="nav.start">Get Started</a>
     </div>
     <button class="nav-burger" onclick="toggleMenu()" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
   </div>
   <div class="nav-mobile" id="navMobile">
-    <a href="#solutions">Solutions</a>
-    <a href="#how">How It Works</a>
-    <a href="#crops">Crop Monitor</a>
-    <a href="#weather">Weather</a>
-    <a href="#pricing">Plans</a>
-    <a href="#about">About</a>
-    <a href="login.html" class="btn btn-primary" style="margin-top:1rem;display:inline-block">Farm Login</a>
+    <a href="#solutions" data-i18n="nav.solutions">Solutions</a>
+    <a href="#how" data-i18n="nav.how">How It Works</a>
+    <a href="#crops" data-i18n="nav.crops">Crop Monitor</a>
+    <a href="#weather" data-i18n="nav.weather">Weather</a>
+    <a href="#pricing" data-i18n="nav.pricing">Plans</a>
+    <a href="#about" data-i18n="nav.about">About</a>
+    <select class="lang-select" aria-label="Select language" onchange="setAgriLang(this.value)" style="margin-top:0.5rem;color:var(--text);border-color:var(--border);background:var(--bg-alt)">
+      <option value="en">EN · English</option>
+      <option value="ml">ML · മലയാളം</option>
+      <option value="hi">HI · हिन्दी</option>
+    </select>
+    <a href="login.html" class="btn btn-primary" style="margin-top:0.75rem;display:inline-block" data-i18n="nav.login">Farm Login</a>
   </div>
 </nav>
 
@@ -58,42 +69,46 @@
   <div class="hero-bg">
     <div class="hero-gradient"></div>
     <div class="hero-particles" id="particles"></div>
+    <svg class="hero-rice-bg" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true">
+      <path class="hero-rice-wave" fill="rgba(63,160,78,0.22)" d="M0,78 Q180,44 360,74 T720,68 T1080,76 T1440,58 L1440,130 L0,130 Z"/>
+      <path fill="rgba(125,206,141,0.14)" d="M0,98 Q220,76 440,94 T880,92 T1320,86 L1440,96 L1440,130 L0,130 Z"/>
+    </svg>
   </div>
   <div class="hero-content">
     <div class="hero-badge">
       <span class="badge-dot"></span>
-      <span>Trusted by <span id="farm-counter">3,200</span>+ farms across India</span>
+      <span><span data-i18n="idx.hero.badge_prefix">Trusted by</span> <span id="farm-counter">3,200</span><span data-i18n="idx.hero.badge_suffix">+ farms across India</span></span>
     </div>
-    <h1 class="hero-title">
+    <h1 class="hero-title" data-i18n="idx.hero.title">
       Smart Farming<br>
       <em>for the Next</em><br>
       Generation
     </h1>
-    <p class="hero-sub">Real-time crop monitoring, soil analytics, satellite imaging, and IoT-powered farm management — all in one platform built for modern Indian agriculture.</p>
+    <p class="hero-sub" data-i18n="idx.hero.sub">Real-time crop monitoring, soil analytics, satellite imaging, and IoT-powered farm management — all in one platform built for modern Indian agriculture.</p>
     <div class="hero-btns">
-      <a href="login.html" class="btn btn-primary btn-lg">Access Your Farm Dashboard</a>
-      <a href="#solutions" class="btn btn-ghost btn-lg">Explore Solutions ↓</a>
+      <a href="login.html" class="btn btn-primary btn-lg" data-i18n="idx.hero.cta1">Access Your Farm Dashboard</a>
+      <a href="#solutions" class="btn btn-ghost btn-lg" data-i18n="idx.hero.cta2">Explore Solutions ↓</a>
     </div>
     <div class="hero-stats">
-      <div class="hstat"><span class="hstat-num" data-target="98.7" data-suffix="%">0%</span><span class="hstat-label">Crop Yield Accuracy</span></div>
+      <div class="hstat"><span class="hstat-num" data-target="98.7" data-suffix="%">0%</span><span class="hstat-label" data-i18n="idx.hero.stat1">Crop Yield Accuracy</span></div>
       <div class="hstat-div"></div>
-      <div class="hstat"><span class="hstat-num" data-target="3200" data-suffix="+">0</span><span class="hstat-label">Active Farms</span></div>
+      <div class="hstat"><span class="hstat-num" data-target="3200" data-suffix="+">0</span><span class="hstat-label" data-i18n="idx.hero.stat2">Active Farms</span></div>
       <div class="hstat-div"></div>
-      <div class="hstat"><span class="hstat-num" data-target="18" data-prefix="₹" data-suffix="Cr+">₹0</span><span class="hstat-label">Farmer Savings</span></div>
+      <div class="hstat"><span class="hstat-num" data-target="18" data-prefix="₹" data-suffix="Cr+">₹0</span><span class="hstat-label" data-i18n="idx.hero.stat3">Farmer Savings</span></div>
     </div>
   </div>
   <div class="hero-visual">
     <div class="farm-card">
       <div class="farm-card-header">
         <span class="fc-dot green"></span>
-        <span>Live Farm Status — Tiruvalla</span>
+        <span data-i18n="idx.card.title">Live Farm Status — Tiruvalla</span>
         <span class="fc-live">LIVE</span>
       </div>
       <div class="sensor-grid">
-        <div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-val" id="h-temp">28.4°C</div><div class="sensor-label">Temperature</div></div>
-        <div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-val" id="h-humid">72%</div><div class="sensor-label">Humidity</div></div>
-        <div class="sensor-item"><div class="sensor-icon">🌱</div><div class="sensor-val" id="h-soil">64%</div><div class="sensor-label">Soil Moisture</div></div>
-        <div class="sensor-item"><div class="sensor-icon">☀️</div><div class="sensor-val" id="h-light">8.2k lux</div><div class="sensor-label">Light Intensity</div></div>
+        <div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-val" id="h-temp">28.4°C</div><div class="sensor-label" data-i18n="idx.card.temp">Temperature</div></div>
+        <div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-val" id="h-humid">72%</div><div class="sensor-label" data-i18n="idx.card.humid">Humidity</div></div>
+        <div class="sensor-item"><div class="sensor-icon">🌱</div><div class="sensor-val" id="h-soil">64%</div><div class="sensor-label" data-i18n="idx.card.soil">Soil Moisture</div></div>
+        <div class="sensor-item"><div class="sensor-icon">☀️</div><div class="sensor-val" id="h-light">8.2k lux</div><div class="sensor-label" data-i18n="idx.card.light">Light Intensity</div></div>
       </div>
       <div class="crop-progress">
         <div class="cp-label"><span>Rice (Kuruvai)</span><span class="cp-pct">68%</span></div>
@@ -103,7 +118,7 @@
       </div>
       <div class="farm-alert">
         <span>⚠️</span>
-        <span>Irrigation recommended — Field 3 moisture below threshold</span>
+        <span data-i18n="idx.card.alert">Irrigation recommended — Field 3 moisture below threshold</span>
       </div>
     </div>
   </div>
@@ -118,9 +133,9 @@
 <section class="section" id="solutions">
   <div class="container">
     <div class="section-header">
-      <div class="section-tag reveal">OUR PLATFORM</div>
-      <h2 class="reveal delay-1">Complete Farm Management Suite</h2>
-      <p class="reveal delay-2">Everything you need to run a modern, data-driven farm operation across India</p>
+      <div class="section-tag reveal" data-i18n="idx.sol.tag">OUR PLATFORM</div>
+      <h2 class="reveal delay-1" data-i18n="idx.sol.h">Complete Farm Management Suite</h2>
+      <p class="reveal delay-2" data-i18n="idx.sol.p">Everything you need to run a modern, data-driven farm operation across India</p>
     </div>
     <div class="solutions-grid">
       <div class="sol-card reveal delay-1">
@@ -168,25 +183,25 @@
 <section class="section section-tinted" id="how">
   <div class="container">
     <div class="section-header">
-      <div class="section-tag reveal">HOW IT WORKS</div>
-      <h2 class="reveal delay-1">Up and Running in 3 Steps</h2>
-      <p class="reveal delay-2">From installation to insights in less than 48 hours</p>
+      <div class="section-tag reveal" data-i18n="idx.how.tag">HOW IT WORKS</div>
+      <h2 class="reveal delay-1" data-i18n="idx.how.h">Up and Running in 3 Steps</h2>
+      <p class="reveal delay-2" data-i18n="idx.how.p">From installation to insights in less than 48 hours</p>
     </div>
     <div class="steps-grid reveal delay-1">
       <div class="step-card">
         <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3)">1</div>
-        <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem">Install Sensors</h3>
+        <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem" data-i18n="idx.step1.h">Install Sensors</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Place our wireless IoT sensors in your fields. No wiring needed — runs on solar-charged batteries for 2+ years.</p>
       </div>
       <div class="step-card">
         <div class="step-line"></div>
         <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3);position:relative;z-index:1">2</div>
-        <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem">Connect Your Farm</h3>
+        <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem" data-i18n="idx.step2.h">Connect Your Farm</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Create your free account, register your fields, and link your sensors. Our team guides you through setup remotely.</p>
       </div>
       <div class="step-card">
         <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3)">3</div>
-        <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem">Grow Smarter</h3>
+        <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem" data-i18n="idx.step3.h">Grow Smarter</h3>
         <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Get real-time alerts, AI recommendations, market prices, and satellite maps — all on your phone or desktop.</p>
       </div>
     </div>
@@ -197,9 +212,9 @@
 <section class="section section-dark" id="crops">
   <div class="container">
     <div class="section-header light">
-      <div class="section-tag reveal">LIVE DATA</div>
-      <h2 class="reveal delay-1">Real-Time Crop Monitor</h2>
-      <p class="reveal delay-2">Live sensor data from our network across Kerala</p>
+      <div class="section-tag reveal" data-i18n="idx.crop.tag">LIVE DATA</div>
+      <h2 class="reveal delay-1" data-i18n="idx.crop.h">Real-Time Crop Monitor</h2>
+      <p class="reveal delay-2" data-i18n="idx.crop.p">Live sensor data from our network across Kerala</p>
     </div>
     <div class="crop-monitor reveal">
       <div class="cm-sidebar">
@@ -241,8 +256,8 @@
 <section class="section" id="weather">
   <div class="container">
     <div class="section-header">
-      <div class="section-tag reveal">FORECAST</div>
-      <h2 class="reveal delay-1">5-Day Farm Weather Forecast</h2>
+      <div class="section-tag reveal" data-i18n="idx.wx.tag">FORECAST</div>
+      <h2 class="reveal delay-1" data-i18n="idx.wx.h">5-Day Farm Weather Forecast</h2>
       <p class="reveal delay-2">Tiruvalla, Kerala — IMD hyper-local data, updated every 3 hours</p>
       <div class="weather-head-tools" aria-label="Temperature unit toggle">
         <button class="unit-btn active" id="unit-c" type="button" onclick="setWeatherUnit('C')">°C</button>
@@ -262,8 +277,8 @@
 <section class="section section-tinted" id="market">
   <div class="container">
     <div class="section-header">
-      <div class="section-tag reveal">MARKET INTELLIGENCE</div>
-      <h2 class="reveal delay-1">Live Commodity Prices</h2>
+      <div class="section-tag reveal" data-i18n="idx.mkt.tag">MARKET INTELLIGENCE</div>
+      <h2 class="reveal delay-1" data-i18n="idx.mkt.h">Live Commodity Prices</h2>
       <p class="reveal delay-2">Kerala Mandi prices — refreshed every 15 minutes</p>
     </div>
     <div class="market-toolbar reveal">
@@ -287,17 +302,17 @@
 <section class="section" id="pricing">
   <div class="container">
     <div class="section-header">
-      <div class="section-tag reveal">ROI &amp; PRICING</div>
-      <h2 class="reveal delay-1">Estimate Your Farm Savings</h2>
+      <div class="section-tag reveal" data-i18n="idx.roi.tag">ROI &amp; PRICING</div>
+      <h2 class="reveal delay-1" data-i18n="idx.roi.h">Estimate Your Farm Savings</h2>
       <p class="reveal delay-2">Calculate seasonal water and yield savings and pick a plan tailored to your acreage</p>
     </div>
 
     <div class="roi-box reveal">
       <div class="roi-grid">
         <div class="roi-controls">
-          <label for="roi-hectares"><span>Farm Area</span><span id="roi-hec-val" style="color:var(--green)">4 ha</span></label>
+          <label for="roi-hectares"><span data-i18n="idx.roi.area">Farm Area</span><span id="roi-hec-val" style="color:var(--green)">4 ha</span></label>
           <input class="roi-range" id="roi-hectares" type="range" min="1" max="30" value="4" oninput="updateRoiEstimator()">
-          <label for="roi-crop"><span>Primary Crop</span></label>
+          <label for="roi-crop"><span data-i18n="idx.roi.crop">Primary Crop</span></label>
           <select class="roi-select" id="roi-crop" onchange="updateRoiEstimator()">
             <option value="rice">Rice (Kuruvai / Jyothi)</option>
             <option value="coconut">Coconut</option>
@@ -309,15 +324,15 @@
         <div class="roi-results">
           <div class="roi-stat">
             <div class="roi-stat-num" id="roi-water">1,680 kL</div>
-            <div class="roi-stat-lbl">Est. Water Saved / Yr</div>
+            <div class="roi-stat-lbl" data-i18n="idx.roi.water">Est. Water Saved / Yr</div>
           </div>
           <div class="roi-stat">
             <div class="roi-stat-num" id="roi-savings">₹74,000</div>
-            <div class="roi-stat-lbl">Projected Net Gain</div>
+            <div class="roi-stat-lbl" data-i18n="idx.roi.gain">Projected Net Gain</div>
           </div>
           <div class="roi-stat">
             <div class="roi-stat-num" id="roi-plan" style="font-size:1.15rem">Pro (₹499/mo)</div>
-            <div class="roi-stat-lbl">Recommended Tier</div>
+            <div class="roi-stat-lbl" data-i18n="idx.roi.tier">Recommended Tier</div>
           </div>
         </div>
       </div>
@@ -394,8 +409,8 @@
   <div class="container">
     <div class="about-grid">
       <div class="about-text reveal">
-        <div class="section-tag">ABOUT US</div>
-        <h2>Built by Farmers,<br>Powered by Technology</h2>
+        <div class="section-tag" data-i18n="idx.abt.tag">ABOUT US</div>
+        <h2 data-i18n="idx.abt.h">Built by Farmers,<br>Powered by Technology</h2>
         <p>Agri Cloud was founded in 2019 by a team of agricultural engineers and software developers from Kerala. We believe every farmer deserves access to the same data and tools that large agribusinesses use.</p>
         <p style="margin-top:1rem">Our platform currently serves over 3,200 farms across Kerala, Tamil Nadu, Karnataka, and Andhra Pradesh, helping farmers increase yields by an average of 27% while reducing water usage by 35%.</p>
         <div class="about-stats">
@@ -431,8 +446,8 @@
 <section class="section section-tinted" id="faq">
   <div class="container">
     <div class="section-header">
-      <div class="section-tag reveal">FAQ</div>
-      <h2 class="reveal delay-1">Common Questions</h2>
+      <div class="section-tag reveal" data-i18n="idx.faq.tag">FAQ</div>
+      <h2 class="reveal delay-1" data-i18n="idx.faq.h">Common Questions</h2>
     </div>
     <div class="faq-wrap reveal delay-1">
       <div class="faq-item open">
@@ -463,18 +478,18 @@
 <section class="section register-section" id="contact">
   <div class="container">
     <div class="register-box reveal">
-      <h2>Start Monitoring Your Farm Today</h2>
-      <p>Join 3,200+ farmers already using Agri Cloud. Free 30-day trial. No credit card required.</p>
+      <h2 data-i18n="idx.reg.h">Start Monitoring Your Farm Today</h2>
+      <p data-i18n="idx.reg.p">Join 3,200+ farmers already using Agri Cloud. Free 30-day trial. No credit card required.</p>
       <form class="register-form" onsubmit="registerSubmit(event)">
-        <input type="text" id="register-name" placeholder="Your Name" required>
-        <input type="tel" id="register-phone" placeholder="Phone Number" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
-        <input type="text" id="register-location" placeholder="District / Village">
+        <input type="text" id="register-name" placeholder="Your Name" data-i18n-placeholder="idx.reg.name" required>
+        <input type="tel" id="register-phone" placeholder="Phone Number" data-i18n-placeholder="idx.reg.phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
+        <input type="text" id="register-location" placeholder="District / Village" data-i18n-placeholder="idx.reg.loc">
         <select class="register-select" id="register-plan" aria-label="Preferred plan">
           <option value="Starter Trial">Starter Trial (Free 30d)</option>
           <option value="Pro Farmer (₹499/mo)" selected>Pro Farmer (₹499/mo)</option>
           <option value="Enterprise Cluster">Enterprise Cluster</option>
         </select>
-        <button type="submit" class="btn btn-primary btn-lg">Get Free Trial →</button>
+        <button type="submit" class="btn btn-primary btn-lg" data-i18n="idx.reg.btn">Get Free Trial →</button>
       </form>
       <p class="register-note">By registering, you agree to our <a href="#terms" onclick="showLegalModal('terms', event)">Terms of Service</a> and <a href="#privacy" onclick="showLegalModal('privacy', event)">Privacy Policy</a>.</p>
     </div>

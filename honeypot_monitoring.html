@@ -84,7 +84,8 @@
 <div class="layout">
 
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <button class="sb-collapse-btn" id="sb-collapse-btn" type="button" onclick="toggleMobSidebar()">☰ VISITOR FINGERPRINT &amp; SECTIONS ▾</button>
+  <aside class="sidebar" id="mon-sidebar">
 
     <div class="sb-head">Visitor Fingerprint</div>
     <div class="fp">
@@ -145,6 +146,7 @@
         <div class="feed-filter-tabs" role="tablist" aria-label="Filter monitoring events">
           <button class="feed-filter-btn active" type="button" onclick="setFeedTypeFilter('ALL', this)">ALL</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('RISK', this)">HIGH RISK</button>
+          <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('terminal', this)">COMMANDS</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('copy', this)">COPIES</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('section', this)">SECTIONS</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('click', this)">CLICKS</button>
@@ -265,9 +267,14 @@ setInterval(()=>{ document.getElementById('clock').textContent = new Date().toLo
 
 // Risk engine
 const RISK = {
-  visit: 0, scroll: 1, section: 8, click: 3, select: 4, copy: 20,
+  visit: 0, scroll: 1, section: 8, click: 3, select: 4, copy: 20, terminal: 15,
   time: 10, exit: 0, shortcut: 12, print: 18, rightclick: 6, focus: 1, blur: 0
 };
+
+function toggleMobSidebar() {
+  const sb = document.getElementById('mon-sidebar');
+  if (sb) sb.classList.toggle('collapsed-mob');
+}
 function addRisk(pts){
   riskScore = Math.min(riskScore+pts, 100);
   set('s-risk', riskScore);
@@ -314,17 +321,17 @@ function findSection(text){
 
 // Badge + icon maps
 const BADGE_CLS  = {
-  visit:'badge-visit', click:'badge-click', section:'badge-section', copy:'badge-copy',
+  visit:'badge-visit', click:'badge-click', section:'badge-section', copy:'badge-copy', terminal:'badge-terminal',
   select:'badge-select', scroll:'badge-scroll', time:'badge-time', exit:'badge-exit',
   shortcut:'badge-shortcut', print:'badge-print', rightclick:'badge-rightclick', focus:'badge-focus', blur:'badge-blur'
 };
 const TYPE_LABEL = {
-  visit:'VISIT', click:'CLICK', section:'SECTION', copy:'COPY', select:'SELECT',
+  visit:'VISIT', click:'CLICK', section:'SECTION', copy:'COPY', terminal:'COMMAND', select:'SELECT',
   scroll:'SCROLL', time:'TIME', exit:'EXIT', shortcut:'SHORTCUT', print:'PRINT',
   rightclick:'R-CLICK', focus:'FOCUS', blur:'TAB AWAY'
 };
 const ICONS      = {
-  visit:'🌐', click:'🖱️', section:'👁️', copy:'📋', select:'✂️', scroll:'📜',
+  visit:'🌐', click:'🖱️', section:'👁️', copy:'📋', terminal:'💻', select:'✂️', scroll:'📜',
   time:'⏱️', exit:'🚪', shortcut:'⌨️', print:'🖨️', rightclick:'🖱️', focus:'🔍', blur:'👁️'
 };
 
@@ -362,7 +369,7 @@ function buildItem(e){
 
 function matchesFeedFilter(e) {
   const type = e.type || 'visit';
-  if (feedFilterType === 'RISK' && !['copy', 'shortcut', 'print', 'select', 'rightclick', 'exit'].includes(type)) return false;
+  if (feedFilterType === 'RISK' && !['copy', 'terminal', 'shortcut', 'print', 'select', 'rightclick', 'exit'].includes(type)) return false;
   if (!['ALL', 'RISK'].includes(feedFilterType) && type !== feedFilterType) return false;
   if (activeSectionFilter) {
     const haySec = `${e.section || ''} ${e.activity || ''}`;
@@ -543,7 +550,7 @@ function simulateTrapEvent() {
   const samples = [
     { type: 'section', section: 'API Keys', activity: 'Opened API Keys section in AGRI-CLUSTER-07' },
     { type: 'copy', section: 'API Keys', activity: 'Copied data: sk_live_agri_98f2c1a04d9e' },
-    { type: 'click', section: 'Live Terminal', activity: 'Clicked Live Terminal and ran: cat .env' }
+    { type: 'terminal', section: 'Live Terminal', activity: 'Executed terminal command in Live Terminal: "cat .env"' }
   ];
   let all = [];
   try { all = JSON.parse(localStorage.getItem(FAKE_KEY) || '[]'); } catch { all = []; }
