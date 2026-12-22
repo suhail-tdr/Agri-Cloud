@@ -7,13 +7,18 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#16a34a">
+<meta name="description" content="Agri Cloud — real-time smart farming, IoT soil monitoring, ISRO NDVI satellite maps, weather alerts, and Kerala mandi prices in English, Malayalam, and Hindi.">
+<meta property="og:title" content="Agri Cloud — Smart Farming Solutions">
+<meta property="og:description" content="Monitor crops, soil moisture, NDVI health, irrigation, weather, and live mandi prices in one offline-ready platform.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261223-i18n">
-<link rel="stylesheet" href="css/index.css?v=20261223-i18n">
+<link rel="stylesheet" href="css/style.css?v=20261223-idx-ux">
+<link rel="stylesheet" href="css/index.css?v=20261223-idx-ux">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
-<script src="js/i18n.js" defer></script>
+<script src="js/i18n.js?v=20261223-idx-ux" defer></script>
 <script src="js/pwa.js" defer></script>
 </head>
 <body>
@@ -22,7 +27,7 @@
 <div id="scroll-progress"></div>
 
 <!-- Back to top -->
-<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="back-top" type="button" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
 <!-- NAV -->
 <nav class="nav" id="navbar">
@@ -40,7 +45,6 @@
       <li><a href="#about" data-i18n="nav.about">About</a></li>
     </ul>
     <div class="nav-actions">
-      <span id="idx-net-pill" style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.28rem 0.65rem;border-radius:999px;font-size:0.75rem;font-weight:700;background:rgba(34,197,94,0.14);color:#16a34a;border:1px solid rgba(34,197,94,0.32);white-space:nowrap;">● Online Sync</span>
       <select class="lang-select" aria-label="Select language" onchange="setAgriLang(this.value)">
         <option value="en">EN · English</option>
         <option value="ml">ML · മലയാളം</option>
@@ -49,7 +53,7 @@
       <a href="login.html" class="btn btn-outline" data-i18n="nav.login">Farm Login</a>
       <a href="#contact" class="btn btn-primary" data-i18n="nav.start">Get Started</a>
     </div>
-    <button class="nav-burger" onclick="toggleMenu()" aria-label="Menu">
+    <button class="nav-burger" type="button" onclick="toggleMenu()" aria-label="Menu" aria-expanded="false" aria-controls="navMobile">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -65,7 +69,10 @@
       <option value="ml">ML · മലയാളം</option>
       <option value="hi">HI · हिन्दी</option>
     </select>
-    <a href="login.html" class="btn btn-primary" style="margin-top:0.75rem;display:inline-block" data-i18n="nav.login">Farm Login</a>
+    <div class="nav-mobile-actions">
+      <a href="login.html" class="btn btn-outline" data-i18n="nav.login">Farm Login</a>
+      <a href="#contact" class="btn btn-primary" data-i18n="nav.start">Get Started</a>
+    </div>
   </div>
 </nav>
 
@@ -107,7 +114,7 @@
       <div class="farm-card-header">
         <span class="fc-dot green"></span>
         <span data-i18n="idx.card.title">Live Farm Status — Tiruvalla</span>
-        <span class="fc-live">LIVE</span>
+        <span class="fc-live" data-i18n="idx.card.live">LIVE</span>
       </div>
       <div class="sensor-grid">
         <div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-val" id="h-temp">28.4°C</div><div class="sensor-label" data-i18n="idx.card.temp">Temperature</div></div>
@@ -116,9 +123,9 @@
         <div class="sensor-item"><div class="sensor-icon">☀️</div><div class="sensor-val" id="h-light">8.2k lux</div><div class="sensor-label" data-i18n="idx.card.light">Light Intensity</div></div>
       </div>
       <div class="crop-progress">
-        <div class="cp-label"><span>Rice (Kuruvai)</span><span class="cp-pct">68%</span></div>
+        <div class="cp-label"><span data-i18n="idx.card.rice">Rice (Kuruvai)</span><span class="cp-pct">68%</span></div>
         <div class="cp-bar"><div class="cp-fill" style="width:0%;background:var(--green)" id="cp1"></div></div>
-        <div class="cp-label" style="margin-top:0.75rem"><span>Turmeric</span><span class="cp-pct">45%</span></div>
+        <div class="cp-label" style="margin-top:0.75rem"><span data-i18n="idx.card.turmeric">Turmeric</span><span class="cp-pct">45%</span></div>
         <div class="cp-bar"><div class="cp-fill" style="width:0%;background:var(--amber)" id="cp2"></div></div>
       </div>
       <div class="farm-alert">
@@ -146,39 +153,39 @@
       <div class="sol-card reveal delay-1">
         <div class="sol-icon">📡</div>
         <h3 data-i18n="idx.sol.s1">IoT Sensor Network</h3>
-        <p>Deploy wireless sensors across your fields for 24/7 monitoring of soil, weather, and crop conditions.</p>
-        <ul class="sol-list"><li>Soil moisture & pH</li><li>Temperature & humidity</li><li>Rainfall measurement</li><li>Wind speed & direction</li></ul>
+        <p data-i18n="idx.sol.s1p">Deploy wireless sensors across your fields for 24/7 monitoring of soil, weather, and crop conditions.</p>
+        <ul class="sol-list"><li data-i18n="idx.sol.s1l1">Soil moisture & pH</li><li data-i18n="idx.sol.s1l2">Temperature & humidity</li><li data-i18n="idx.sol.s1l3">Rainfall measurement</li><li data-i18n="idx.sol.s1l4">Wind speed & direction</li></ul>
       </div>
       <div class="sol-card featured reveal delay-2">
-        <div class="sol-badge">MOST POPULAR</div>
+        <div class="sol-badge" data-i18n="idx.sol.pop">MOST POPULAR</div>
         <div class="sol-icon">🌾</div>
         <h3 data-i18n="idx.sol.s2">Crop Analytics AI</h3>
-        <p>AI-powered crop health analysis using satellite imagery and sensor data to predict yield and detect disease early.</p>
-        <ul class="sol-list"><li>Disease & pest detection</li><li>Yield prediction</li><li>Harvest scheduling</li><li>Nutrient deficiency alerts</li></ul>
+        <p data-i18n="idx.sol.s2p">AI-powered crop health analysis using satellite imagery and sensor data to predict yield and detect disease early.</p>
+        <ul class="sol-list"><li data-i18n="idx.sol.s2l1">Disease & pest detection</li><li data-i18n="idx.sol.s2l2">Yield prediction</li><li data-i18n="idx.sol.s2l3">Harvest scheduling</li><li data-i18n="idx.sol.s2l4">Nutrient deficiency alerts</li></ul>
       </div>
       <div class="sol-card reveal delay-3">
         <div class="sol-icon">🚿</div>
         <h3 data-i18n="idx.sol.s3">Smart Irrigation</h3>
-        <p>Automated irrigation scheduling based on real-time soil moisture, evapotranspiration, and weather forecasts.</p>
-        <ul class="sol-list"><li>Auto-scheduling</li><li>Water usage tracking</li><li>Drip & sprinkler control</li><li>30–35% water savings</li></ul>
+        <p data-i18n="idx.sol.s3p">Automated irrigation scheduling based on real-time soil moisture, evapotranspiration, and weather forecasts.</p>
+        <ul class="sol-list"><li data-i18n="idx.sol.s3l1">Auto-scheduling</li><li data-i18n="idx.sol.s3l2">Water usage tracking</li><li data-i18n="idx.sol.s3l3">Drip & sprinkler control</li><li data-i18n="idx.sol.s3l4">30–35% water savings</li></ul>
       </div>
       <div class="sol-card reveal delay-4">
         <div class="sol-icon">🛰️</div>
         <h3 data-i18n="idx.sol.s4">Satellite Monitoring</h3>
-        <p>Weekly NDVI satellite analysis using ISRO ResourceSat data to track vegetation health across every field.</p>
-        <ul class="sol-list"><li>NDVI & NDWI mapping</li><li>Field boundary tools</li><li>Historical comparison</li><li>Automated PDF reports</li></ul>
+        <p data-i18n="idx.sol.s4p">Weekly NDVI satellite analysis using ISRO ResourceSat data to track vegetation health across every field.</p>
+        <ul class="sol-list"><li data-i18n="idx.sol.s4l1">NDVI & NDWI mapping</li><li data-i18n="idx.sol.s4l2">Field boundary tools</li><li data-i18n="idx.sol.s4l3">Historical comparison</li><li data-i18n="idx.sol.s4l4">Automated PDF reports</li></ul>
       </div>
       <div class="sol-card reveal delay-5">
         <div class="sol-icon">📊</div>
         <h3 data-i18n="idx.sol.s5">Market Intelligence</h3>
-        <p>Real-time mandi commodity prices, demand forecasting, and direct buyer connections through our marketplace.</p>
-        <ul class="sol-list"><li>Live mandi prices</li><li>Price trend charts</li><li>Buyer connections</li><li>Contract farming</li></ul>
+        <p data-i18n="idx.sol.s5p">Real-time mandi commodity prices, demand forecasting, and direct buyer connections through our marketplace.</p>
+        <ul class="sol-list"><li data-i18n="idx.sol.s5l1">Live mandi prices</li><li data-i18n="idx.sol.s5l2">Price trend charts</li><li data-i18n="idx.sol.s5l3">Buyer connections</li><li data-i18n="idx.sol.s5l4">Contract farming</li></ul>
       </div>
       <div class="sol-card reveal delay-6">
         <div class="sol-icon">🧪</div>
         <h3 data-i18n="idx.sol.s6">Soil Intelligence</h3>
-        <p>Digital soil health reports with fertilizer and lime recommendations tailored to each of your fields.</p>
-        <ul class="sol-list"><li>N-P-K analysis</li><li>pH & organic matter</li><li>Fertilizer planner</li><li>Season-wise advice</li></ul>
+        <p data-i18n="idx.sol.s6p">Digital soil health reports with fertilizer and lime recommendations tailored to each of your fields.</p>
+        <ul class="sol-list"><li data-i18n="idx.sol.s6l1">N-P-K analysis</li><li data-i18n="idx.sol.s6l2">pH & organic matter</li><li data-i18n="idx.sol.s6l3">Fertilizer planner</li><li data-i18n="idx.sol.s6l4">Season-wise advice</li></ul>
       </div>
     </div>
   </div>
@@ -196,18 +203,18 @@
       <div class="step-card">
         <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3)">1</div>
         <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem" data-i18n="idx.step1.h">Install Sensors</h3>
-        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Place our wireless IoT sensors in your fields. No wiring needed — runs on solar-charged batteries for 2+ years.</p>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7" data-i18n="idx.step1.p">Place our wireless IoT sensors in your fields. No wiring needed — runs on solar-charged batteries for 2+ years.</p>
       </div>
       <div class="step-card">
         <div class="step-line"></div>
         <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3);position:relative;z-index:1">2</div>
         <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem" data-i18n="idx.step2.h">Connect Your Farm</h3>
-        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Create your free account, register your fields, and link your sensors. Our team guides you through setup remotely.</p>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7" data-i18n="idx.step2.p">Create your free account, register your fields, and link your sensors. Our team guides you through setup remotely.</p>
       </div>
       <div class="step-card">
         <div style="width:64px;height:64px;background:var(--green);color:#ffffff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;margin:0 auto 1.25rem;box-shadow:0 8px 24px rgba(45,122,58,0.3)">3</div>
         <h3 style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:0.75rem" data-i18n="idx.step3.h">Grow Smarter</h3>
-        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7">Get real-time alerts, AI recommendations, market prices, and satellite maps — all on your phone or desktop.</p>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.7" data-i18n="idx.step3.p">Get real-time alerts, AI recommendations, market prices, and satellite maps — all on your phone or desktop.</p>
       </div>
     </div>
   </div>
@@ -224,33 +231,36 @@
     <div class="crop-monitor reveal">
       <div class="cm-sidebar">
         <div class="cm-tabs">
-          <button class="cm-tab active" onclick="showCrop('rice')">🌾 Rice</button>
-          <button class="cm-tab" onclick="showCrop('veg')">🥬 Vegetables</button>
-          <button class="cm-tab" onclick="showCrop('coconut')">🥥 Coconut</button>
-          <button class="cm-tab" onclick="showCrop('rubber')">🌳 Rubber</button>
+          <button class="cm-tab active" type="button" onclick="showCrop('rice')">🌾 <span data-i18n="idx.cm.rice">Rice</span></button>
+          <button class="cm-tab" type="button" onclick="showCrop('veg')">🥬 <span data-i18n="idx.cm.veg">Vegetables</span></button>
+          <button class="cm-tab" type="button" onclick="showCrop('coconut')">🥥 <span data-i18n="idx.cm.coconut">Coconut</span></button>
+          <button class="cm-tab" type="button" onclick="showCrop('rubber')">🌳 <span data-i18n="idx.cm.rubber">Rubber</span></button>
         </div>
         <div class="cm-field-stats" id="cm-stats">
-          <div class="cfs-item"><span>Crop Stage</span><span id="cs-stage" class="cfs-val">Tillering</span></div>
-          <div class="cfs-item"><span>Days to Harvest</span><span id="cs-harvest" class="cfs-val green">42 days</span></div>
-          <div class="cfs-item"><span>Expected Yield</span><span id="cs-yield" class="cfs-val">4.2 t/ha</span></div>
-          <div class="cfs-item"><span>Health Score</span><span id="cs-health" class="cfs-val green">87/100</span></div>
-          <div class="cfs-item"><span>Water Need</span><span id="cs-water" class="cfs-val amber">HIGH</span></div>
-          <div class="cfs-item"><span>Disease Risk</span><span id="cs-disease" class="cfs-val green">LOW</span></div>
+          <div class="cfs-item"><span data-i18n="idx.cm.stage">Crop Stage</span><span id="cs-stage" class="cfs-val">Tillering</span></div>
+          <div class="cfs-item"><span data-i18n="idx.cm.harvest">Days to Harvest</span><span id="cs-harvest" class="cfs-val green">42 days</span></div>
+          <div class="cfs-item"><span data-i18n="idx.cm.yield">Expected Yield</span><span id="cs-yield" class="cfs-val">4.2 t/ha</span></div>
+          <div class="cfs-item"><span data-i18n="idx.cm.health">Health Score</span><span id="cs-health" class="cfs-val green">87/100</span></div>
+          <div class="cfs-item"><span data-i18n="idx.cm.water">Water Need</span><span id="cs-water" class="cfs-val amber">HIGH</span></div>
+          <div class="cfs-item"><span data-i18n="idx.cm.disease">Disease Risk</span><span id="cs-disease" class="cfs-val green">LOW</span></div>
         </div>
       </div>
       <div class="cm-main">
-        <div class="cm-chart-title">Soil Moisture Trend — Last 7 Days</div>
+        <div class="cm-chart-head">
+          <div class="cm-chart-title" data-i18n="idx.cm.chart_h">Soil Moisture Trend — Last 7 Days</div>
+          <span class="cm-bar-readout" id="cm-bar-readout" aria-live="polite"></span>
+        </div>
         <div class="cm-chart" id="cm-chart">
           <div class="chart-bars" id="chart-bars"></div>
           <div class="chart-xaxis" id="chart-xaxis"></div>
         </div>
         <div class="cm-sensors">
-          <div class="cms-card"><div class="cms-icon">🌡️</div><div class="cms-val" id="s-temp">28.4°C</div><div class="cms-label">Air Temp</div></div>
-          <div class="cms-card"><div class="cms-icon">💧</div><div class="cms-val" id="s-hum">72%</div><div class="cms-label">Humidity</div></div>
-          <div class="cms-card"><div class="cms-icon">🌱</div><div class="cms-val" id="s-soil">64%</div><div class="cms-label">Soil Moisture</div></div>
-          <div class="cms-card"><div class="cms-icon">⚗️</div><div class="cms-val" id="s-ph">6.8</div><div class="cms-label">Soil pH</div></div>
-          <div class="cms-card"><div class="cms-icon">🌬️</div><div class="cms-val" id="s-wind">12 km/h</div><div class="cms-label">Wind</div></div>
-          <div class="cms-card"><div class="cms-icon">🌧️</div><div class="cms-val" id="s-rain">2.4mm</div><div class="cms-label">Rainfall</div></div>
+          <div class="cms-card"><div class="cms-icon">🌡️</div><div class="cms-val" id="s-temp">28.4°C</div><div class="cms-label" data-i18n="idx.cm.s_temp">Air Temp</div></div>
+          <div class="cms-card"><div class="cms-icon">💧</div><div class="cms-val" id="s-hum">72%</div><div class="cms-label" data-i18n="idx.cm.s_hum">Humidity</div></div>
+          <div class="cms-card"><div class="cms-icon">🌱</div><div class="cms-val" id="s-soil">64%</div><div class="cms-label" data-i18n="idx.cm.s_soil">Soil Moisture</div></div>
+          <div class="cms-card"><div class="cms-icon">⚗️</div><div class="cms-val" id="s-ph">6.8</div><div class="cms-label" data-i18n="idx.cm.s_ph">Soil pH</div></div>
+          <div class="cms-card"><div class="cms-icon">🌬️</div><div class="cms-val" id="s-wind">12 km/h</div><div class="cms-label" data-i18n="idx.cm.s_wind">Wind</div></div>
+          <div class="cms-card"><div class="cms-icon">🌧️</div><div class="cms-val" id="s-rain">2.4mm</div><div class="cms-label" data-i18n="idx.cm.s_rain">Rainfall</div></div>
         </div>
       </div>
     </div>
@@ -263,7 +273,7 @@
     <div class="section-header">
       <div class="section-tag reveal" data-i18n="idx.wx.tag">FORECAST</div>
       <h2 class="reveal delay-1" data-i18n="idx.wx.h">5-Day Farm Weather Forecast</h2>
-      <p class="reveal delay-2">Tiruvalla, Kerala — IMD hyper-local data, updated every 3 hours</p>
+      <p class="reveal delay-2" data-i18n="idx.wx.sub">Tiruvalla, Kerala — IMD hyper-local data, updated every 3 hours</p>
       <div class="weather-head-tools" aria-label="Temperature unit toggle">
         <button class="unit-btn active" id="unit-c" type="button" onclick="setWeatherUnit('C')">°C</button>
         <button class="unit-btn" id="unit-f" type="button" onclick="setWeatherUnit('F')">°F</button>
@@ -284,19 +294,26 @@
     <div class="section-header">
       <div class="section-tag reveal" data-i18n="idx.mkt.tag">MARKET INTELLIGENCE</div>
       <h2 class="reveal delay-1" data-i18n="idx.mkt.h">Live Commodity Prices</h2>
-      <p class="reveal delay-2">Kerala Mandi prices — refreshed every 15 minutes</p>
+      <p class="reveal delay-2" data-i18n="idx.mkt.sub">Kerala Mandi prices — refreshed every 15 minutes</p>
     </div>
     <div class="market-toolbar reveal">
-      <input class="market-search" type="search" placeholder="Search crop, variety, or mandi..." oninput="setMarketSearch(this.value)">
+      <input class="market-search" type="search" aria-label="Search crop, variety, or mandi" data-i18n-placeholder="idx.mkt.search_ph" placeholder="Search crop, variety, or mandi..." oninput="setMarketSearch(this.value)">
       <div class="market-filter-tabs" role="tablist" aria-label="Filter commodity trends">
-        <button class="market-filter-btn active" type="button" onclick="setMarketFilter('all', this)">All Crops</button>
-        <button class="market-filter-btn" type="button" onclick="setMarketFilter('up', this)">Rising ▲</button>
-        <button class="market-filter-btn" type="button" onclick="setMarketFilter('down', this)">Falling ▼</button>
+        <button class="market-filter-btn active" type="button" onclick="setMarketFilter('all', this)" data-i18n="idx.mkt.f_all">All Crops</button>
+        <button class="market-filter-btn" type="button" onclick="setMarketFilter('up', this)" data-i18n="idx.mkt.f_up">Rising ▲</button>
+        <button class="market-filter-btn" type="button" onclick="setMarketFilter('down', this)" data-i18n="idx.mkt.f_dn">Falling ▼</button>
       </div>
     </div>
     <div class="market-table-wrap reveal">
       <table class="market-table">
-        <thead><tr><th>Commodity</th><th>Variety</th><th>Today's Price</th><th>Change</th><th>Market</th><th>Trend</th></tr></thead>
+        <thead><tr>
+          <th data-i18n="idx.mkt.th_cmd">Commodity</th>
+          <th data-i18n="idx.mkt.th_var">Variety</th>
+          <th aria-sort="none"><button type="button" class="sort-th-btn" data-sort="price" onclick="sortMarketBy('price')"><span data-i18n="idx.mkt.th_price">Today's Price</span> <span class="sort-ind" aria-hidden="true">↕</span></button></th>
+          <th aria-sort="none"><button type="button" class="sort-th-btn" data-sort="change" onclick="sortMarketBy('change')"><span data-i18n="idx.mkt.th_chg">Change</span> <span class="sort-ind" aria-hidden="true">↕</span></button></th>
+          <th aria-sort="none"><button type="button" class="sort-th-btn" data-sort="market" onclick="sortMarketBy('market')"><span data-i18n="idx.mkt.th_mkt">Market</span> <span class="sort-ind" aria-hidden="true">↕</span></button></th>
+          <th data-i18n="idx.mkt.th_trd">Trend</th>
+        </tr></thead>
         <tbody id="market-tbody"></tbody>
       </table>
     </div>
@@ -309,7 +326,7 @@
     <div class="section-header">
       <div class="section-tag reveal" data-i18n="idx.roi.tag">ROI &amp; PRICING</div>
       <h2 class="reveal delay-1" data-i18n="idx.roi.h">Estimate Your Farm Savings</h2>
-      <p class="reveal delay-2">Calculate seasonal water and yield savings and pick a plan tailored to your acreage</p>
+      <p class="reveal delay-2" data-i18n="idx.roi.sub">Calculate seasonal water and yield savings and pick a plan tailored to your acreage</p>
     </div>
 
     <div class="roi-box reveal">
@@ -319,11 +336,11 @@
           <input class="roi-range" id="roi-hectares" type="range" min="1" max="30" value="4" oninput="updateRoiEstimator()">
           <label for="roi-crop"><span data-i18n="idx.roi.crop">Primary Crop</span></label>
           <select class="roi-select" id="roi-crop" onchange="updateRoiEstimator()">
-            <option value="rice">Rice (Kuruvai / Jyothi)</option>
-            <option value="coconut">Coconut</option>
-            <option value="banana">Banana (Nendran)</option>
-            <option value="turmeric">Turmeric</option>
-            <option value="veg">Mixed Vegetables</option>
+            <option value="rice" data-i18n="idx.roi.opt_rice">Rice (Kuruvai / Jyothi)</option>
+            <option value="coconut" data-i18n="idx.roi.opt_coco">Coconut</option>
+            <option value="banana" data-i18n="idx.roi.opt_ban">Banana (Nendran)</option>
+            <option value="turmeric" data-i18n="idx.roi.opt_turm">Turmeric</option>
+            <option value="veg" data-i18n="idx.roi.opt_veg">Mixed Vegetables</option>
           </select>
         </div>
         <div class="roi-results">
@@ -345,36 +362,36 @@
 
     <div class="plans-grid reveal delay-1">
       <div class="plan-card">
-        <div class="plan-name">Starter Trial</div>
-        <div class="plan-price">Free <span>/ 30 days</span></div>
-        <p class="plan-desc">Try real-time farm dashboards and weather alerts with zero upfront cost.</p>
+        <div class="plan-name" data-i18n="idx.plan.p1_name">Starter Trial</div>
+        <div class="plan-price"><span data-i18n="idx.plan.p1_price">Free</span> <span data-i18n="idx.plan.p1_unit">/ 30 days</span></div>
+        <p class="plan-desc" data-i18n="idx.plan.p1_desc">Try real-time farm dashboards and weather alerts with zero upfront cost.</p>
         <ul class="plan-list">
-          <li>Up to 2 hectares &amp; 4 plots</li>
-          <li>5-day hyper-local weather &amp; rain alerts</li>
-          <li>Mandi market ticker access</li>
+          <li data-i18n="idx.plan.p1_l1">Up to 2 hectares &amp; 4 plots</li>
+          <li data-i18n="idx.plan.p1_l2">5-day hyper-local weather &amp; rain alerts</li>
+          <li data-i18n="idx.plan.p1_l3">Mandi market ticker access</li>
         </ul>
         <button class="btn btn-outline" type="button" onclick="selectPlan('Starter Trial')" data-i18n="idx.plan.c1">Start Free Trial</button>
       </div>
       <div class="plan-card popular">
-        <span class="plan-badge">POPULAR</span>
-        <div class="plan-name">Pro Farmer</div>
-        <div class="plan-price">₹499 <span>/ month</span></div>
-        <p class="plan-desc">Full IoT LoRaWAN telemetry, weekly ISRO NDVI scans, and automated drip control.</p>
+        <span class="plan-badge" data-i18n="idx.plan.pop">POPULAR</span>
+        <div class="plan-name" data-i18n="idx.plan.p2_name">Pro Farmer</div>
+        <div class="plan-price">₹499 <span data-i18n="idx.plan.p2_unit">/ month</span></div>
+        <p class="plan-desc" data-i18n="idx.plan.p2_desc">Full IoT LoRaWAN telemetry, weekly ISRO NDVI scans, and automated drip control.</p>
         <ul class="plan-list">
-          <li>Up to 5 hectares (add-on sensors supported)</li>
-          <li>Weekly NDVI &amp; NDWI satellite heatmaps</li>
-          <li>AI crop disease &amp; N-P-K advisory + PDF export</li>
+          <li data-i18n="idx.plan.p2_l1">Up to 5 hectares (add-on sensors supported)</li>
+          <li data-i18n="idx.plan.p2_l2">Weekly NDVI &amp; NDWI satellite heatmaps</li>
+          <li data-i18n="idx.plan.p2_l3">AI crop disease &amp; N-P-K advisory + PDF export</li>
         </ul>
         <button class="btn btn-primary" type="button" onclick="selectPlan('Pro Farmer (₹499/mo)')" data-i18n="idx.plan.c2">Choose Pro Plan</button>
       </div>
       <div class="plan-card">
-        <div class="plan-name">Enterprise Cluster</div>
-        <div class="plan-price">Custom <span>/ multi-farm</span></div>
-        <p class="plan-desc">Built for FPOs, plantations, and estates with custom user roles and API access.</p>
+        <div class="plan-name" data-i18n="idx.plan.p3_name">Enterprise Cluster</div>
+        <div class="plan-price"><span data-i18n="idx.plan.p3_price">Custom</span> <span data-i18n="idx.plan.p3_unit">/ multi-farm</span></div>
+        <p class="plan-desc" data-i18n="idx.plan.p3_desc">Built for FPOs, plantations, and estates with custom user roles and API access.</p>
         <ul class="plan-list">
-          <li>Unlimited hectares &amp; multi-user permissions</li>
-          <li>Dedicated LoRaWAN gateway &amp; TimescaleDB feed</li>
-          <li>Security monitoring &amp; compliance exports</li>
+          <li data-i18n="idx.plan.p3_l1">Unlimited hectares &amp; multi-user permissions</li>
+          <li data-i18n="idx.plan.p3_l2">Dedicated LoRaWAN gateway &amp; TimescaleDB feed</li>
+          <li data-i18n="idx.plan.p3_l3">Security monitoring &amp; compliance exports</li>
         </ul>
         <button class="btn btn-outline" type="button" onclick="selectPlan('Enterprise Cluster')" data-i18n="idx.plan.c3">Request Enterprise</button>
       </div>
@@ -386,24 +403,24 @@
 <section class="testimonials">
   <div class="container">
     <div class="section-header light">
-      <div class="section-tag reveal" style="background:rgba(45,122,58,0.3);color:#7dce8d">FARMER STORIES</div>
+      <div class="section-tag reveal" style="background:rgba(45,122,58,0.3);color:#7dce8d" data-i18n="idx.testi.tag">FARMER STORIES</div>
       <h2 class="reveal delay-1" style="color:white" data-i18n="idx.testi.h">What Farmers Are Saying</h2>
     </div>
     <div class="testi-grid">
       <div class="testi-card reveal delay-1">
         <div class="testi-stars">★★★★★</div>
-        <div class="testi-quote">The irrigation automation alone saved my coconut farm. I used to waste 40% of water — now the system tells me exactly when and where to water.</div>
-        <div class="testi-author"><div class="testi-avatar">👨‍🌾</div><div><div class="testi-name">Suresh Kumar</div><div class="testi-loc">Tiruvalla, Kerala · 14.5 ha</div></div></div>
+        <div class="testi-quote" data-i18n="idx.testi.q1">The irrigation automation alone saved my coconut farm. I used to waste 40% of water — now the system tells me exactly when and where to water.</div>
+        <div class="testi-author"><div class="testi-avatar">👨‍🌾</div><div><div class="testi-name" data-i18n="idx.testi.n1">Suresh Kumar</div><div class="testi-loc" data-i18n="idx.testi.l1">Tiruvalla, Kerala · 14.5 ha</div></div></div>
       </div>
       <div class="testi-card reveal delay-2">
         <div class="testi-stars">★★★★★</div>
-        <div class="testi-quote">The AI caught early blight on my banana crop 2 weeks before I would have noticed. Saved the entire harvest. I can't imagine farming without it now.</div>
-        <div class="testi-author"><div class="testi-avatar">👩‍🌾</div><div><div class="testi-name">Meera Nair</div><div class="testi-loc">Thrissur, Kerala · 8.2 ha</div></div></div>
+        <div class="testi-quote" data-i18n="idx.testi.q2">The AI caught early blight on my banana crop 2 weeks before I would have noticed. Saved the entire harvest. I can't imagine farming without it now.</div>
+        <div class="testi-author"><div class="testi-avatar">👩‍🌾</div><div><div class="testi-name" data-i18n="idx.testi.n2">Meera Nair</div><div class="testi-loc" data-i18n="idx.testi.l2">Thrissur, Kerala · 8.2 ha</div></div></div>
       </div>
       <div class="testi-card reveal delay-3">
         <div class="testi-stars">★★★★★</div>
-        <div class="testi-quote">Market prices and the hold/sell recommendations are gold. I held my turmeric for 3 extra weeks based on the AI signal and got ₹1,200 more per quintal.</div>
-        <div class="testi-author"><div class="testi-avatar">👨‍🌾</div><div><div class="testi-name">Arjun Rajan</div><div class="testi-loc">Coimbatore, Tamil Nadu · 22 ha</div></div></div>
+        <div class="testi-quote" data-i18n="idx.testi.q3">Market prices and the hold/sell recommendations are gold. I held my turmeric for 3 extra weeks based on the AI signal and got ₹1,200 more per quintal.</div>
+        <div class="testi-author"><div class="testi-avatar">👨‍🌾</div><div><div class="testi-name" data-i18n="idx.testi.n3">Arjun Rajan</div><div class="testi-loc" data-i18n="idx.testi.l3">Coimbatore, Tamil Nadu · 22 ha</div></div></div>
       </div>
     </div>
   </div>
@@ -416,8 +433,8 @@
       <div class="about-text reveal">
         <div class="section-tag" data-i18n="idx.abt.tag">ABOUT US</div>
         <h2 data-i18n="idx.abt.h">Built by Farmers,<br>Powered by Technology</h2>
-        <p>Agri Cloud was founded in 2019 by a team of agricultural engineers and software developers from Kerala. We believe every farmer deserves access to the same data and tools that large agribusinesses use.</p>
-        <p style="margin-top:1rem">Our platform currently serves over 3,200 farms across Kerala, Tamil Nadu, Karnataka, and Andhra Pradesh, helping farmers increase yields by an average of 27% while reducing water usage by 35%.</p>
+        <p data-i18n="idx.abt.p1">Agri Cloud was founded in 2019 by a team of agricultural engineers and software developers from Kerala. We believe every farmer deserves access to the same data and tools that large agribusinesses use.</p>
+        <p style="margin-top:1rem" data-i18n="idx.abt.p2">Our platform currently serves over 3,200 farms across Kerala, Tamil Nadu, Karnataka, and Andhra Pradesh, helping farmers increase yields by an average of 27% while reducing water usage by 35%.</p>
         <div class="about-stats">
           <div class="astat"><span class="astat-num" data-target="27" data-suffix="%">0%</span><span class="astat-label" data-i18n="idx.abt.s1">Average Yield Increase</span></div>
           <div class="astat"><span class="astat-num" data-target="35" data-suffix="%">0%</span><span class="astat-label" data-i18n="idx.abt.s2">Water Savings</span></div>
@@ -425,9 +442,9 @@
         </div>
       </div>
       <div class="about-visual reveal delay-2">
-        <div class="cert-card"><div style="font-size:2.5rem;margin-bottom:0.75rem">🏆</div><div class="cert-title">AgriTech India Award 2023</div><div class="cert-sub">Best Smart Farming Platform — South India</div></div>
-        <div class="cert-card"><div style="font-size:2.5rem;margin-bottom:0.75rem">🔒</div><div class="cert-title">ISO 27001 Certified</div><div class="cert-sub">Information Security Management System</div></div>
-        <div class="cert-card"><div style="font-size:2.5rem;margin-bottom:0.75rem">🌿</div><div class="cert-title">Ministry of Agriculture</div><div class="cert-sub">Registered Digital Agriculture Service Provider</div></div>
+        <div class="cert-card"><div style="font-size:2.5rem;margin-bottom:0.75rem">🏆</div><div class="cert-title" data-i18n="idx.cert.t1">AgriTech India Award 2023</div><div class="cert-sub" data-i18n="idx.cert.s1">Best Smart Farming Platform — South India</div></div>
+        <div class="cert-card"><div style="font-size:2.5rem;margin-bottom:0.75rem">🔒</div><div class="cert-title" data-i18n="idx.cert.t2">ISO 27001 Certified</div><div class="cert-sub" data-i18n="idx.cert.s2">Information Security Management System</div></div>
+        <div class="cert-card"><div style="font-size:2.5rem;margin-bottom:0.75rem">🌿</div><div class="cert-title" data-i18n="idx.cert.t3">Ministry of Agriculture</div><div class="cert-sub" data-i18n="idx.cert.s3">Registered Digital Agriculture Service Provider</div></div>
       </div>
     </div>
   </div>
@@ -437,12 +454,12 @@
 <section class="trust-strip">
   <div class="container">
     <div class="trust-logos reveal">
-      <div class="trust-logo">🏛️ Ministry of Agriculture</div>
-      <div class="trust-logo">🌿 ICAR Certified</div>
-      <div class="trust-logo">🔒 ISO 27001</div>
-      <div class="trust-logo">☁️ AWS Partner</div>
-      <div class="trust-logo">📡 ISRO Data Feed</div>
-      <div class="trust-logo">🌾 NABARD Empanelled</div>
+      <div class="trust-logo">🏛️ <span data-i18n="idx.tr.1">Ministry of Agriculture</span></div>
+      <div class="trust-logo">🌿 <span data-i18n="idx.tr.2">ICAR Certified</span></div>
+      <div class="trust-logo">🔒 <span data-i18n="idx.tr.3">ISO 27001</span></div>
+      <div class="trust-logo">☁️ <span data-i18n="idx.tr.4">AWS Partner</span></div>
+      <div class="trust-logo">📡 <span data-i18n="idx.tr.5">ISRO Data Feed</span></div>
+      <div class="trust-logo">🌾 <span data-i18n="idx.tr.6">NABARD Empanelled</span></div>
     </div>
   </div>
 </section>
@@ -456,24 +473,24 @@
     </div>
     <div class="faq-wrap reveal delay-1">
       <div class="faq-item open">
-        <div class="faq-q" onclick="toggleFaq(this)"><span>How quickly can I set up Agri Cloud on my farm?</span><span class="faq-icon">+</span></div>
-        <div class="faq-a">Most farmers are fully set up within 48 hours. Our team remotely guides you through sensor placement and app configuration. You don't need any technical background — just a smartphone.</div>
+        <button type="button" class="faq-q" aria-expanded="true" onclick="toggleFaq(this)"><span data-i18n="idx.faq.q1">How quickly can I set up Agri Cloud on my farm?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+        <div class="faq-a" data-i18n="idx.faq.a1">Most farmers are fully set up within 48 hours. Our team remotely guides you through sensor placement and app configuration. You don't need any technical background — just a smartphone.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)"><span>Does it work in areas with poor mobile connectivity?</span><span class="faq-icon">+</span></div>
-        <div class="faq-a">Yes. Our IoT sensors use LoRaWAN — a low-power, long-range radio network that works even with weak 2G coverage. Data is synced to the cloud whenever connectivity is available and cached locally.</div>
+        <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span data-i18n="idx.faq.q2">Does it work in areas with poor mobile connectivity?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+        <div class="faq-a" data-i18n="idx.faq.a2">Yes. Our IoT sensors use LoRaWAN — a low-power, long-range radio network that works even with weak 2G coverage. Data is synced to the cloud whenever connectivity is available and cached locally.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)"><span>What crops does the AI support?</span><span class="faq-icon">+</span></div>
-        <div class="faq-a">Our AI model supports 80+ crops common in South and Central India, including rice, coconut, banana, sugarcane, cotton, turmeric, pepper, rubber, and all major vegetables. New crops are added every quarter.</div>
+        <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span data-i18n="idx.faq.q3">What crops does the AI support?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+        <div class="faq-a" data-i18n="idx.faq.a3">Our AI model supports 80+ crops common in South and Central India, including rice, coconut, banana, sugarcane, cotton, turmeric, pepper, rubber, and all major vegetables. New crops are added every quarter.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)"><span>Is my farm data secure and private?</span><span class="faq-icon">+</span></div>
-        <div class="faq-a">Absolutely. All data is encrypted in transit (TLS 1.3) and at rest (AES-256). We are ISO 27001 certified. Your farm data is never sold or shared with third parties. You own your data — you can export or delete it at any time.</div>
+        <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span data-i18n="idx.faq.q4">Is my farm data secure and private?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+        <div class="faq-a" data-i18n="idx.faq.a4">Absolutely. All data is encrypted in transit (TLS 1.3) and at rest (AES-256). We are ISO 27001 certified. Your farm data is never sold or shared with third parties. You own your data — you can export or delete it at any time.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" onclick="toggleFaq(this)"><span>How much does Agri Cloud cost?</span><span class="faq-icon">+</span></div>
-        <div class="faq-a">We offer a free 30-day trial with full features. After that, plans start at ₹499/month for up to 5 hectares. Pro and Enterprise plans are available for larger farms. Hardware (sensors) is a one-time purchase with 2-year warranty.</div>
+        <button type="button" class="faq-q" aria-expanded="false" onclick="toggleFaq(this)"><span data-i18n="idx.faq.q5">How much does Agri Cloud cost?</span><span class="faq-icon" aria-hidden="true">+</span></button>
+        <div class="faq-a" data-i18n="idx.faq.a5">We offer a free 30-day trial with full features. After that, plans start at ₹499/month for up to 5 hectares. Enterprise plans are available for larger farms and FPO clusters. Hardware (sensors) is a one-time purchase with 2-year warranty.</div>
       </div>
     </div>
   </div>
@@ -485,18 +502,19 @@
     <div class="register-box reveal">
       <h2 data-i18n="idx.reg.h">Start Monitoring Your Farm Today</h2>
       <p data-i18n="idx.reg.p">Join 3,200+ farmers already using Agri Cloud. Free 30-day trial. No credit card required.</p>
+      <div class="selected-plan-pill" id="selected-plan-pill" aria-live="polite"></div>
       <form class="register-form" onsubmit="registerSubmit(event)">
         <input type="text" id="register-name" placeholder="Your Name" data-i18n-placeholder="idx.reg.name" required>
         <input type="tel" id="register-phone" placeholder="Phone Number" data-i18n-placeholder="idx.reg.phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
         <input type="text" id="register-location" placeholder="District / Village" data-i18n-placeholder="idx.reg.loc">
         <select class="register-select" id="register-plan" aria-label="Preferred plan">
-          <option value="Starter Trial">Starter Trial (Free 30d)</option>
-          <option value="Pro Farmer (₹499/mo)" selected>Pro Farmer (₹499/mo)</option>
-          <option value="Enterprise Cluster">Enterprise Cluster</option>
+          <option value="Starter Trial" data-i18n="idx.reg.opt1">Starter Trial (Free 30d)</option>
+          <option value="Pro Farmer (₹499/mo)" selected data-i18n="idx.reg.opt2">Pro Farmer (₹499/mo)</option>
+          <option value="Enterprise Cluster" data-i18n="idx.reg.opt3">Enterprise Cluster</option>
         </select>
         <button type="submit" class="btn btn-primary btn-lg" data-i18n="idx.reg.btn">Get Free Trial →</button>
       </form>
-      <p class="register-note">By registering, you agree to our <a href="#terms" onclick="showLegalModal('terms', event)">Terms of Service</a> and <a href="#privacy" onclick="showLegalModal('privacy', event)">Privacy Policy</a>.</p>
+      <p class="register-note"><span data-i18n="idx.reg.note1">By registering, you agree to our</span> <button type="button" class="register-legal-btn" onclick="showLegalModal('terms', event)" data-i18n="idx.reg.terms">Terms of Service</button> <span data-i18n="idx.reg.and">and</span> <button type="button" class="register-legal-btn" onclick="showLegalModal('privacy', event)" data-i18n="idx.reg.priv">Privacy Policy</button>.</p>
     </div>
   </div>
 </section>
@@ -510,30 +528,30 @@
           <span class="logo-leaf">🌿</span>
           <span class="logo-text">Agri <span>Cloud</span></span>
         </div>
-        <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;line-height:1.7">Smart farming solutions for modern agriculture. Empowering Indian farmers with data and technology.</p>
+        <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;line-height:1.7" data-i18n="idx.ft.desc">Smart farming solutions for modern agriculture. Empowering Indian farmers with data and technology.</p>
       </div>
       <div>
-        <div class="footer-head">Platform</div>
+        <div class="footer-head" data-i18n="idx.ft.h1">Platform</div>
         <ul class="footer-links">
-          <li><a href="#solutions">IoT Sensors</a></li>
-          <li><a href="#crops">Crop Analytics</a></li>
-          <li><a href="#weather">Weather Forecast</a></li>
-          <li><a href="#market">Market Prices</a></li>
-          <li><a href="#pricing">Plans &amp; ROI</a></li>
-          <li><a href="login.html">Farm Login</a></li>
+          <li><a href="#solutions" data-i18n="idx.ft.l1">IoT Sensors</a></li>
+          <li><a href="#crops" data-i18n="idx.ft.l2">Crop Analytics</a></li>
+          <li><a href="#weather" data-i18n="idx.ft.l3">Weather Forecast</a></li>
+          <li><a href="#market" data-i18n="idx.ft.l4">Market Prices</a></li>
+          <li><a href="#pricing" data-i18n="idx.ft.l5">Plans &amp; ROI</a></li>
+          <li><a href="login.html" data-i18n="idx.ft.l6">Farm Login</a></li>
         </ul>
       </div>
       <div>
-        <div class="footer-head">Company</div>
+        <div class="footer-head" data-i18n="idx.ft.h2">Company</div>
         <ul class="footer-links">
-          <li><a href="#about">About Us</a></li>
-          <li><a href="#how">How It Works</a></li>
-          <li><a href="#faq">FAQ</a></li>
-          <li><a href="#contact">Register Farm</a></li>
+          <li><a href="#about" data-i18n="idx.ft.c1">About Us</a></li>
+          <li><a href="#how" data-i18n="idx.ft.c2">How It Works</a></li>
+          <li><a href="#faq" data-i18n="idx.ft.c3">FAQ</a></li>
+          <li><a href="#contact" data-i18n="idx.ft.c4">Register Farm</a></li>
         </ul>
       </div>
       <div>
-        <div class="footer-head">Contact</div>
+        <div class="footer-head" data-i18n="idx.ft.h3">Contact</div>
         <div class="footer-contact">
           <div>📍 Tiruvalla, Kerala 689101</div>
           <div>📞 +91 98765 43210</div>
@@ -542,8 +560,8 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 Agri Cloud Pvt. Ltd. All rights reserved.</span>
-      <span style="color:rgba(255,255,255,0.2);font-size:0.75rem">This site is protected by security monitoring systems.</span>
+      <span data-i18n="idx.ft.copy">© 2026 Agri Cloud Pvt. Ltd. All rights reserved.</span>
+      <span style="color:rgba(255,255,255,0.2);font-size:0.75rem" data-i18n="idx.ft.sec">This site is protected by security monitoring systems.</span>
     </div>
   </div>
 </footer>
@@ -551,18 +569,19 @@
 <div class="register-popup-backdrop" id="register-popup-backdrop"></div>
 <div class="register-popup" id="register-popup" role="dialog" aria-modal="true" aria-labelledby="register-popup-title" aria-describedby="register-popup-message">
   <div class="register-popup-icon" id="register-popup-icon">🌾</div>
-  <h3 class="register-popup-title" id="register-popup-title">Registration Submitted</h3>
-  <p class="register-popup-message" id="register-popup-message">Thank you! Our team will contact you within 24 hours to set up your free trial. 🌾</p>
-  <button type="button" class="btn btn-primary" id="register-popup-close">Close</button>
+  <h3 class="register-popup-title" id="register-popup-title" data-i18n="idx.pop.title">Registration Submitted</h3>
+  <p class="register-popup-message" id="register-popup-message" data-i18n="idx.pop.msg">Thank you! Our team will contact you within 24 hours to set up your free trial.</p>
+  <button type="button" class="btn btn-primary" id="register-popup-close" data-i18n="idx.pop.close">Close</button>
 </div>
 
-<script src="js/main.js?v=20261210"></script>
+<script src="js/main.js?v=20261223-idx-ux"></script>
 <script src="js/honeypot.js"></script>
 <script>
 /* ── SCROLL PROGRESS ─────────────────────────────────── */
 window.addEventListener('scroll', () => {
   const prog = document.getElementById('scroll-progress');
-  const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
+  const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  const maxScroll = Math.max(1, scrollHeight - window.innerHeight);
   const pct = Math.min(100, (window.scrollY / maxScroll) * 100);
   if (prog) prog.style.width = pct + '%';
 
@@ -631,39 +650,30 @@ document.querySelectorAll('[data-target]').forEach(el => counterObs.observe(el))
 
 /* ── ANIMATED PROGRESS BARS (hero card) ─────────────── */
 setTimeout(() => {
-  document.getElementById('cp1').style.width = '68%';
-  document.getElementById('cp2').style.width = '45%';
+  const cp1 = document.getElementById('cp1');
+  const cp2 = document.getElementById('cp2');
+  if (cp1) cp1.style.width = '68%';
+  if (cp2) cp2.style.width = '45%';
 }, 800);
-
-/* ── LIVE TICKER ─────────────────────────────────────── */
-(function buildTicker() {
-  const items = [
-    '🌾 Rice (Kuruvai) — <b>₹2,180/qtl</b> ↑2.3%',
-    '🥥 Coconut — <b>₹18.50/unit</b> ↑0.8%',
-    '🌿 Turmeric — <b>₹14,200/qtl</b> ↑5.7%',
-    '🍌 Banana (Nendran) — <b>₹3,400/qtl</b> <span class="dn">↓1.4%</span>',
-    '🌶️ Red Chilli — <b>₹9,600/qtl</b> <span class="dn">↓1.1%</span>',
-    '🫚 Groundnut — <b>₹5,850/qtl</b> ↑3.2%',
-    '🧅 Small Onion — <b>₹4,200/qtl</b> <span class="dn">↓0.6%</span>',
-    '🌱 Soybean — <b>₹4,650/qtl</b> ↑0.4%',
-    '🍅 Tomato — <b>₹1,240/qtl</b> <span class="dn">↓4.5%</span>',
-    '🌳 Rubber (RSS-4) — <b>₹198/kg</b> <span class="dn">↓1.5%</span>',
-  ];
-  const html = items.map(i => `<span class="ticker-item">${i}</span>`).join('');
-  const track = document.getElementById('ticker-track');
-  track.innerHTML = html + html; // duplicate for seamless loop
-})();
 
 /* ── FAQ TOGGLE ──────────────────────────────────────── */
 function toggleFaq(btn) {
   const item = btn.closest('.faq-item');
+  if (!item) return;
   const isOpen = item.classList.contains('open');
-  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-  if (!isOpen) item.classList.add('open');
+  document.querySelectorAll('.faq-item').forEach(i => {
+    i.classList.remove('open');
+    const qBtn = i.querySelector('.faq-q');
+    if (qBtn) qBtn.setAttribute('aria-expanded', 'false');
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+  }
 }
 
 /* ── REGISTER FORM ───────────────────────────────────── */
-function showRegisterPopup(state, message) {
+function showRegisterPopup(state, message, customTitle) {
   const popup = document.getElementById('register-popup');
   const backdrop = document.getElementById('register-popup-backdrop');
   const title = document.getElementById('register-popup-title');
@@ -675,11 +685,11 @@ function showRegisterPopup(state, message) {
   popup.classList.remove('error', 'success');
   if (state === 'error') {
     popup.classList.add('error');
-    title.textContent = 'Invalid Phone Number';
+    title.textContent = customTitle || 'Validation Error';
     icon.textContent = '⚠️';
   } else {
     popup.classList.add('success');
-    title.textContent = 'Registration Submitted';
+    title.textContent = customTitle || 'Registration Submitted';
     icon.textContent = '🌾';
   }
 
@@ -706,12 +716,12 @@ function showLegalModal(kind, e) {
   popup.classList.add('success');
   if (kind === 'privacy') {
     icon.textContent = '🔒';
-    title.textContent = 'Privacy Policy';
-    msg.textContent = 'Agri Cloud stores demo registration entries locally in your browser via localStorage. No personal phone or farm telemetry is transmitted to external third parties.';
+    title.textContent = window.tAgri ? window.tAgri('idx.legal.priv_t', 'Privacy Policy') : 'Privacy Policy';
+    msg.textContent = window.tAgri ? window.tAgri('idx.legal.priv_b', 'Agri Cloud stores demo registration entries locally in your browser via localStorage. No personal phone or farm telemetry is transmitted to external third parties.') : 'Agri Cloud stores demo registration entries locally in your browser via localStorage. No personal phone or farm telemetry is transmitted to external third parties.';
   } else {
     icon.textContent = '📋';
-    title.textContent = 'Terms of Service';
-    msg.textContent = 'This portal is an interactive smart-farming and cybersecurity demonstration. All trial signups, sensor readings, and security logs operate locally in your demo environment.';
+    title.textContent = window.tAgri ? window.tAgri('idx.legal.terms_t', 'Terms of Service') : 'Terms of Service';
+    msg.textContent = window.tAgri ? window.tAgri('idx.legal.terms_b', 'This portal is an interactive smart-farming and cybersecurity demonstration. All trial signups, sensor readings, and security logs operate locally in your demo environment.') : 'This portal is an interactive smart-farming and cybersecurity demonstration. All trial signups, sensor readings, and security logs operate locally in your demo environment.';
   }
   popup.classList.add('show');
   backdrop.classList.add('show');
@@ -730,7 +740,11 @@ function registerSubmit(e) {
   const plan = (planEl && planEl.value) || 'Pro Farmer (₹499/mo)';
 
   if (!name) {
-    showRegisterPopup('error', 'Please enter your name.');
+    showRegisterPopup(
+      'error',
+      window.tAgri ? window.tAgri('idx.pop.name_msg', 'Please enter your name.') : 'Please enter your name.',
+      window.tAgri ? window.tAgri('idx.pop.name_req', 'Name Required') : 'Name Required'
+    );
     nameEl.focus();
     return;
   }
@@ -738,7 +752,11 @@ function registerSubmit(e) {
   phoneEl.value = digits;
 
   if (digits.length !== 10) {
-    showRegisterPopup('error', 'Please enter a valid 10-digit phone number.');
+    showRegisterPopup(
+      'error',
+      window.tAgri ? window.tAgri('idx.pop.phone_msg', 'Please enter a valid 10-digit phone number.') : 'Please enter a valid 10-digit phone number.',
+      window.tAgri ? window.tAgri('idx.pop.phone_inv', 'Invalid Phone Number') : 'Invalid Phone Number'
+    );
     phoneEl.focus();
     return;
   }
@@ -752,12 +770,19 @@ function registerSubmit(e) {
     createdAt: new Date().toISOString(),
   };
 
-  const allRegs = JSON.parse(localStorage.getItem('agri_registrations') || '[]');
-  allRegs.unshift(registration);
-  if (allRegs.length > 100) allRegs.length = 100;
-  localStorage.setItem('agri_registrations', JSON.stringify(allRegs));
+  try {
+    const raw = JSON.parse(localStorage.getItem('agri_registrations') || '[]');
+    const allRegs = Array.isArray(raw) ? raw : [];
+    allRegs.unshift(registration);
+    if (allRegs.length > 100) allRegs.length = 100;
+    localStorage.setItem('agri_registrations', JSON.stringify(allRegs));
+  } catch (err) {}
 
-  showRegisterPopup('success', `Thank you, ${name}! Your ${plan} request has been queued — our team will contact you within 24 hours. 🌾`);
+  const okTpl = window.tAgri
+    ? window.tAgri('idx.pop.ok_tpl', 'Thank you, {name}! Your {plan} request has been queued — our team will contact you within 24 hours. 🌾')
+    : 'Thank you, {name}! Your {plan} request has been queued — our team will contact you within 24 hours. 🌾';
+  const okTitle = window.tAgri ? window.tAgri('idx.pop.title', 'Registration Submitted') : 'Registration Submitted';
+  showRegisterPopup('success', okTpl.replace('{name}', name).replace('{plan}', plan), okTitle);
   e.target.reset();
 }
 
@@ -777,23 +802,6 @@ if (registerPopupBackdrop) registerPopupBackdrop.addEventListener('click', hideR
 window.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') hideRegisterPopup();
 });
-
-function renderIndexNetworkStatus() {
-  const pill = document.getElementById('idx-net-pill');
-  if (!pill) return;
-  const online = navigator.onLine !== false;
-  const label = window.tAgri
-    ? window.tAgri(online ? 'idx.net.online' : 'idx.net.offline', online ? 'Online Sync' : 'Offline Cache')
-    : (online ? 'Online Sync' : 'Offline Cache');
-  pill.textContent = `● ${label}`;
-  pill.style.background = online ? 'rgba(34,197,94,0.14)' : 'rgba(245,158,11,0.16)';
-  pill.style.color = online ? '#16a34a' : '#d97706';
-  pill.style.borderColor = online ? 'rgba(34,197,94,0.32)' : 'rgba(245,158,11,0.38)';
-}
-window.addEventListener('online', renderIndexNetworkStatus);
-window.addEventListener('offline', renderIndexNetworkStatus);
-window.addEventListener('agri:langchange', renderIndexNetworkStatus);
-document.addEventListener('DOMContentLoaded', renderIndexNetworkStatus);
 </script>
 </body>
 </html>

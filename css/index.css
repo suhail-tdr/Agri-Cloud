@@ -66,7 +66,8 @@ html { scroll-behavior: smooth; }
   height:2px; background:var(--green-light); transition:all 0.3s ease;
   border-radius:2px;
 }
-.nav.scrolled .nav-links a:hover::after { left:0; right:0; }
+.nav.scrolled .nav-links a:hover::after,
+.nav.scrolled .nav-links a.active::after { left:0; right:0; }
 
 /* ── SOLUTIONS ──────────────────────────────────────── */
 .sol-card {
@@ -99,8 +100,18 @@ html { scroll-behavior: smooth; }
 .sol-card { animation:none; }
 
 /* ── CROP MONITOR CHART ─────────────────────────────── */
-.chart-bar-item { cursor:pointer; }
-.chart-bar-item:hover { background:rgba(63,160,78,0.7) !important; }
+.cm-chart-head { display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem; }
+.cm-chart-head .cm-chart-title { margin-bottom:0; }
+.cm-bar-readout {
+  display:inline-flex; align-items:center; padding:2px 10px; border-radius:999px;
+  font-size:0.76rem; font-weight:700; color:#86efac;
+  background:rgba(134,239,172,0.14); border:1px solid rgba(134,239,172,0.3);
+  font-variant-numeric:tabular-nums;
+}
+.chart-bar-item { cursor:pointer; transition:background 0.15s ease, transform 0.15s ease; }
+.chart-bar-item:hover,
+.chart-bar-item.active { background:rgba(125,206,141,0.92) !important; transform:scaleY(1.04); }
+.chart-bar-item:focus-visible { outline:2px solid #86efac; outline-offset:2px; }
 
 /* ── WEATHER CARDS ──────────────────────────────────── */
 .weather-card { transition:transform 0.3s cubic-bezier(.22,1,.36,1), box-shadow 0.3s; }
@@ -198,9 +209,12 @@ html { scroll-behavior: smooth; }
 .faq-item { border-bottom:1px solid var(--border); }
 .faq-q {
   display:flex; justify-content:space-between; align-items:center;
+  width:100%; background:none; border:none; text-align:left;
+  font-family:inherit; color:var(--text);
   padding:1.25rem 0; cursor:pointer; font-weight:600; font-size:0.95rem;
   transition:color 0.2s;
 }
+.faq-q:focus-visible { outline:2px solid var(--green); outline-offset:4px; border-radius:6px; }
 .faq-q:hover { color:var(--green); }
 .faq-icon { font-size:1.2rem; transition:transform 0.3s; color:var(--text-muted); flex-shrink:0; }
 .faq-item.open .faq-icon { transform:rotate(45deg); color:var(--green); }
@@ -390,4 +404,52 @@ html { scroll-behavior: smooth; }
 }
 @media (max-width:600px) {
   .roi-results { grid-template-columns:1fr; }
+}
+
+.register-legal-btn {
+  background:none; border:none; padding:0;
+  color:inherit; font:inherit; font-weight:600;
+  text-decoration:underline; cursor:pointer;
+}
+.register-legal-btn:hover { color:#bbf7d0; }
+
+/* ── SORTABLE MARKET HEADERS, PLAN PILL & REDUCED MOTION ── */
+.sort-th-btn {
+  display:inline-flex; align-items:center; gap:4px;
+  background:none; border:none; padding:0;
+  font:inherit; font-weight:inherit; color:inherit;
+  cursor:pointer; text-transform:inherit; letter-spacing:inherit;
+  transition:color 0.15s ease;
+}
+.sort-th-btn:hover, .sort-th-btn.active { color:var(--green); }
+.sort-ind { font-size:0.7rem; opacity:0.65; }
+.sort-th-btn.active .sort-ind { opacity:1; }
+
+.selected-plan-pill {
+  display:none; align-items:center; justify-content:center;
+  margin:0 auto 1rem; padding:0.35rem 0.95rem; width:fit-content;
+  border-radius:999px; font-size:0.8rem; font-weight:700;
+  background:rgba(134,239,172,0.18); color:#dcfce7;
+  border:1px solid rgba(134,239,172,0.42);
+}
+.selected-plan-pill.show { display:inline-flex; }
+.register-select.plan-highlight { animation:planPulse 0.85s ease; }
+@keyframes planPulse {
+  0% { box-shadow:0 0 0 0 rgba(134,239,172,0.65); border-color:#86efac; }
+  60% { box-shadow:0 0 0 8px rgba(134,239,172,0); border-color:#86efac; }
+  100% { box-shadow:0 0 0 0 rgba(134,239,172,0); }
+}
+
+.nav-mobile a.active { background:var(--green-pale); color:var(--green); font-weight:600; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  .reveal { opacity:1 !important; transform:none !important; transition:none !important; }
+  .farm-card, .hero-gradient, .hero-rice-wave, .ticker-track,
+  .hero-particles .p, .fc-live, .btn-primary::after,
+  .hero-title, .hero-sub, .hero-btns, .hero-stats, .hero-visual, .hero-badge,
+  .register-select.plan-highlight {
+    animation:none !important;
+  }
+  .ticker-wrap { overflow-x:auto; }
 }
