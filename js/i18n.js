@@ -791,10 +791,117 @@
       fallback || key;
   }
 
+  const LANG_META = [
+    { code: 'en', badge: 'EN', native: 'English', sub: 'Default' },
+    { code: 'ml', badge: 'ML', native: 'മലയാളം', sub: 'Malayalam' },
+    { code: 'hi', badge: 'HI', native: 'हिन्दी', sub: 'Hindi' }
+  ];
+
+  const GLOBE_SVG = '<svg class="agri-lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+  const CHEVRON_SVG = '<svg class="agri-lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const CHECK_SVG = '<svg class="agri-lang-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  function closeAllLangPickers() {
+    document.querySelectorAll('.agri-lang-picker.open').forEach(p => {
+      p.classList.remove('open');
+      const btn = p.querySelector('.agri-lang-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function enhanceLanguagePickers() {
+    if (typeof document.createElement !== 'function') return;
+    document.querySelectorAll('select.lang-select').forEach(sel => {
+      if (sel.dataset.enhancedLang === '1') return;
+      sel.dataset.enhancedLang = '1';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'agri-lang-picker';
+
+      const parent = sel.parentNode;
+      if (!parent) return;
+      parent.insertBefore(wrapper, sel);
+      wrapper.appendChild(sel);
+      sel.classList.add('agri-lang-native');
+      sel.tabIndex = -1;
+      sel.setAttribute('aria-hidden', 'true');
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'agri-lang-btn';
+      btn.setAttribute('aria-haspopup', 'listbox');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', 'Select language');
+      btn.innerHTML = `${GLOBE_SVG}<span class="agri-lang-code">EN</span><span class="agri-lang-label">English</span>${CHEVRON_SVG}`;
+
+      const menu = document.createElement('div');
+      menu.className = 'agri-lang-menu';
+      menu.setAttribute('role', 'listbox');
+      menu.setAttribute('aria-label', 'Available languages');
+
+      LANG_META.forEach(item => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'agri-lang-option';
+        opt.setAttribute('role', 'option');
+        opt.dataset.lang = item.code;
+        opt.setAttribute('aria-selected', 'false');
+        opt.innerHTML =
+          `<span class="agri-lang-opt-badge">${item.badge}</span>` +
+          `<span class="agri-lang-opt-text"><span class="agri-lang-opt-native">${item.native}</span><span class="agri-lang-opt-sub">${item.sub}</span></span>` +
+          CHECK_SVG;
+        opt.addEventListener('click', ev => {
+          ev.stopPropagation();
+          closeAllLangPickers();
+          setAgriLang(item.code);
+        });
+        menu.appendChild(opt);
+      });
+
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const isOpen = wrapper.classList.contains('open');
+        closeAllLangPickers();
+        if (!isOpen) {
+          wrapper.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      wrapper.appendChild(btn);
+      wrapper.appendChild(menu);
+    });
+
+    if (!window.__agriLangPickerBound) {
+      window.__agriLangPickerBound = true;
+      document.addEventListener('click', closeAllLangPickers);
+      document.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') closeAllLangPickers();
+      });
+    }
+  }
+
+  function syncLanguagePickers(activeLang) {
+    const info = LANG_META.find(m => m.code === activeLang) || LANG_META[0];
+    document.querySelectorAll('.agri-lang-picker').forEach(picker => {
+      const codeEl = picker.querySelector('.agri-lang-code');
+      const labelEl = picker.querySelector('.agri-lang-label');
+      if (codeEl) codeEl.textContent = info.badge;
+      if (labelEl) labelEl.textContent = info.native;
+      picker.querySelectorAll('.agri-lang-option').forEach(opt => {
+        const isActive = opt.dataset.lang === activeLang;
+        opt.classList.toggle('active', isActive);
+        opt.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    });
+  }
+
   function applyTranslations(lang) {
     const activeLang = SUPPORTED.includes(lang) ? lang : 'en';
     const dict = TRANSLATIONS[activeLang] || TRANSLATIONS.en;
     document.documentElement.lang = activeLang;
+
+    enhanceLanguagePickers();
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
@@ -818,6 +925,7 @@
     document.querySelectorAll('.lang-select').forEach(sel => {
       if (sel.value !== activeLang) sel.value = activeLang;
     });
+    syncLanguagePickers(activeLang);
 
     window.dispatchEvent(new CustomEvent('agri:langchange', { detail: { lang: activeLang } }));
   }

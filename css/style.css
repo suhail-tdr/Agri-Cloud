@@ -180,33 +180,454 @@ a { color: inherit; text-decoration: none; }
 .nav-actions { display: flex; gap: 0.65rem; flex-shrink: 0; align-items: center; }
 
 .lang-select {
-  padding: 0.36rem 0.65rem;
-  border-radius: 7px;
-  border: 1px solid rgba(255,255,255,0.42);
-  background: rgba(255,255,255,0.12);
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.42rem 2rem 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.34);
+  background-color: rgba(255,255,255,0.14);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  backdrop-filter: blur(12px);
   color: #ffffff;
-  font-family: 'Outfit', sans-serif;
-  font-size: 0.78rem;
+  font-family: 'Outfit', 'Noto Sans Malayalam', 'Noto Sans Devanagari', sans-serif;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   outline: none;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
+.lang-select:hover { border-color: rgba(125,206,141,0.75); background-color: rgba(255,255,255,0.22); }
 .lang-select option { color: #1a2e1d; background: #ffffff; }
 .nav.scrolled .lang-select,
 .dash-topbar-actions .lang-select {
   color: var(--text);
   border-color: var(--border);
-  background: white;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%232d7a3a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 body.dark-mode .dash-topbar-actions .lang-select {
-  background: #152118;
+  background-color: #152118;
   color: var(--text);
   border-color: var(--border);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237dce8d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 body.dark-mode .dash-topbar-actions .lang-select option {
   background: #152118;
   color: #e8f2eb;
+}
+
+/* ── CUSTOM GLASSMORPHIC LANGUAGE PICKER ───────────── */
+.agri-lang-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-family: 'Outfit', 'Noto Sans Malayalam', 'Noto Sans Devanagari', sans-serif;
+}
+.agri-lang-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+.agri-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.36rem 0.65rem 0.36rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(15,36,20,0.38);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.18);
+  transition: all 0.2s ease;
+}
+.agri-lang-btn:hover {
+  border-color: rgba(125,206,141,0.75);
+  background: rgba(255,255,255,0.2);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.agri-lang-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(125,206,141,0.45);
+}
+.agri-lang-globe {
+  width: 15px;
+  height: 15px;
+  color: #86efac;
+  flex-shrink: 0;
+}
+.agri-lang-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(134,239,172,0.2);
+  color: #dcfce7;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  line-height: 1.1;
+}
+.agri-lang-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.agri-lang-chevron {
+  width: 13px;
+  height: 13px;
+  opacity: 0.8;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+.agri-lang-picker.open .agri-lang-chevron { transform: rotate(180deg); }
+
+.agri-lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.98);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(45,122,58,0.18);
+  box-shadow: 0 18px 44px rgba(10,30,15,0.22), 0 4px 12px rgba(10,30,15,0.08);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 1200;
+}
+.agri-lang-picker.open .agri-lang-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.agri-lang-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #1a2e1d;
+  font-family: 'Outfit', 'Noto Sans Malayalam', 'Noto Sans Devanagari', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.agri-lang-option:hover { background: #eef7f0; }
+.agri-lang-option.active { background: #e2f3e6; color: #1d5d28; }
+.agri-lang-opt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 24px;
+  border-radius: 7px;
+  background: #f0f6f1;
+  border: 1px solid #d4e8d7;
+  color: #2d7a3a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+.agri-lang-option.active .agri-lang-opt-badge {
+  background: #2d7a3a;
+  border-color: #2d7a3a;
+  color: #ffffff;
+}
+.agri-lang-opt-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.agri-lang-opt-native { font-size: 0.84rem; font-weight: 600; line-height: 1.3; }
+.agri-lang-opt-sub { font-size: 0.68rem; color: #6b7f6e; line-height: 1.2; }
+.agri-lang-opt-check {
+  width: 15px;
+  height: 15px;
+  color: #2d7a3a;
+  opacity: 0;
+  flex-shrink: 0;
+}
+.agri-lang-option.active .agri-lang-opt-check { opacity: 1; }
+
+/* Scrolled navbar & light dashboard topbar variant */
+.nav.scrolled .agri-lang-btn,
+.dash-topbar-actions .agri-lang-btn,
+.nav-mobile .agri-lang-btn {
+  background: #f4faf5;
+  border-color: var(--border);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(15,36,20,0.06);
+}
+.nav.scrolled .agri-lang-btn:hover,
+.dash-topbar-actions .agri-lang-btn:hover,
+.nav-mobile .agri-lang-btn:hover {
+  background: #e8f5eb;
+  border-color: var(--green);
+}
+.nav.scrolled .agri-lang-globe,
+.dash-topbar-actions .agri-lang-globe,
+.nav-mobile .agri-lang-globe { color: var(--green); }
+.nav.scrolled .agri-lang-code,
+.dash-topbar-actions .agri-lang-code,
+.nav-mobile .agri-lang-code {
+  background: #2d7a3a;
+  color: #ffffff;
+}
+
+/* Mobile menu picker layout */
+.nav-mobile .agri-lang-picker {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.nav-mobile .agri-lang-btn {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+}
+.nav-mobile .agri-lang-label { flex: 1; text-align: left; }
+.nav-mobile .agri-lang-menu {
+  left: 0;
+  right: 0;
+  width: 100%;
+}
+
+/* Dark mode dashboard variant */
+body.dark-mode .agri-lang-btn {
+  background: #152118;
+  border-color: #2f4b39;
+  color: #e8f2eb;
+  box-shadow: none;
+}
+body.dark-mode .agri-lang-btn:hover {
+  background: #1d3023;
+  border-color: #7dce8d;
+}
+body.dark-mode .agri-lang-globe { color: #86efac; }
+body.dark-mode .agri-lang-code {
+  background: rgba(125,206,141,0.2);
+  color: #86efac;
+}
+body.dark-mode .agri-lang-menu {
+  background: rgba(16,28,21,0.98);
+  border-color: #2f4b39;
+  box-shadow: 0 20px 48px rgba(0,0,0,0.5);
+}
+body.dark-mode .agri-lang-option { color: #e8f2eb; }
+body.dark-mode .agri-lang-option:hover { background: rgba(125,206,141,0.12); }
+body.dark-mode .agri-lang-option.active { background: rgba(45,122,58,0.32); color: #b7f5c5; }
+body.dark-mode .agri-lang-opt-badge {
+  background: #102016;
+  border-color: #2f4b39;
+  color: #86efac;
+}
+body.dark-mode .agri-lang-option.active .agri-lang-opt-badge {
+  background: #3fa04e;
+  border-color: #3fa04e;
+  color: #ffffff;
+}
+body.dark-mode .agri-lang-opt-sub { color: #8fa294; }
+body.dark-mode .agri-lang-opt-check { color: #86efac; }
+
+/* ── INDIC LANGUAGE LAYOUT & TYPOGRAPHY FIXES (ML / HI) ── */
+html[lang="ml"] body,
+html[lang="ml"] .btn,
+html[lang="ml"] .dash-nav-item,
+html[lang="ml"] .fi,
+html[lang="ml"] .form-input {
+  font-family: 'Noto Sans Malayalam', 'Nirmala UI', 'Kartika', 'Malayalam Sangam MN', 'Outfit', sans-serif;
+}
+html[lang="hi"] body,
+html[lang="hi"] .btn,
+html[lang="hi"] .dash-nav-item,
+html[lang="hi"] .fi,
+html[lang="hi"] .form-input {
+  font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Outfit', sans-serif;
+}
+
+html[lang="ml"] h1, html[lang="ml"] h2, html[lang="ml"] h3, html[lang="ml"] h4,
+html[lang="ml"] .sec-h, html[lang="ml"] .hero-title, html[lang="ml"] .dstat-num,
+html[lang="ml"] .plan-name, html[lang="ml"] .roi-stat-num {
+  font-family: 'Noto Sans Malayalam', 'Nirmala UI', 'Kartika', 'Malayalam Sangam MN', 'DM Serif Display', sans-serif;
+  letter-spacing: 0 !important;
+}
+html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] h3, html[lang="hi"] h4,
+html[lang="hi"] .sec-h, html[lang="hi"] .hero-title, html[lang="hi"] .dstat-num,
+html[lang="hi"] .plan-name, html[lang="hi"] .roi-stat-num {
+  font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'DM Serif Display', sans-serif;
+  letter-spacing: 0 !important;
+}
+
+/* Remove uppercase & wide tracking which distort Malayalam/Devanagari conjuncts */
+html[lang="ml"] .section-tag,
+html[lang="ml"] .dstat-label,
+html[lang="ml"] .dash-nav-section,
+html[lang="ml"] .threat-table th,
+html[lang="hi"] .section-tag,
+html[lang="hi"] .dstat-label,
+html[lang="hi"] .dash-nav-section,
+html[lang="hi"] .threat-table th {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+}
+
+/* Index navbar: keep Malayalam links sleek and single-row on desktop */
+html[lang="ml"] .nav-container,
+html[lang="hi"] .nav-container { max-width: 1380px; gap: 0.85rem; }
+html[lang="ml"] .nav-links,
+html[lang="hi"] .nav-links { gap: 0.1rem; flex-wrap: nowrap; }
+html[lang="ml"] .nav-links a,
+html[lang="hi"] .nav-links a {
+  font-size: 0.78rem;
+  padding: 0.4rem 0.48rem;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+html[lang="ml"] .nav-actions,
+html[lang="hi"] .nav-actions { gap: 0.4rem; }
+html[lang="ml"] .nav-actions .btn,
+html[lang="hi"] .nav-actions .btn {
+  padding: 0.44rem 0.75rem;
+  font-size: 0.76rem;
+}
+@media (max-width: 1280px) {
+  html[lang="ml"] .nav-links,
+  html[lang="ml"] .nav-actions,
+  html[lang="hi"] .nav-links,
+  html[lang="hi"] .nav-actions { display: none; }
+  html[lang="ml"] .nav-burger,
+  html[lang="hi"] .nav-burger { display: flex; margin-left: auto; }
+}
+
+/* Hero & marketing cards breathing room for tall Malayalam glyphs */
+html[lang="ml"] .hero-title {
+  font-size: clamp(1.85rem, 3.2vw, 2.95rem);
+  line-height: 1.35;
+}
+html[lang="hi"] .hero-title {
+  font-size: clamp(2.1rem, 3.8vw, 3.35rem);
+  line-height: 1.28;
+}
+html[lang="ml"] .hero-sub,
+html[lang="hi"] .hero-sub { line-height: 1.85; }
+html[lang="ml"] .hero-stats,
+html[lang="hi"] .hero-stats {
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 1rem 1.25rem;
+}
+html[lang="ml"] .hstat-div,
+html[lang="hi"] .hstat-div { display: none; }
+html[lang="ml"] .hstat,
+html[lang="hi"] .hstat { flex: 1 1 110px; }
+html[lang="ml"] .section-header h2,
+html[lang="hi"] .section-header h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.38;
+}
+html[lang="ml"] .btn,
+html[lang="hi"] .btn {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+html[lang="ml"] .nav-actions .btn,
+html[lang="hi"] .nav-actions .btn { white-space: nowrap; }
+
+/* Dashboard sidebar, topbar, KPI cards & grids in ML / HI */
+html[lang="ml"] .dash-sidebar,
+html[lang="hi"] .dash-sidebar { width: 274px; }
+html[lang="ml"] .dash-main,
+html[lang="hi"] .dash-main { margin-left: 274px; }
+@media (max-width: 900px) {
+  html[lang="ml"] .dash-sidebar,
+  html[lang="hi"] .dash-sidebar { transform: translateX(-274px); }
+  html[lang="ml"] .dash-sidebar.open,
+  html[lang="hi"] .dash-sidebar.open { transform: translateX(0); }
+  html[lang="ml"] .dash-main,
+  html[lang="hi"] .dash-main { margin-left: 0; }
+}
+html[lang="ml"] .dash-nav-item,
+html[lang="hi"] .dash-nav-item {
+  font-size: 0.82rem;
+  line-height: 1.42;
+  padding: 0.58rem 0.7rem;
+  align-items: center;
+}
+html[lang="ml"] .dash-nav-item > span:not(.nav-icon):not(.nav-badge),
+html[lang="hi"] .dash-nav-item > span:not(.nav-icon):not(.nav-badge) {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+html[lang="ml"] .dash-topbar-actions,
+html[lang="hi"] .dash-topbar-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+html[lang="ml"] .dash-page-title,
+html[lang="hi"] .dash-page-title {
+  line-height: 1.4;
+  font-size: 1.05rem;
+}
+html[lang="ml"] .dstat,
+html[lang="hi"] .dstat {
+  padding: 1.2rem 1.25rem;
+  min-width: 0;
+}
+html[lang="ml"] .dstat-label,
+html[lang="hi"] .dstat-label {
+  font-size: 0.74rem;
+  padding-right: 1.6rem;
+  overflow-wrap: break-word;
+}
+html[lang="ml"] .dstat-num,
+html[lang="hi"] .dstat-num { font-size: 1.75rem; line-height: 1.25; }
+html[lang="ml"] .dash-card-head h3,
+html[lang="hi"] .dash-card-head h3 {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+html[lang="ml"] .sensor-item,
+html[lang="hi"] .sensor-item {
+  min-width: 0;
+  padding: 0.65rem 0.45rem;
+}
+html[lang="ml"] .sensor-label,
+html[lang="hi"] .sensor-label {
+  font-size: 0.7rem;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+html[lang="ml"] .farm-card-header,
+html[lang="hi"] .farm-card-header {
+  flex-wrap: wrap;
+  line-height: 1.4;
 }
 
 .nav .btn-outline { color: white; border-color: rgba(255,255,255,0.5); }
