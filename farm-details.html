@@ -69,8 +69,8 @@
   <!-- TOPBAR -->
   <div class="dash-topbar">
     <button id="menuBtn" style="background:none;border:none;font-size:1.3rem;cursor:pointer;display:none;margin-right:0.5rem" onclick="toggleSidebarMenu(event)">☰</button>
-    <div class="dash-page-title" id="pageTitle">Farm Dashboard
-      <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem">Farm ID: <span id="hdr-farmid">AC-KL-2847</span> · <span id="hdr-area">14.5 ha</span> · <span id="hdr-season">Rabi 2026–27</span></span>
+    <div class="dash-page-title" id="pageTitle"><span id="pageTitleLabel" data-i18n="fd.nav.overview">Farm Dashboard</span>
+      <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem"><span data-i18n="fd.hdr.farmid">Farm ID:</span> <span id="hdr-farmid">AC-KL-2847</span> · <span id="hdr-area">14.5 ha</span> · <span id="hdr-season">Rabi 2026–27</span></span>
     </div>
     <div class="dash-topbar-actions">
       <span class="net-pill" id="net-status-pill">● Online Sync</span>
@@ -80,7 +80,7 @@
         <option value="hi">HI · हिन्दी</option>
       </select>
       <button id="themeToggle" class="theme-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙 Dark</button>
-      <span style="font-size:0.78rem;color:var(--text-muted)">Synced: <span style="color:var(--green);font-weight:600" id="sync-time">2 min ago</span></span>
+      <span style="font-size:0.78rem;color:var(--text-muted)"><span data-i18n="fd.hdr.synced">Synced:</span> <span style="color:var(--green);font-weight:600" id="sync-time">2 min ago</span></span>
       <button class="dash-notif-btn" type="button" onclick="show('logs',null); showToast('🔔 Viewing recent farm activity & alerts')" title="Recent alerts">🔔<span class="dash-notif-badge"></span></button>
       <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem">
         <div class="dash-avatar" id="tb-avatar" style="width:30px;height:30px;font-size:0.75rem" aria-label="User avatar"><i data-lucide="circle-user-round" aria-hidden="true"></i></div>
@@ -97,8 +97,8 @@
 <div id="sec-overview" class="page-section active">
   <!-- Alert banner -->
   <div style="background:var(--amber-light);border:1px solid #fcd34d;border-left:4px solid var(--amber);border-radius:var(--radius);padding:0.9rem 1.25rem;display:flex;align-items:center;gap:0.75rem;margin-bottom:1.75rem;font-size:0.88rem">
-    ⚠️<div><strong style="color:var(--amber)">Irrigation Alert:</strong> Field 3 (Coconut) soil moisture 34%, below threshold. Drip scheduled 06:00 AM.
-    <a href="#" onclick="show('irrigation',null)" style="color:var(--green);font-weight:600;margin-left:8px">View →</a></div>
+    ⚠️<div><strong style="color:var(--amber)" data-i18n="fd.ov.irr_alert">Irrigation Alert:</strong> Field 3 (Coconut) soil moisture 34%, below threshold. Drip scheduled 06:00 AM.
+    <a href="#" onclick="show('irrigation',null)" style="color:var(--green);font-weight:600;margin-left:8px" data-i18n="fd.ov.view">View →</a></div>
   </div>
   <!-- KPI Stats -->
   <div class="dash-stats">
@@ -110,30 +110,30 @@
   <div class="dash-grid2">
     <!-- Live sensors -->
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📡 Live Sensors</h3><span class="tag-g">● 12 online</span></div>
+      <div class="dash-card-head"><h3>📡 <span data-i18n="fd.ov.live_sen">Live Sensors</span></h3><span class="tag-g" data-i18n="fd.ov.online12">● 12 online</span></div>
       <div class="dash-card-body">
         <div class="sensor-grid" style="grid-template-columns:repeat(4,1fr)">
-          <div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-val" id="ov-temp">29.1°C</div><div class="sensor-label">Air Temp</div></div>
-          <div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-val" id="ov-hum">68%</div><div class="sensor-label">Humidity</div></div>
-          <div class="sensor-item"><div class="sensor-icon">🌱</div><div class="sensor-val" id="ov-soil">58%</div><div class="sensor-label">Soil Moisture</div></div>
-          <div class="sensor-item"><div class="sensor-icon">⚗️</div><div class="sensor-val">6.7</div><div class="sensor-label">Soil pH</div></div>
-          <div class="sensor-item"><div class="sensor-icon">🌬️</div><div class="sensor-val" id="ov-wind">14 km/h</div><div class="sensor-label">Wind</div></div>
-          <div class="sensor-item"><div class="sensor-icon">☀️</div><div class="sensor-val" id="ov-light">7.8k lux</div><div class="sensor-label">Light</div></div>
-          <div class="sensor-item"><div class="sensor-icon">🌧️</div><div class="sensor-val">1.8mm</div><div class="sensor-label">Rainfall</div></div>
-          <div class="sensor-item"><div class="sensor-icon">🌿</div><div class="sensor-val">820ppm</div><div class="sensor-label">CO₂</div></div>
+          <div class="sensor-item"><div class="sensor-icon">🌡️</div><div class="sensor-val" id="ov-temp">29.1°C</div><div class="sensor-label" data-i18n="fd.ov.temp">Air Temp</div></div>
+          <div class="sensor-item"><div class="sensor-icon">💧</div><div class="sensor-val" id="ov-hum">68%</div><div class="sensor-label" data-i18n="fd.ov.hum">Humidity</div></div>
+          <div class="sensor-item"><div class="sensor-icon">🌱</div><div class="sensor-val" id="ov-soil">58%</div><div class="sensor-label" data-i18n="fd.ov.soil">Soil Moisture</div></div>
+          <div class="sensor-item"><div class="sensor-icon">⚗️</div><div class="sensor-val">6.7</div><div class="sensor-label" data-i18n="fd.ov.ph">Soil pH</div></div>
+          <div class="sensor-item"><div class="sensor-icon">🌬️</div><div class="sensor-val" id="ov-wind">14 km/h</div><div class="sensor-label" data-i18n="fd.ov.wind">Wind</div></div>
+          <div class="sensor-item"><div class="sensor-icon">☀️</div><div class="sensor-val" id="ov-light">7.8k lux</div><div class="sensor-label" data-i18n="fd.ov.light">Light</div></div>
+          <div class="sensor-item"><div class="sensor-icon">🌧️</div><div class="sensor-val">1.8mm</div><div class="sensor-label" data-i18n="fd.ov.rain">Rainfall</div></div>
+          <div class="sensor-item"><div class="sensor-icon">🌿</div><div class="sensor-val">820ppm</div><div class="sensor-label" data-i18n="fd.ov.co2">CO₂</div></div>
         </div>
       </div>
     </div>
     <!-- 7-day chart -->
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📈 Soil Moisture — 7 Days</h3><span style="font-size:0.75rem;color:var(--text-muted)">Fields 1–3</span></div>
+      <div class="dash-card-head"><h3>📈 <span data-i18n="fd.ov.moist_7d">Soil Moisture — 7 Days</span></h3><span style="font-size:0.75rem;color:var(--text-muted)">Fields 1–3</span></div>
       <div class="dash-card-body"><div class="canvas-wrap"><canvas id="ov-chart" height="140"></canvas></div></div>
     </div>
   </div>
   <div class="dash-grid2">
     <!-- Alerts feed -->
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🔔 Recent Alerts</h3><a href="#" onclick="show('logs',null)" style="font-size:0.78rem;color:var(--green);font-weight:600">All logs →</a></div>
+      <div class="dash-card-head"><h3>🔔 <span data-i18n="fd.ov.alerts">Recent Alerts</span></h3><a href="#" onclick="show('logs',null)" style="font-size:0.78rem;color:var(--green);font-weight:600" data-i18n="fd.ov.all_logs">All logs →</a></div>
       <div class="dash-card-body">
         <div class="alert-feed">
           <div class="alert-item warning"><div class="alert-icon">💧</div><div class="alert-body"><div class="alert-title">Drip triggered — Field 1 Zone A</div><div class="alert-time">Today 05:30 AM · Auto threshold</div></div></div>
@@ -145,7 +145,7 @@
     </div>
     <!-- Quick market + weather -->
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📊 Quick Snapshot</h3></div>
+      <div class="dash-card-head"><h3>📊 <span data-i18n="fd.ov.snap">Quick Snapshot</span></h3></div>
       <div class="dash-card-body">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
           <div style="text-align:center;background:var(--bg-alt);padding:1rem;border-radius:10px">
@@ -154,16 +154,16 @@
             <div style="font-size:0.75rem;color:var(--text-muted)">Partly Cloudy</div>
           </div>
           <div style="background:var(--bg-alt);padding:1rem;border-radius:10px">
-            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.5rem">Top Prices</div>
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.5rem" data-i18n="fd.ov.top_prices">Top Prices</div>
             <div style="font-size:0.82rem;margin-bottom:0.3rem">🌾 Rice <strong style="float:right;color:var(--green)">₹2,180</strong></div>
             <div style="font-size:0.82rem;margin-bottom:0.3rem">🌿 Turmeric <strong style="float:right;color:var(--green)">₹14,200</strong></div>
             <div style="font-size:0.82rem">🍌 Banana <strong style="float:right;color:var(--red)">₹3,400</strong></div>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem;font-size:0.8rem">
-          <div style="background:var(--green-pale);padding:0.6rem;border-radius:8px;text-align:center"><strong style="color:var(--green);font-size:1.1rem">6</strong><br><span style="color:var(--text-muted)">Active Crops</span></div>
-          <div style="background:var(--amber-light);padding:0.6rem;border-radius:8px;text-align:center"><strong style="color:var(--amber);font-size:1.1rem">2</strong><br><span style="color:var(--text-muted)">Alerts</span></div>
-          <div style="background:#e0f2fe;padding:0.6rem;border-radius:8px;text-align:center"><strong style="color:var(--blue);font-size:1.1rem">12</strong><br><span style="color:var(--text-muted)">Sensors</span></div>
+          <div style="background:var(--green-pale);padding:0.6rem;border-radius:8px;text-align:center"><strong style="color:var(--green);font-size:1.1rem">6</strong><br><span style="color:var(--text-muted)" data-i18n="fd.ov.crops">Active Crops</span></div>
+          <div style="background:var(--amber-light);padding:0.6rem;border-radius:8px;text-align:center"><strong style="color:var(--amber);font-size:1.1rem">2</strong><br><span style="color:var(--text-muted)" data-i18n="fd.ov.lbl_alerts">Alerts</span></div>
+          <div style="background:#e0f2fe;padding:0.6rem;border-radius:8px;text-align:center"><strong style="color:var(--blue);font-size:1.1rem">12</strong><br><span style="color:var(--text-muted)" data-i18n="fd.ov.lbl_sensors">Sensors</span></div>
         </div>
       </div>
     </div>
@@ -177,13 +177,13 @@
   <div class="sec-h" data-i18n="fd.crops.h">Crop Details</div>
   <div class="sec-s"><span id="crop-season">Rabi 2026–27</span> · 6 active crops · Farm <span id="crop-farmid">AC-KL-2847</span> · <span id="crop-area">14.5 ha</span> total</div>
   <div class="dash-stats">
-    <div class="dstat"><div class="dstat-label">Total Crop Area</div><div class="dstat-num">12.5 ha</div><div class="dstat-sub">2 ha fallow</div><div class="dstat-icon">🗺️</div></div>
-    <div class="dstat"><div class="dstat-label">Avg Health</div><div class="dstat-num" style="color:var(--green)">83/100</div><div class="dstat-sub">Good overall</div><div class="dstat-icon">💚</div></div>
-    <div class="dstat amber"><div class="dstat-label">At-Risk Crops</div><div class="dstat-num">2</div><div class="dstat-sub">Banana, Shallots</div><div class="dstat-icon">⚠️</div></div>
-    <div class="dstat blue"><div class="dstat-label">Next Harvest</div><div class="dstat-num">22d</div><div class="dstat-sub">Leafy Veg — Field 5</div><div class="dstat-icon">🗓️</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.crops.area">Total Crop Area</div><div class="dstat-num">12.5 ha</div><div class="dstat-sub">2 ha fallow</div><div class="dstat-icon">🗺️</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.crops.avg_health">Avg Health</div><div class="dstat-num" style="color:var(--green)">83/100</div><div class="dstat-sub">Good overall</div><div class="dstat-icon">💚</div></div>
+    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.crops.at_risk">At-Risk Crops</div><div class="dstat-num">2</div><div class="dstat-sub">Banana, Shallots</div><div class="dstat-icon">⚠️</div></div>
+    <div class="dstat blue"><div class="dstat-label" data-i18n="fd.crops.next_harv">Next Harvest</div><div class="dstat-num">22d</div><div class="dstat-sub">Leafy Veg — Field 5</div><div class="dstat-icon">🗓️</div></div>
   </div>
   <div class="dash-card" style="margin-bottom:1.5rem">
-    <div class="dash-card-head"><h3>🌾 All Crops — Full Status</h3></div>
+    <div class="dash-card-head"><h3>🌾 <span data-i18n="fd.crops.all_h">All Crops — Full Status</span></h3></div>
     <div class="dash-card-body table-scroll" style="padding:0">
       <table class="threat-table" style="width:100%">
         <thead><tr><th>Crop</th><th>Field</th><th>Area</th><th>Stage</th><th>Harvest</th><th>Yield Est.</th><th>Health</th><th>Water</th><th>Status</th></tr></thead>
@@ -200,14 +200,14 @@
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🌱 Crop Health Overview</h3></div>
+      <div class="dash-card-head"><h3>🌱 <span data-i18n="fd.crops.ov_h">Crop Health Overview</span></h3></div>
       <div class="dash-card-body">
         <div class="canvas-wrap"><canvas id="crop-health-chart" height="200"></canvas></div>
       </div>
     </div>
     <div class="dash-card">
       <div class="dash-card-head">
-        <h3>📅 Harvest Schedule</h3>
+        <h3>📅 <span data-i18n="fd.crops.sched_h">Harvest Schedule</span></h3>
         <button class="btn btn-outline btn-sm" type="button" onclick="downloadSeasonSummaryPdf()">📄 <span data-i18n="fd.crops.season_pdf">Season PDF</span></button>
       </div>
       <div class="dash-card-body" style="display:flex;flex-direction:column;gap:0.65rem">
@@ -246,9 +246,9 @@
     <div class="dash-card-head">
       <h3>🗓️ <span data-i18n="fd.crops.cal_h">Seasonal Crop Calendar (Kharif / Rabi / Zaid)</span></h3>
       <div class="card-tools" style="font-size:0.72rem;gap:0.6rem">
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#60a5fa;margin-right:3px"></span>Sow</span>
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#4ade80;margin-right:3px"></span>Grow</span>
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#f59e0b;margin-right:3px"></span>Harvest</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#60a5fa;margin-right:3px"></span><span data-i18n="fd.crops.sow">Sow</span></span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#4ade80;margin-right:3px"></span><span data-i18n="fd.crops.grow">Grow</span></span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#f59e0b;margin-right:3px"></span><span data-i18n="fd.crops.harv">Harvest</span></span>
       </div>
     </div>
     <div class="dash-card-body table-scroll" style="padding:0.5rem 1rem">
@@ -264,17 +264,17 @@
      3. IOT SENSORS
 ════════════════════════════════════════ -->
 <div id="sec-sensors" class="page-section">
-  <div class="sec-h">IoT Sensor Network</div>
+  <div class="sec-h" data-i18n="fd.sen.h">IoT Sensor Network</div>
   <div class="sec-s">12 sensors online · LoRaWAN · Last calibrated <span id="sensor-cal-date">Recent</span></div>
   <div class="dash-stats">
-    <div class="dstat"><div class="dstat-label">Online</div><div class="dstat-num" style="color:var(--green)">12</div><div class="dstat-sub">All systems normal</div><div class="dstat-icon">📡</div></div>
-    <div class="dstat"><div class="dstat-label">Data Points Today</div><div class="dstat-num">8,640</div><div class="dstat-sub">Every 10 seconds</div><div class="dstat-icon">📊</div></div>
-    <div class="dstat amber"><div class="dstat-label">Battery Low</div><div class="dstat-num">1</div><div class="dstat-sub">S-07 · 18%</div><div class="dstat-icon">🔋</div></div>
-    <div class="dstat blue"><div class="dstat-label">Network</div><div class="dstat-num">98%</div><div class="dstat-sub">LoRaWAN · Strong</div><div class="dstat-icon">📶</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.sen.online">Online</div><div class="dstat-num" style="color:var(--green)">12</div><div class="dstat-sub">All systems normal</div><div class="dstat-icon">📡</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.sen.pts">Data Points Today</div><div class="dstat-num">8,640</div><div class="dstat-sub">Every 10 seconds</div><div class="dstat-icon">📊</div></div>
+    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.sen.batt">Battery Low</div><div class="dstat-num">1</div><div class="dstat-sub">S-07 · 18%</div><div class="dstat-icon">🔋</div></div>
+    <div class="dstat blue"><div class="dstat-label" data-i18n="fd.sen.net">Network</div><div class="dstat-num">98%</div><div class="dstat-sub">LoRaWAN · Strong</div><div class="dstat-icon">📶</div></div>
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📡 All Sensors — Live Readings</h3></div>
+      <div class="dash-card-head"><h3>📡 <span data-i18n="fd.sen.all_h">All Sensors — Live Readings</span></h3></div>
       <div class="dash-card-body table-scroll" style="padding:0">
         <table class="threat-table" style="width:100%">
           <thead><tr><th>ID</th><th>Type</th><th>Field</th><th>Reading</th><th>Battery</th><th>Status</th></tr></thead>
@@ -297,18 +297,18 @@
     </div>
     <div>
       <div class="dash-card" style="margin-bottom:1.25rem">
-        <div class="dash-card-head"><h3>📈 Temperature Trend — 24 Hours</h3></div>
+        <div class="dash-card-head"><h3>📈 <span data-i18n="fd.sen.temp_h">Temperature Trend — 24 Hours</span></h3></div>
         <div class="dash-card-body"><div class="canvas-wrap"><canvas id="temp-chart" height="130"></canvas></div></div>
       </div>
       <div class="dash-card">
-        <div class="dash-card-head"><h3>⚙️ Sensor Settings</h3></div>
+        <div class="dash-card-head"><h3>⚙️ <span data-i18n="fd.sen.cfg_h">Sensor Settings</span></h3></div>
         <div class="dash-card-body">
-          <div class="fg"><label class="fl">Reading Interval</label>
+          <div class="fg"><label class="fl" data-i18n="fd.sen.int_lbl">Reading Interval</label>
             <select class="fi" id="sen-interval"><option>Every 10 seconds</option><option>Every 30 seconds</option><option>Every 1 minute</option></select>
           </div>
-          <div class="fg"><label class="fl">Moisture Alert Threshold (%)</label><input class="fi" id="sen-moist" type="number" value="40"></div>
-          <div class="fg"><label class="fl">Temperature Alert (°C)</label><input class="fi" id="sen-temp" type="number" value="38"></div>
-          <button class="btn btn-primary" type="button" onclick="saveSensorSettings()">Save Settings</button>
+          <div class="fg"><label class="fl" data-i18n="fd.sen.moist_lbl">Moisture Alert Threshold (%)</label><input class="fi" id="sen-moist" type="number" value="40"></div>
+          <div class="fg"><label class="fl" data-i18n="fd.sen.temp_lbl">Temperature Alert (°C)</label><input class="fi" id="sen-temp" type="number" value="38"></div>
+          <button class="btn btn-primary" type="button" onclick="saveSensorSettings()" data-i18n="fd.sen.save">Save Settings</button>
         </div>
       </div>
     </div>
@@ -319,13 +319,13 @@
      4. IRRIGATION CONTROL
 ════════════════════════════════════════ -->
 <div id="sec-irrigation" class="page-section">
-  <div class="sec-h">Irrigation Control</div>
-  <div class="sec-s">Smart scheduling based on soil moisture, evapotranspiration & weather</div>
+  <div class="sec-h" data-i18n="fd.irr.h">Irrigation Control</div>
+  <div class="sec-s" data-i18n="fd.irr.sub">Smart scheduling based on soil moisture, evapotranspiration &amp; weather</div>
   <div class="dash-stats">
-    <div class="dstat amber"><div class="dstat-label">Today Usage</div><div class="dstat-num" id="irr-usage">4,820 L</div><div class="dstat-sub">↑ 12% vs avg</div><div class="dstat-icon">💧</div></div>
-    <div class="dstat"><div class="dstat-label">This Month</div><div class="dstat-num">1.24L</div><div class="dstat-sub" style="font-size:0.7rem">Lakh litres · ↓ 18% saved</div><div class="dstat-icon">📊</div></div>
-    <div class="dstat red"><div class="dstat-label">Needs Water</div><div class="dstat-num">2</div><div class="dstat-sub">Fields 3 & 7</div><div class="dstat-icon">⚠️</div></div>
-    <div class="dstat"><div class="dstat-label">Pump A</div><div class="dstat-num" style="color:var(--green);font-size:1.3rem" id="pump-status">IDLE</div><div class="dstat-sub" id="pump-sub">Next run 06:00 AM</div><div class="dstat-icon">⚙️</div></div>
+    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.irr.today">Today Usage</div><div class="dstat-num" id="irr-usage">4,820 L</div><div class="dstat-sub">↑ 12% vs avg</div><div class="dstat-icon">💧</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.irr.month">This Month</div><div class="dstat-num">1.24L</div><div class="dstat-sub" style="font-size:0.7rem">Lakh litres · ↓ 18% saved</div><div class="dstat-icon">📊</div></div>
+    <div class="dstat red"><div class="dstat-label" data-i18n="fd.irr.need">Needs Water</div><div class="dstat-num">2</div><div class="dstat-sub">Fields 3 &amp; 7</div><div class="dstat-icon">⚠️</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.irr.pump">Pump A</div><div class="dstat-num" style="color:var(--green);font-size:1.3rem" id="pump-status">IDLE</div><div class="dstat-sub" id="pump-sub">Next run 06:00 AM</div><div class="dstat-icon">⚙️</div></div>
   </div>
   <!-- Zone Cards -->
   <div class="zone-grid" style="margin-bottom:1.5rem">
@@ -369,23 +369,23 @@
   <!-- Manual override + usage chart -->
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>▶ Manual Override</h3></div>
+      <div class="dash-card-head"><h3>▶ <span data-i18n="fd.irr.man_h">Manual Override</span></h3></div>
       <div class="dash-card-body">
-        <div class="fg"><label class="fl">Select Field</label>
+        <div class="fg"><label class="fl" data-i18n="fd.irr.sel_field">Select Field</label>
           <select class="fi" id="irr-field"><option>Field 3 — Coconut</option><option>Field 7 — Shallots</option><option>Field 1 — Rice</option><option>Field 2 — Rice</option><option>Field 4 — Turmeric</option><option>Field 5 — Vegetables</option></select>
         </div>
-        <div class="fg"><label class="fl">Duration (minutes)</label><input class="fi" type="number" id="irr-dur" value="30" min="5" max="120"></div>
-        <div class="fg"><label class="fl">Method</label>
+        <div class="fg"><label class="fl" data-i18n="fd.irr.dur">Duration (minutes)</label><input class="fi" type="number" id="irr-dur" value="30" min="5" max="120"></div>
+        <div class="fg"><label class="fl" data-i18n="fd.irr.method">Method</label>
           <select class="fi"><option>Drip</option><option>Sprinkler</option><option>Flood</option></select>
         </div>
         <div style="display:flex;gap:0.75rem">
-          <button class="btn btn-primary" type="button" style="flex:1" onclick="startIrrigation()">▶ Start Now</button>
-          <button class="btn btn-outline" type="button" style="flex:1" onclick="pauseAllIrrigation()">⏸ Pause All</button>
+          <button class="btn btn-primary" type="button" style="flex:1" onclick="startIrrigation()" data-i18n="fd.irr.start">▶ Start Now</button>
+          <button class="btn btn-outline" type="button" style="flex:1" onclick="pauseAllIrrigation()" data-i18n="fd.irr.pause">⏸ Pause All</button>
         </div>
       </div>
     </div>
     <div class="dash-card">
-      <div class="dash-card-head"><h3>💧 Water Usage — 7 Days</h3></div>
+      <div class="dash-card-head"><h3>💧 <span data-i18n="fd.irr.chart_h">Water Usage — 7 Days</span></h3></div>
       <div class="dash-card-body"><div class="canvas-wrap"><canvas id="water-chart" height="160"></canvas></div></div>
     </div>
   </div>
@@ -395,13 +395,13 @@
      5. SATELLITE MAPS
 ════════════════════════════════════════ -->
 <div id="sec-satellite" class="page-section">
-  <div class="sec-h">Satellite Maps</div>
+  <div class="sec-h" data-i18n="fd.nav.satellite">Satellite Maps</div>
   <div class="sec-s">ISRO ResourceSat-2A · NDVI Analysis · Last pass <span id="sat-last-date">Recent</span></div>
   <div class="dash-stats">
-    <div class="dstat"><div class="dstat-label">Avg NDVI</div><div class="dstat-num" style="color:var(--green)">0.74</div><div class="dstat-sub">Good vegetation</div><div class="dstat-icon">🛰️</div></div>
-    <div class="dstat amber"><div class="dstat-label">Stressed Area</div><div class="dstat-num">1.2 ha</div><div class="dstat-sub">Field 3 (Coconut)</div><div class="dstat-icon">⚠️</div></div>
-    <div class="dstat"><div class="dstat-label">Coverage</div><div class="dstat-num">14.5 ha</div><div class="dstat-sub">100% scanned</div><div class="dstat-icon">🗺️</div></div>
-    <div class="dstat blue"><div class="dstat-label">Next Pass</div><div class="dstat-num">5 days</div><div class="dstat-sub" id="sat-next-date">Scheduled</div><div class="dstat-icon">📅</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.sat.avg_ndvi">Avg NDVI</div><div class="dstat-num" style="color:var(--green)">0.74</div><div class="dstat-sub">Good vegetation</div><div class="dstat-icon">🛰️</div></div>
+    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.sat.stress_area">Stressed Area</div><div class="dstat-num">1.2 ha</div><div class="dstat-sub">Field 3 (Coconut)</div><div class="dstat-icon">⚠️</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.sat.coverage">Coverage</div><div class="dstat-num">14.5 ha</div><div class="dstat-sub">100% scanned</div><div class="dstat-icon">🗺️</div></div>
+    <div class="dstat blue"><div class="dstat-label" data-i18n="fd.sat.next_pass">Next Pass</div><div class="dstat-num">5 days</div><div class="dstat-sub" id="sat-next-date">Scheduled</div><div class="dstat-icon">📅</div></div>
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
@@ -489,7 +489,7 @@
   <div class="sec-h" data-i18n="fd.soil.h">Soil Reports</div>
   <div class="sec-s">KAU Soil Testing Laboratory, Thrissur · <span id="soil-report-date">Recent</span></div>
   <div class="dash-card" style="margin-bottom:1.5rem">
-    <div class="dash-card-head"><h3>🧪 N-P-K Analysis — All Fields</h3></div>
+    <div class="dash-card-head"><h3>🧪 <span data-i18n="fd.soil.npk_h">N-P-K Analysis — All Fields</span></h3></div>
     <div class="dash-card-body table-scroll" style="padding:0">
       <table class="threat-table" style="width:100%">
         <thead><tr><th>Field</th><th>Crop</th><th>pH</th><th>Nitrogen (N)</th><th>Phosphorus (P)</th><th>Potassium (K)</th><th>Organic C%</th><th>Recommendation</th></tr></thead>
@@ -506,17 +506,17 @@
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📊 pH Levels — All Fields</h3></div>
+      <div class="dash-card-head"><h3>📊 <span data-i18n="fd.soil.ph_h">pH Levels — All Fields</span></h3></div>
       <div class="dash-card-body"><div class="canvas-wrap"><canvas id="soil-chart" height="170"></canvas></div></div>
     </div>
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📅 Schedule New Soil Test</h3></div>
+      <div class="dash-card-head"><h3>📅 <span data-i18n="fd.soil.sched_h">Schedule New Soil Test</span></h3></div>
       <div class="dash-card-body">
-        <div class="fg"><label class="fl">Select Field</label><select class="fi" id="soil-field"><option>Field 1</option><option>Field 2</option><option>Field 3</option><option>Field 4</option><option>Field 5</option><option>Field 7</option></select></div>
+        <div class="fg"><label class="fl" data-i18n="fd.irr.sel_field">Select Field</label><select class="fi" id="soil-field"><option>Field 1</option><option>Field 2</option><option>Field 3</option><option>Field 4</option><option>Field 5</option><option>Field 7</option></select></div>
         <div class="fg"><label class="fl">Test Type</label><select class="fi" id="soil-test-type"><option>Full N-P-K + pH</option><option>Micronutrient Analysis</option><option>Complete Soil Profile</option></select></div>
         <div class="fg"><label class="fl">Preferred Date</label><input class="fi" id="soil-date" type="date"></div>
         <div class="fg"><label class="fl">Lab</label><select class="fi" id="soil-lab"><option>KAU Lab, Thrissur</option><option>ICAR Lab, Trivandrum</option><option>State Soil Lab, Palakkad</option></select></div>
-        <button class="btn btn-primary" type="button" style="width:100%" onclick="submitSoilTest()">Submit Request</button>
+        <button class="btn btn-primary" type="button" style="width:100%" onclick="submitSoilTest()" data-i18n="fd.soil.submit">Submit Request</button>
       </div>
     </div>
   </div>
@@ -525,7 +525,7 @@
     <div class="dash-card-body">
       <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:0.65rem;align-items:end;margin-bottom:0.9rem">
         <div>
-          <label class="fl" for="fert-field">Select Plot</label>
+          <label class="fl" for="fert-field" data-i18n="fd.soil.plot">Select Plot</label>
           <select class="fi" id="fert-field" onchange="calculateFertilizerPlan()">
             <option value="F1">Field 1 — Rice (2.2 ha)</option>
             <option value="F2">Field 2 — Rice (1.8 ha)</option>
@@ -536,7 +536,7 @@
           </select>
         </div>
         <div>
-          <label class="fl" for="fert-area">Target Area (ha)</label>
+          <label class="fl" for="fert-area" data-i18n="fd.soil.area">Target Area (ha)</label>
           <input class="fi" id="fert-area" type="number" step="0.1" min="0.2" value="1.8" oninput="calculateFertilizerPlan()">
         </div>
         <button class="btn btn-primary btn-sm" type="button" onclick="calculateFertilizerPlan()" style="height:40px" data-i18n="fd.soil.calc_btn">Calculate Dose</button>
@@ -553,14 +553,14 @@
   <div class="sec-h" data-i18n="fd.pest.h">Pest &amp; Disease Monitor</div>
   <div class="sec-s" data-i18n="fd.pest.sub">AI-powered detection via leaf image analysis and sensor data</div>
   <div class="dash-stats">
-    <div class="dstat red"><div class="dstat-label">Active Alerts</div><div class="dstat-num">2</div><div class="dstat-sub">Require attention</div><div class="dstat-icon">⚠️</div></div>
-    <div class="dstat amber"><div class="dstat-label">At-Risk Fields</div><div class="dstat-num">2</div><div class="dstat-sub">F3, F6</div><div class="dstat-icon">🌿</div></div>
-    <div class="dstat"><div class="dstat-label">AI Scans This Week</div><div class="dstat-num">48</div><div class="dstat-sub">Auto-scheduled</div><div class="dstat-icon">🤖</div></div>
-    <div class="dstat"><div class="dstat-label">Loss Prevented</div><div class="dstat-num" style="color:var(--green)">₹28K</div><div class="dstat-sub">Early detection value</div><div class="dstat-icon">💰</div></div>
+    <div class="dstat red"><div class="dstat-label" data-i18n="fd.pest.active_n">Active Alerts</div><div class="dstat-num">2</div><div class="dstat-sub">Require attention</div><div class="dstat-icon">⚠️</div></div>
+    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.pest.risk_fields">At-Risk Fields</div><div class="dstat-num">2</div><div class="dstat-sub">F3, F6</div><div class="dstat-icon">🌿</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.pest.scans_wk">AI Scans This Week</div><div class="dstat-num">48</div><div class="dstat-sub">Auto-scheduled</div><div class="dstat-icon">🤖</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.pest.saved">Loss Prevented</div><div class="dstat-num" style="color:var(--green)">₹28K</div><div class="dstat-sub">Early detection value</div><div class="dstat-icon">💰</div></div>
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🚨 Active Alerts</h3></div>
+      <div class="dash-card-head"><h3>🚨 <span data-i18n="fd.pest.alerts_h">Active Alerts</span></h3></div>
       <div class="dash-card-body">
         <div class="alert-feed">
           <div class="alert-item critical">
@@ -585,7 +585,7 @@
       </div>
     </div>
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🔍 Risk by Field</h3></div>
+      <div class="dash-card-head"><h3>🔍 <span data-i18n="fd.pest.risk_h">Risk by Field</span></h3></div>
       <div class="dash-card-body">
         <div class="canvas-wrap" style="margin-bottom:1rem"><canvas id="pest-chart" height="160"></canvas></div>
         <div class="prog-row"><div class="prog-label"><span>Field 6 — Banana (Sigatoka)</span><span style="color:var(--red)">HIGH 84%</span></div><div class="prog-track"><div class="prog-fill" style="width:84%;background:var(--red)"></div></div></div>
@@ -601,7 +601,7 @@
       <div class="dash-grid2">
         <div>
           <div class="scan-drop">
-            <div style="font-size:0.84rem;font-weight:600;margin-bottom:0.45rem">Upload Leaf Photo or Test Preset</div>
+            <div style="font-size:0.84rem;font-weight:600;margin-bottom:0.45rem" data-i18n="fd.pest.upload_h">Upload Leaf Photo or Test Preset</div>
             <input class="fi" id="leaf-upload-input" type="file" accept="image/*" onchange="handleLeafUpload(event)" style="padding:0.45rem;font-size:0.8rem">
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;margin-top:0.6rem">
               <button class="ai-chip" type="button" onclick="loadSampleLeaf('sigatoka')">🍌 Sample: Banana Sigatoka</button>
@@ -612,7 +612,7 @@
           <canvas class="scan-canvas" id="leaf-scan-canvas" width="280" height="150"></canvas>
         </div>
         <div>
-          <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.35rem">Diagnosis Output</div>
+          <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.35rem" data-i18n="fd.pest.diag_h">Diagnosis Output</div>
           <div class="scan-result" id="leaf-scan-result">
             Upload a crop leaf photo or select a sample preset on the left to compute green chlorophyll vs chlorotic/necrotic lesion ratios.
           </div>
@@ -633,17 +633,17 @@
   <div class="sec-h" data-i18n="fd.inv.h">Farm Inventory</div>
   <div class="sec-s" data-i18n="fd.inv.sub">Seeds, fertilizers, pesticides and equipment stock levels</div>
   <div class="dash-stats">
-    <div class="dstat red"><div class="dstat-label">Low Stock</div><div class="dstat-num" id="inv-low-count">5</div><div class="dstat-sub">Need reordering</div><div class="dstat-icon">📦</div></div>
-    <div class="dstat"><div class="dstat-label">Total SKUs</div><div class="dstat-num" id="inv-total-count">14</div><div class="dstat-sub">Tracked items</div><div class="dstat-icon">📋</div></div>
-    <div class="dstat amber"><div class="dstat-label">Expiring Soon</div><div class="dstat-num" id="inv-exp-count">3</div><div class="dstat-sub">Within 30 days</div><div class="dstat-icon">⏰</div></div>
-    <div class="dstat blue"><div class="dstat-label">Stock Value</div><div class="dstat-num">₹82K</div><div class="dstat-sub">Current inventory</div><div class="dstat-icon">💰</div></div>
+    <div class="dstat red"><div class="dstat-label" data-i18n="fd.inv.low">Low Stock</div><div class="dstat-num" id="inv-low-count">5</div><div class="dstat-sub">Need reordering</div><div class="dstat-icon">📦</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.inv.skus">Total SKUs</div><div class="dstat-num" id="inv-total-count">14</div><div class="dstat-sub">Tracked items</div><div class="dstat-icon">📋</div></div>
+    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.inv.exp">Expiring Soon</div><div class="dstat-num" id="inv-exp-count">3</div><div class="dstat-sub">Within 30 days</div><div class="dstat-icon">⏰</div></div>
+    <div class="dstat blue"><div class="dstat-label" data-i18n="fd.inv.val">Stock Value</div><div class="dstat-num">₹82K</div><div class="dstat-sub">Current inventory</div><div class="dstat-icon">💰</div></div>
   </div>
   <div class="dash-card">
-    <div class="dash-card-head"><h3>📦 Inventory Stock</h3>
+    <div class="dash-card-head"><h3>📦 <span data-i18n="fd.inv.stock_h">Inventory Stock</span></h3>
       <div class="card-tools">
-        <input class="fi" id="inv-search" type="search" placeholder="Search inventory..." oninput="filterInventoryRows()" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:170px">
-        <button class="btn btn-outline btn-sm" type="button" onclick="exportInventoryCsv()">Export CSV</button>
-        <button class="btn btn-primary btn-sm" type="button" onclick="toggleAddInventoryBox()">+ Add Item</button>
+        <input class="fi" id="inv-search" type="search" placeholder="Search inventory..." data-i18n-placeholder="fd.inv.search_ph" oninput="filterInventoryRows()" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:170px">
+        <button class="btn btn-outline btn-sm" type="button" onclick="exportInventoryCsv()" data-i18n="fd.inv.export_csv">Export CSV</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toggleAddInventoryBox()" data-i18n="fd.inv.add">+ Add Item</button>
       </div>
     </div>
     <div class="inline-add-box" id="inv-add-box">
@@ -682,8 +682,8 @@
      9. MARKET PRICES
 ════════════════════════════════════════ -->
 <div id="sec-market" class="page-section">
-  <div class="sec-h">Market Intelligence</div>
-  <div class="sec-s"><span class="live-dot"></span> Live Kerala Mandi prices — refreshed every 15 minutes</div>
+  <div class="sec-h" data-i18n="fd.mkt.h">Market Intelligence</div>
+  <div class="sec-s"><span class="live-dot"></span> <span data-i18n="fd.mkt.sub">Live Kerala Mandi prices — refreshed every 15 minutes</span></div>
   <div class="dash-stats">
     <div class="dstat"><div class="dstat-label">Rice (Kuruvai)</div><div class="dstat-num" style="color:var(--green)">₹2,180</div><div class="dstat-sub">▲ ₹49 today</div><div class="dstat-icon">🌾</div></div>
     <div class="dstat"><div class="dstat-label">Turmeric</div><div class="dstat-num" style="color:var(--green)">₹14,200</div><div class="dstat-sub">▲ ₹760 today</div><div class="dstat-icon">🌿</div></div>
@@ -692,7 +692,7 @@
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📊 All Commodity Prices</h3></div>
+      <div class="dash-card-head"><h3>📊 <span data-i18n="fd.mkt.all_h">All Commodity Prices</span></h3></div>
       <div class="dash-card-body table-scroll" style="padding:0">
         <table class="market-table">
           <thead><tr><th>Commodity</th><th>Variety</th><th>Price</th><th>Change</th><th>Mandi</th><th>MSP</th></tr></thead>
@@ -709,7 +709,7 @@
       </div>
     </div>
     <div class="dash-card">
-      <div class="dash-card-head"><h3>📈 Price Trends — 30 Days</h3></div>
+      <div class="dash-card-head"><h3>📈 <span data-i18n="fd.mkt.trend_h">Price Trends — 30 Days</span></h3></div>
       <div class="dash-card-body"><div class="canvas-wrap"><canvas id="market-chart" height="200"></canvas></div></div>
     </div>
   </div>
@@ -719,8 +719,8 @@
      10. WEATHER
 ════════════════════════════════════════ -->
 <div id="sec-weather" class="page-section">
-  <div class="sec-h">Farm Weather Forecast</div>
-  <div class="sec-s">Tiruvalla, Kerala — IMD hyper-local · Updated every 3 hours</div>
+  <div class="sec-h" data-i18n="fd.wx.h">Farm Weather Forecast</div>
+  <div class="sec-s" data-i18n="fd.wx.sub">Tiruvalla, Kerala — IMD hyper-local · Updated every 3 hours</div>
   <div class="weather-strip" id="dash-weather-strip" style="margin-bottom:1.5rem"></div>
   <div class="weather-alert-box" style="margin-bottom:1.5rem">
     <div class="wab-icon">⛈️</div>
@@ -729,7 +729,7 @@
   </div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3 id="dash-hourly-title">🌡️ Hourly Forecast — Today</h3></div>
+      <div class="dash-card-head"><h3 id="dash-hourly-title">🌡️ <span data-i18n="fd.wx.hourly_h">Hourly Forecast — Today</span></h3></div>
       <div class="dash-card-body">
         <div class="canvas-wrap" style="margin-bottom:1rem"><canvas id="hourly-chart" height="130"></canvas></div>
         <div class="weather-metrics-grid">
@@ -762,7 +762,7 @@
   <div class="sec-s" data-i18n="fd.ai.sub">Powered by Agri Cloud ML · Trained on 5M+ Indian farm data points</div>
   <div class="dash-grid2">
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🤖 This Week's Recommendations</h3><span style="font-size:0.72rem;color:var(--text-muted)">Click any card to ask AI</span></div>
+      <div class="dash-card-head"><h3>🤖 <span data-i18n="fd.ai.recs_h">This Week's Recommendations</span></h3><span style="font-size:0.72rem;color:var(--text-muted)" data-i18n="fd.ai.click_hint">Click any card to ask AI</span></div>
       <div class="dash-card-body">
         <div class="alert-feed">
           <div class="alert-item critical ai-rec-clickable" onclick="askAI('Give step-by-step plan for Field 7 NPK and irrigation')"><div class="alert-icon">🧅</div><div class="alert-body"><div class="alert-title">Apply NPK 17:17:17 to Field 7 — within 7 days</div><div class="alert-time">Confidence 96% · Soil K very low · Critical bulb stage</div></div></div>
@@ -774,20 +774,20 @@
     </div>
     <div class="dash-card">
       <div class="dash-card-head">
-        <h3>💬 Ask AI Advisor</h3>
-        <span class="ai-status-pill"><span id="ai-status-dot" style="color:var(--green)">●</span><span id="ai-status">Live sensor sync active</span> · <span id="ai-last-sync">--</span></span>
+        <h3>💬 <span data-i18n="fd.ai.ask_h">Ask AI Advisor</span></h3>
+        <span class="ai-status-pill"><span id="ai-status-dot" style="color:var(--green)">●</span><span id="ai-status" data-i18n="fd.ai.live_sync">Live sensor sync active</span> · <span id="ai-last-sync">--</span></span>
       </div>
       <div class="dash-card-body">
         <div class="ai-chat" id="ai-chat">
           <div class="ai-msg bot" id="ai-greeting">Hello 👋 I'm your Agri Cloud AI Advisor. Ask me anything about your farm — live plot NDVI, irrigation, inventory stock, pests, weather, or market rates.</div>
         </div>
         <div class="ai-chips">
-          <span class="ai-chip" onclick="askAI('Give me a full farm summary right now')">📊 Farm summary</span>
-          <span class="ai-chip" onclick="askAI('Which fields have low NDVI right now?')">🛰️ NDVI check</span>
-          <span class="ai-chip" onclick="askAI('Should I irrigate Field 3 today?')">💧 Irrigate F3?</span>
-          <span class="ai-chip" onclick="askAI('How much urea and potash do we have?')">📦 Fertilizer stock</span>
-          <span class="ai-chip" onclick="askAI('How to treat Banana leaf blight?')">🍌 Banana blight</span>
-          <span class="ai-chip" onclick="askAI('Best time to sell Turmeric?')">💰 Turmeric price</span>
+          <span class="ai-chip" onclick="askAI('Give me a full farm summary right now')">📊 <span data-i18n="fd.ai.chip_sum">Farm summary</span></span>
+          <span class="ai-chip" onclick="askAI('Which fields have low NDVI right now?')">🛰️ <span data-i18n="fd.ai.chip_ndvi">NDVI check</span></span>
+          <span class="ai-chip" onclick="askAI('Should I irrigate Field 3 today?')">💧 <span data-i18n="fd.ai.chip_f3">Irrigate F3?</span></span>
+          <span class="ai-chip" onclick="askAI('How much urea and potash do we have?')">📦 <span data-i18n="fd.ai.chip_fert">Fertilizer stock</span></span>
+          <span class="ai-chip" onclick="askAI('How to treat Banana leaf blight?')">🍌 <span data-i18n="fd.ai.chip_blight">Banana blight</span></span>
+          <span class="ai-chip" onclick="askAI('Best time to sell Turmeric?')">💰 <span data-i18n="fd.ai.chip_turm">Turmeric price</span></span>
         </div>
         <div class="ai-input-row">
           <input class="fi" type="text" id="ai-input" placeholder="Ask about any plot (F1–F8), NDVI, stock item, pest, or market rate..." data-i18n-placeholder="fd.ai.ph">
@@ -806,18 +806,18 @@
      12. ACTIVITY LOGS
 ════════════════════════════════════════ -->
 <div id="sec-logs" class="page-section">
-  <div class="sec-h">Activity Logs</div>
-  <div class="sec-s">Complete audit trail — all farm events, alerts and system actions</div>
+  <div class="sec-h" data-i18n="fd.logs.h">Activity Logs</div>
+  <div class="sec-s" data-i18n="fd.logs.sub">Complete audit trail — all farm events, alerts and system actions</div>
   <div class="dash-card">
     <div class="dash-card-head">
-      <h3>📋 Full Activity Log <span class="tag-g" style="margin-left:0.5rem;font-size:0.72rem">● Live</span></h3>
+      <h3>📋 <span data-i18n="fd.logs.all_h">Full Activity Log</span> <span class="tag-g" style="margin-left:0.5rem;font-size:0.72rem">● Live</span></h3>
       <div class="card-tools">
-        <input class="fi" id="log-search" type="search" placeholder="Search logs..." oninput="renderActivityLogs()" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:165px">
+        <input class="fi" id="log-search" type="search" placeholder="Search logs..." data-i18n-placeholder="fd.logs.search_ph" oninput="renderActivityLogs()" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:165px">
         <select class="fi" id="log-filter-type" onchange="renderActivityLogs()" style="padding:0.35rem 0.75rem;font-size:0.8rem;width:auto">
           <option value="ALL">All Events</option><option value="Irrigation">Irrigation</option><option value="Disease Alert">AI Alerts</option><option value="Security">Security</option><option value="System">System</option><option value="Inventory">Inventory</option>
         </select>
-        <button class="btn btn-outline btn-sm" type="button" onclick="exportActivityCsv()">Export CSV</button>
-        <button class="btn btn-outline btn-sm" type="button" onclick="printActivityPdf()">Print PDF</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="exportActivityCsv()" data-i18n="fd.inv.export_csv">Export CSV</button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="printActivityPdf()" data-i18n="fd.logs.print_pdf">Print PDF</button>
         <button class="btn btn-outline btn-sm" type="button" onclick="downloadActivityPdf()">Download PDF</button>
       </div>
     </div>
@@ -834,28 +834,28 @@
      13. SETTINGS
 ════════════════════════════════════════ -->
 <div id="sec-settings" class="page-section">
-  <div class="sec-h">Settings</div>
-  <div class="sec-s">Farm profile, notifications, security and system preferences</div>
+  <div class="sec-h" data-i18n="fd.set.h">Settings</div>
+  <div class="sec-s" data-i18n="fd.set.sub">Farm profile, notifications, security and system preferences</div>
   <div class="dash-grid2">
     <div>
       <div class="dash-card" style="margin-bottom:1.25rem">
-        <div class="dash-card-head"><h3>🏡 Farm Profile</h3></div>
+        <div class="dash-card-head"><h3>🏡 <span data-i18n="fd.set.profile_h">Farm Profile</span></h3></div>
         <div class="dash-card-body">
           <div class="fg"><label class="fl">Farm Name</label><input class="fi" type="text" id="set-farmname" value="Suresh Kumar Farm — Tiruvalla"></div>
           <div class="fg"><label class="fl">Farm ID</label><input class="fi" type="text" id="set-farmid" value="AC-KL-2847" disabled style="background:var(--bg-alt)"></div>
           <div class="fg"><label class="fl">District / State</label><input class="fi" type="text" id="set-district" value="Tiruvalla, Kerala"></div>
           <div class="fg"><label class="fl">Total Area (hectares)</label><input class="fi" type="number" id="set-area" value="14.5"></div>
           <div class="fg"><label class="fl">Primary Crops</label><input class="fi" type="text" id="set-crops" value="Rice, Coconut, Turmeric, Banana"></div>
-          <button class="btn btn-primary" type="button" onclick="saveFarmProfile()">Save Profile</button>
+          <button class="btn btn-primary" type="button" onclick="saveFarmProfile()" data-i18n="fd.set.save_prof">Save Profile</button>
         </div>
       </div>
       <div class="dash-card">
-        <div class="dash-card-head"><h3>🔒 Change Password</h3></div>
+        <div class="dash-card-head"><h3>🔒 <span data-i18n="fd.set.pw_h">Change Password</span></h3></div>
         <div class="dash-card-body">
           <div class="fg"><label class="fl">Current Password</label><input class="fi" id="pw-current" type="password" placeholder="••••••••"></div>
           <div class="fg"><label class="fl">New Password</label><input class="fi" id="pw-new" type="password" placeholder="••••••••"></div>
           <div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="pw-confirm" type="password" placeholder="••••••••"></div>
-          <button class="btn btn-primary" type="button" onclick="updateFarmPassword()">Update Password</button>
+          <button class="btn btn-primary" type="button" onclick="updateFarmPassword()" data-i18n="fd.set.pw_btn">Update Password</button>
           <div style="margin-top:1rem;padding:0.75rem;background:var(--red-light);border:1px solid #fca5a5;border-radius:8px;font-size:0.82rem;color:var(--red)">
             ⚠ Suspicious login from 45.76.184.32 (Netherlands) 4 days ago. <a href="fake-page.html" style="color:var(--red);font-weight:600;text-decoration:underline">View security log →</a>
           </div>
@@ -863,7 +863,7 @@
       </div>
     </div>
     <div class="dash-card">
-      <div class="dash-card-head"><h3>🔔 Notification Preferences</h3></div>
+      <div class="dash-card-head"><h3>🔔 <span data-i18n="fd.set.notif_h">Notification Preferences</span></h3></div>
       <div class="dash-card-body">
         <div class="settings-section" id="notif-prefs-wrap">
           <h4>Alert Channels</h4>
@@ -880,7 +880,7 @@
           <div class="settings-item"><div><div class="sitem-label">Market Price Alerts</div><div class="sitem-sub">When crops hit target price</div></div><label class="toggle"><input type="checkbox" id="pref-mkt"><span class="toggle-sl"></span></label></div>
           <div class="settings-item"><div><div class="sitem-label">Security Alerts</div><div class="sitem-sub">Suspicious login attempts</div></div><label class="toggle"><input type="checkbox" id="pref-sec" checked><span class="toggle-sl"></span></label></div>
         </div>
-        <button class="btn btn-primary" type="button" style="width:100%" onclick="saveNotifPrefs()">Save Preferences</button>
+        <button class="btn btn-primary" type="button" style="width:100%" onclick="saveNotifPrefs()" data-i18n="fd.set.save_pref">Save Preferences</button>
       </div>
     </div>
   </div>
@@ -889,8 +889,8 @@
     <div class="dash-card-body">
       <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.85rem">Export your seasonal ledger, AI Advisor chat history, theme/language settings, and farm profile to a local JSON file or restore from an existing backup.</p>
       <div class="backup-actions-row">
-        <button class="btn btn-primary btn-sm" type="button" onclick="exportFarmBackupJson()">⬇ Export Backup JSON</button>
-        <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">⬆ Import Backup JSON<input type="file" accept=".json,application/json" onchange="importFarmBackupJson(event)" style="display:none"></label>
+        <button class="btn btn-primary btn-sm" type="button" onclick="exportFarmBackupJson()" data-i18n="fd.set.exp_json">⬇ Export Backup JSON</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0"><span data-i18n="fd.set.imp_json">⬆ Import Backup JSON</span><input type="file" accept=".json,application/json" onchange="importFarmBackupJson(event)" style="display:none"></label>
       </div>
     </div>
   </div>
@@ -1110,7 +1110,10 @@ function show(id, btn) {
   activeSection = id;
   document.querySelectorAll('.dash-nav-item').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  document.getElementById('pageTitle').innerHTML = `${PAGE_TITLES[id]} <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem">Farm ID: ${SESSION.farmId} · ${SESSION.area} ha · ${getCropSeasonLabel()}</span>`;
+  const navKey = 'fd.nav.' + id;
+  const labelText = window.tAgri ? window.tAgri(navKey, PAGE_TITLES[id]) : PAGE_TITLES[id];
+  const farmLabel = window.tAgri ? window.tAgri('fd.hdr.farmid', 'Farm ID:') : 'Farm ID:';
+  document.getElementById('pageTitle').innerHTML = `<span id="pageTitleLabel" data-i18n="${navKey}">${escapeHtml(labelText)}</span> <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem"><span data-i18n="fd.hdr.farmid">${escapeHtml(farmLabel)}</span> ${escapeHtml(SESSION.farmId)} · ${escapeHtml(SESSION.area)} ha · ${escapeHtml(getCropSeasonLabel())}</span>`;
   window.scrollTo(0,0);
   if (id==='overview') drawOvChart();
   if (id==='crops') drawCropHealthChart();
