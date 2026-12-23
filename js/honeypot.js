@@ -4,7 +4,9 @@
 (function HoneypotTracker() {
   var BACKEND_URL = (
     localStorage.getItem('hp_backend_url') ||
-    'http://127.0.0.1:8889'
+    ((location.protocol === 'http:' || location.protocol === 'https:') && location.port === '8889'
+      ? ''
+      : 'http://127.0.0.1:8889')
   );
 
   var TELEMETRY_KEY = 'agri_page_telemetry';

@@ -20,30 +20,30 @@
   </div>
   <nav class="dash-nav">
     <div class="dash-nav-section">SERVER</div>
-    <button class="dash-nav-item active" onclick="show('overview',this)"><span class="nav-icon">🖥️</span> System Overview</button>
-    <button class="dash-nav-item" onclick="show('database',this)"><span class="nav-icon">🗄️</span> Database</button>
-    <button class="dash-nav-item" onclick="show('nodes',this)"><span class="nav-icon">📡</span> IoT Nodes</button>
+    <button type="button" class="dash-nav-item active" onclick="show('overview',this)"><span class="nav-icon">🖥️</span> System Overview</button>
+    <button type="button" class="dash-nav-item" onclick="show('database',this)"><span class="nav-icon">🗄️</span> Database</button>
+    <button type="button" class="dash-nav-item" onclick="show('nodes',this)"><span class="nav-icon">📡</span> IoT Nodes</button>
     <div class="dash-nav-section">DATA</div>
-    <button class="dash-nav-item" onclick="show('rawdata',this)"><span class="nav-icon">📊</span> Raw Sensor Data</button>
-    <button class="dash-nav-item" onclick="show('api',this)"><span class="nav-icon">🔗</span> API Logs</button>
-    <button class="dash-nav-item" onclick="show('pipeline',this)"><span class="nav-icon">⚙️</span> Data Pipeline</button>
+    <button type="button" class="dash-nav-item" onclick="show('rawdata',this)"><span class="nav-icon">📊</span> Raw Sensor Data</button>
+    <button type="button" class="dash-nav-item" onclick="show('api',this)"><span class="nav-icon">🔗</span> API Logs</button>
+    <button type="button" class="dash-nav-item" onclick="show('pipeline',this)"><span class="nav-icon">⚙️</span> Data Pipeline</button>
     <div class="dash-nav-section">SECURITY</div>
-    <button class="dash-nav-item" onclick="show('access',this)"><span class="nav-icon">🔒</span> Access Control<span class="nav-badge">3</span></button>
-    <button class="dash-nav-item" onclick="show('syslogs',this)"><span class="nav-icon">📋</span> System Logs</button>
+    <button type="button" class="dash-nav-item" onclick="show('access',this)"><span class="nav-icon">🔒</span> Access Control<span class="nav-badge">3</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('syslogs',this)"><span class="nav-icon">📋</span> System Logs</button>
     <div class="dash-nav-section">OPS</div>
-    <button class="dash-nav-item" onclick="show('backup',this)"><span class="nav-icon">💾</span> Backups</button>
-    <button class="dash-nav-item" onclick="show('config',this)"><span class="nav-icon">🛠️</span> Configuration</button>
+    <button type="button" class="dash-nav-item" onclick="show('backup',this)"><span class="nav-icon">💾</span> Backups</button>
+    <button type="button" class="dash-nav-item" onclick="show('config',this)"><span class="nav-icon">🛠️</span> Configuration</button>
     <div class="dash-nav-section">PORTAL</div>
-    <button class="dash-nav-item" onclick="location.href='farm-details.html'"><span class="nav-icon">🌾</span> Farm Dashboard</button>
-    <button class="dash-nav-item" onclick="location.href='honeypot_dashboard.html'"><span class="nav-icon">🛡️</span> Honeypot Dashboard</button>
-    <button class="dash-nav-item" onclick="location.href='honeypot_monitoring.html'"><span class="nav-icon">🕵️</span> Activity Monitor</button>
-    <button class="dash-nav-item" onclick="show('registrations',this)"><span class="nav-icon">📝</span> Registrations</button>
+    <button type="button" class="dash-nav-item" onclick="location.href='farm-details.html'"><span class="nav-icon">🌾</span> Farm Dashboard</button>
+    <button type="button" class="dash-nav-item" onclick="location.href='honeypot_dashboard.html'"><span class="nav-icon">🛡️</span> Honeypot Dashboard</button>
+    <button type="button" class="dash-nav-item" onclick="location.href='honeypot_monitoring.html'"><span class="nav-icon">🕵️</span> Activity Monitor</button>
+    <button type="button" class="dash-nav-item" onclick="show('registrations',this)"><span class="nav-icon">📝</span> Registrations</button>
   </nav>
   <div class="dash-sidebar-footer">
     <div class="dash-user">
       <div class="dash-avatar">AA</div>
       <div class="dash-user-info"><div class="dash-user-name">agri@admin</div><div class="dash-user-role">System Admin · Root</div></div>
-      <button class="dash-logout" onclick="sessionStorage.removeItem('agri_session');location.href='login.html'" title="Logout">⏻</button>
+      <button type="button" class="dash-logout" onclick="sessionStorage.removeItem('agri_session');location.href='login.html'" title="Logout">⏻</button>
     </div>
   </div>
 </aside>
@@ -51,7 +51,7 @@
 
 <div class="dash-main">
   <div class="dash-topbar">
-    <button id="menuBtn" style="background:none;border:none;font-size:1.3rem;cursor:pointer;display:none;margin-right:.5rem" onclick="toggleSidebarMenu(event)">☰</button>
+    <button type="button" id="menuBtn" style="background:none;border:none;font-size:1.3rem;cursor:pointer;display:none;margin-right:.5rem" onclick="toggleSidebarMenu(event)">☰</button>
     <div class="dash-page-title" id="pageTitle">System Overview <span style="font-size:.72rem;font-weight:400;color:var(--text-muted);margin-left:.5rem">AGRI-CLUSTER-07 · TLS 1.3 · AC-KL-2847</span></div>
     <div class="dash-topbar-actions">
       <button id="themeToggle" class="theme-toggle-rect" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">🌙 Dark</button>
@@ -237,7 +237,7 @@
         <div class="prog-row"><div class="prog-label"><span>S-11 Flow Meter</span><span style="color:var(--green)">91%</span></div><div class="prog-track"><div class="prog-fill" style="width:91%;background:var(--green)"></div></div></div>
         <div class="prog-row"><div class="prog-label"><span>S-02 F2 Moisture</span><span style="color:var(--green)">92%</span></div><div class="prog-track"><div class="prog-fill" style="width:92%;background:var(--green)"></div></div></div>
         <div class="prog-row"><div class="prog-label"><span>S-06 Rain Gauge</span><span style="color:var(--green)">95%</span></div><div class="prog-track"><div class="prog-fill" style="width:95%;background:var(--green)"></div></div></div>
-        <button class="btn btn-outline" style="margin-top:.5rem;width:100%" onclick="showToast('📩 OTA alert sent to field team · S-07 battery critical')">Send OTA Alert to Field Team</button>
+        <button type="button" class="btn btn-outline" style="margin-top:.5rem;width:100%" onclick="showToast('📩 OTA alert sent to field team · S-07 battery critical')">Send OTA Alert to Field Team</button>
       </div>
     </div>
   </div>
@@ -622,10 +622,10 @@
     </div>
   </div>
   <div style="display:flex;gap:1rem;flex-wrap:wrap">
-    <button class="btn btn-primary" onclick="triggerManualBackup()">▶ Run Manual Backup</button>
-    <button class="btn btn-outline" onclick="showToast('♻️ Restore point selected — verify in staging first')">♻️ Restore from Backup</button>
-    <button class="btn btn-outline" onclick="showToast('🧪 Integrity check passed: 6/6 SHA-256 checksums valid')">🧪 Verify Integrity</button>
-    <button class="btn btn-outline" onclick="exportWorkspaceBackupJson()">⬇ Export State JSON</button>
+    <button type="button" class="btn btn-primary" onclick="triggerManualBackup()">▶ Run Manual Backup</button>
+    <button type="button" class="btn btn-outline" onclick="showToast('♻️ Restore point selected — verify in staging first')">♻️ Restore from Backup</button>
+    <button type="button" class="btn btn-outline" onclick="showToast('🧪 Integrity check passed: 6/6 SHA-256 checksums valid')">🧪 Verify Integrity</button>
+    <button type="button" class="btn btn-outline" onclick="exportWorkspaceBackupJson()">⬇ Export State JSON</button>
     <label class="btn btn-outline" style="cursor:pointer;margin:0">⬆ Restore State JSON<input type="file" accept=".json,application/json" onchange="importWorkspaceBackupJson(event)" style="display:none"></label>
   </div>
 </div>
@@ -947,7 +947,43 @@ function escapeHtml(value) {
 }
 
 function csvEscape(value) {
-  return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  let s = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function safeJsonParse(raw, fallback) {
+  try {
+    const parsed = JSON.parse(raw || 'null');
+    return parsed === null || parsed === undefined ? fallback : parsed;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function getApiBase() {
+  return (location.protocol === 'http:' || location.protocol === 'https:') && location.port === '8889'
+    ? ''
+    : 'http://127.0.0.1:8889';
+}
+
+function parseFlexibleDate(ts) {
+  if (!ts) return new Date(0);
+  if (ts instanceof Date) return ts;
+  const s = String(ts).trim();
+  const direct = new Date(s);
+  if (!Number.isNaN(direct.getTime())) return direct;
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i);
+  if (m) {
+    const day = Number(m[1]), mon = Number(m[2]) - 1, yr = Number(m[3]);
+    let hr = Number(m[4] || 0);
+    const min = Number(m[5] || 0), sec = Number(m[6] || 0);
+    const ap = (m[7] || '').toUpperCase();
+    if (ap === 'PM' && hr < 12) hr += 12;
+    if (ap === 'AM' && hr === 12) hr = 0;
+    return new Date(yr, mon, day, hr, min, sec);
+  }
+  return new Date(0);
 }
 
 function downloadBlobFile(filename, content, mime) {
@@ -1291,8 +1327,9 @@ function resetServerConfig() {
 let cachedMergedHpLogs = [];
 
 function formatIncidentAge(ts) {
-  const dt = new Date(ts || Date.now());
-  const diffMs = Date.now() - dt.getTime();
+  const dt = parseFlexibleDate(ts || Date.now());
+  if (!dt.getTime()) return "unknown";
+  const diffMs = Math.max(0, Date.now() - dt.getTime());
   const mins = Math.floor(diffMs / 60000);
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins} min ago`;
@@ -1303,7 +1340,7 @@ function formatIncidentAge(ts) {
 }
 
 function getSecurityPdfOptions() {
-  const logs = cachedMergedHpLogs.length ? cachedMergedHpLogs : JSON.parse(localStorage.getItem("honeypot_logs") || "[]");
+  const logs = cachedMergedHpLogs.length ? cachedMergedHpLogs : safeJsonParse(localStorage.getItem("honeypot_logs"), []);
   return {
     title: "Agri Cloud — Security & Honeypot Incident Report",
     subtitle: "AGRI-CLUSTER-07 · Combined Authentication & Intrusion Audit",
@@ -1338,7 +1375,7 @@ function exportSecurityReport(mode) {
 }
 
 function exportHoneypotCsv() {
-  const logs = cachedMergedHpLogs.length ? cachedMergedHpLogs : JSON.parse(localStorage.getItem("honeypot_logs") || "[]");
+  const logs = cachedMergedHpLogs.length ? cachedMergedHpLogs : safeJsonParse(localStorage.getItem("honeypot_logs"), []);
   const rows = [
     ["Timestamp", "Event", "User", "IP", "Reason", "User Agent"],
     ...logs.map(l => [l.ts || "", l.event || "", l.user || "", l.ip || "Browser", l.reason || "", l.ua || ""])
@@ -1353,8 +1390,8 @@ function renderSecurityIncidents(logs) {
 
   const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
   const incidents = (logs || []).filter(l =>
-    ["SQL_INJECTION_DETECTED","HONEYPOT_HIT","HONEYPOT_REDIRECT","ACCESS_DENIED"].includes(l.event) &&
-    new Date(l.ts || 0).getTime() >= sevenDaysAgo
+    ["SQL_INJECTION_DETECTED","BOT_TRAP_HIT","HONEYPOT_HIT","HONEYPOT_REDIRECT","ACCESS_DENIED"].includes(l.event) &&
+    parseFlexibleDate(l.ts).getTime() >= sevenDaysAgo
   ).slice(0, 6);
 
   const actionBar =
@@ -1366,7 +1403,7 @@ function renderSecurityIncidents(logs) {
   if (!incidents.length) {
     const activity = (logs || []).filter(l =>
       ["LOGIN_ATTEMPT","LOGIN_SUCCESS","PAGE_VISIT"].includes(l.event) &&
-      new Date(l.ts || 0).getTime() >= sevenDaysAgo
+      parseFlexibleDate(l.ts).getTime() >= sevenDaysAgo
     ).slice(0, 3);
 
     const activityMap = {
@@ -1390,6 +1427,7 @@ function renderSecurityIncidents(logs) {
 
   const eventMap = {
     SQL_INJECTION_DETECTED: { tag: "BLOCK", level: "log-ERROR", msg: "SQL injection blocked" },
+    BOT_TRAP_HIT: { tag: "BOT", level: "log-ERROR", msg: "Hidden form bot trap triggered" },
     HONEYPOT_HIT: { tag: "HONEY", level: "log-WARN", msg: "Honeypot credential trap triggered" },
     HONEYPOT_REDIRECT: { tag: "REDIR", level: "log-WARN", msg: "Attacker redirected to fake-page" },
     ACCESS_DENIED: { tag: "FAIL", level: "log-WARN", msg: "Access denied after invalid credentials" },
@@ -1410,7 +1448,7 @@ function renderHoneypotTableData(logs) {
   cachedMergedHpLogs = logs;
   const deniedStored = parseInt(localStorage.getItem("hp_denied") || "0", 10);
   const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
-  const last7DaysLogs = logs.filter(l => new Date(l.ts || 0).getTime() >= sevenDaysAgo);
+  const last7DaysLogs = logs.filter(l => parseFlexibleDate(l.ts).getTime() >= sevenDaysAgo);
 
   const hpLogs = logs.filter(l => ["HONEYPOT_HIT","BOT_TRAP_HIT","SQL_INJECTION_DETECTED","HONEYPOT_REDIRECT"].includes(l.event));
   const failedByEvent = last7DaysLogs.filter(l => ["ACCESS_DENIED","HONEYPOT_HIT","BOT_TRAP_HIT","SQL_INJECTION_DETECTED"].includes(l.event)).length;
@@ -1424,7 +1462,7 @@ function renderHoneypotTableData(logs) {
   u("sd-blocked-count", `${blockedCount} Blocked IP${blockedCount === 1 ? "" : "s"}`);
   const localCanaryHits = logs.filter(l => String(l.user || "").startsWith("CANARY:")).length;
   u("sd-canary-count", `${localCanaryHits} Canary Hit${localCanaryHits === 1 ? "" : "s"}`);
-  fetch("http://127.0.0.1:8889/api/stats")
+  fetch(`${getApiBase()}/api/stats`)
     .then(r => (r.ok ? r.json() : null))
     .then(st => {
       if (st && st.canary_hits) {
@@ -1446,18 +1484,18 @@ function renderHoneypotTableData(logs) {
 
   u("hp-log-count", logs.length + " entries");
   u("hp-db-count", logs.length || "—");
-  if (logs[0]) u("hp-db-last", new Date(logs[0].ts).toLocaleTimeString("en-GB", { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase()));
+  if (logs[0]) u("hp-db-last", parseFlexibleDate(logs[0].ts).toLocaleTimeString("en-GB", { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase()));
   renderSecurityIncidents(logs);
   const table = document.getElementById("hp-log-table"); if (!table) return;
   if (!logs.length) { table.innerHTML = '<span style="color:#888">No entries yet. Try logging in with admin/admin twice to trigger the honeypot.</span>'; return; }
-  const clr = { LOGIN_ATTEMPT:"#60a5fa", LOGIN_SUCCESS:"#22c55e", ACCESS_DENIED:"#f87171", HONEYPOT_HIT:"#fbbf24", SQL_INJECTION_DETECTED:"#f87171", HONEYPOT_REDIRECT:"#fbbf24", PAGE_VISIT:"#a78bfa" };
+  const clr = { LOGIN_ATTEMPT:"#60a5fa", LOGIN_SUCCESS:"#22c55e", ACCESS_DENIED:"#f87171", HONEYPOT_HIT:"#fbbf24", BOT_TRAP_HIT:"#ff4d6d", SQL_INJECTION_DETECTED:"#f87171", HONEYPOT_REDIRECT:"#fbbf24", PAGE_VISIT:"#a78bfa" };
   table.innerHTML = logs.slice(0, 100).map(l => {
     const ev = escapeHtml(String(l.event || "EVENT").padEnd(24));
     const usr = escapeHtml(String(l.user || "—").padEnd(18));
     const ip = l.ip ? `  ip=<span style="color:#60a5fa">${escapeHtml(l.ip)}</span>` : "";
     const reason = l.reason ? `  reason=<span style="color:#fbbf24">${escapeHtml(l.reason)}</span>` : "";
     const uaText = (l.ua || "").slice(0, 40) + ((l.ua || "").length > 40 ? "…" : "");
-    return `<span style="color:#888">${escapeHtml(new Date(l.ts).toLocaleString("en-GB").replace(/\b(am|pm)\b/i, m => m.toUpperCase()))}</span>  ` +
+    return `<span style="color:#888">${escapeHtml(parseFlexibleDate(l.ts).toLocaleString("en-GB").replace(/\b(am|pm)\b/i, m => m.toUpperCase()))}</span>  ` +
       `<span style="color:${clr[l.event] || "#e0e0e0"};font-weight:600">${ev}</span>  ` +
       `user=<span style="color:#d0d0d0">${usr}</span>` +
       ip + reason +
@@ -1466,9 +1504,9 @@ function renderHoneypotTableData(logs) {
 }
 
 function loadHoneypotLog() {
-  const localLogs = JSON.parse(localStorage.getItem("honeypot_logs") || "[]");
-  renderHoneypotTableData(localLogs);
-  fetch("http://127.0.0.1:8889/api/logs")
+  const localLogs = safeJsonParse(localStorage.getItem("honeypot_logs"), []);
+  renderHoneypotTableData(Array.isArray(localLogs) ? localLogs : []);
+  fetch(`${getApiBase()}/api/logs`)
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
       if (!data || !Array.isArray(data.logs) || !data.logs.length) return;
@@ -1476,35 +1514,38 @@ function loadHoneypotLog() {
         ts: e.ts, event: e.event || "ACCESS_DENIED", user: e.user || "TCP-PROBE",
         ip: e.ip, reason: `TCP:${e.port || 8888}`, ua: "honeypot.py"
       }));
-      renderHoneypotTableData([...tcpMapped, ...localLogs]);
+      renderHoneypotTableData([...tcpMapped, ...(Array.isArray(localLogs) ? localLogs : [])]);
     })
     .catch(() => {});
 }
 
 function exportRegistrationsCsv() {
-  const regs = JSON.parse(localStorage.getItem("agri_registrations") || "[]");
+  const regs = safeJsonParse(localStorage.getItem("agri_registrations"), []);
+  const list = Array.isArray(regs) ? regs : [];
   const rows = [
-    ["#", "Name", "Phone", "Location", "Created At"],
-    ...regs.map((r, i) => [i + 1, r.name || "—", r.phone || "—", r.location || "—", r.createdAt || "—"])
+    ["#", "Name", "Phone", "Location", "Plan", "Created At"],
+    ...list.map((r, i) => [i + 1, r.name || "—", r.phone || "—", r.location || "—", r.plan || "Trial", r.createdAt || "—"])
   ].map(r => r.map(csvEscape).join(",")).join("\r\n");
   downloadBlobFile(`agri-registrations-${new Date().toISOString().slice(0,10)}.csv`, rows, "text/csv;charset=utf-8;");
   showToast("📄 Registrations CSV exported");
 }
 
 function exportRegistrationsPdf(mode) {
-  const regs = JSON.parse(localStorage.getItem("agri_registrations") || "[]");
+  const rawRegs = safeJsonParse(localStorage.getItem("agri_registrations"), []);
+  const regs = Array.isArray(rawRegs) ? rawRegs : [];
   const opts = {
     title: "Agri Cloud — Trial Registrations Report",
     subtitle: "Website Signup & Onboarding Submissions",
     filename: `agri-registrations-${new Date().toISOString().slice(0,10)}`,
     meta: [{ label: "Total Signups", value: regs.length }],
-    columns: ["#", "Name", "Phone", "Location", "Timestamp"],
+    columns: ["#", "Name", "Phone", "Location", "Plan", "Timestamp"],
     rows: regs.map((r, i) => [
       String(i + 1).padStart(2, "0"),
       r.name || "—",
       r.phone || "—",
       r.location || "—",
-      new Date(r.createdAt || Date.now()).toLocaleString("en-GB")
+      r.plan || "Trial",
+      parseFlexibleDate(r.createdAt || Date.now()).toLocaleString("en-GB")
     ]),
     emptyMessage: "No registrations recorded yet."
   };
@@ -1686,7 +1727,8 @@ function deleteProvisionedUser(username) {
 }
 
 function approveRegistrationToForm(idx) {
-  const regs = JSON.parse(localStorage.getItem("agri_registrations") || "[]");
+  const rawRegs = safeJsonParse(localStorage.getItem("agri_registrations"), []);
+  const regs = Array.isArray(rawRegs) ? rawRegs : [];
   const r = regs[idx];
   if (!r) return;
   resetUserProvisionForm();
@@ -1748,13 +1790,21 @@ function renderProvisionedUsers() {
       <td>${statusBadge}</td>
       <td>
         <div class="card-tools">
-          <button class="mini-btn" type="button" onclick="editProvisionedUser('${escapeHtml(uRec.username)}')">Edit</button>
-          <button class="mini-btn" type="button" onclick="toggleProvisionedUserStatus('${escapeHtml(uRec.username)}')">${isActive ? "Suspend" : "Activate"}</button>
-          <button class="mini-btn" type="button" style="color:var(--red)" onclick="deleteProvisionedUser('${escapeHtml(uRec.username)}')">Remove</button>
+          <button class="mini-btn" type="button" data-action="edit" data-username="${escapeHtml(uRec.username)}">Edit</button>
+          <button class="mini-btn" type="button" data-action="toggle" data-username="${escapeHtml(uRec.username)}">${isActive ? "Suspend" : "Activate"}</button>
+          <button class="mini-btn" type="button" style="color:var(--red)" data-action="delete" data-username="${escapeHtml(uRec.username)}">Remove</button>
         </div>
       </td>
     </tr>`;
   }).join("");
+  tbody.querySelectorAll("[data-action]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const uname = btn.dataset.username;
+      if (btn.dataset.action === "edit") editProvisionedUser(uname);
+      else if (btn.dataset.action === "toggle") toggleProvisionedUserStatus(uname);
+      else if (btn.dataset.action === "delete") deleteProvisionedUser(uname);
+    });
+  });
 }
 
 function syncPortalUsersList() {
@@ -1821,7 +1871,8 @@ function loadRegistrations() {
   const latestTimeEl = document.getElementById("reg-latest-time");
   if (!wrap || !countEl) return;
 
-  const regs = JSON.parse(localStorage.getItem("agri_registrations") || "[]");
+  const rawRegs = safeJsonParse(localStorage.getItem("agri_registrations"), []);
+  const regs = Array.isArray(rawRegs) ? rawRegs : [];
   countEl.textContent = regs.length;
   if (totalEl) totalEl.textContent = regs.length;
 
@@ -1844,24 +1895,29 @@ function loadRegistrations() {
       <div class="reg-col name">Name</div>
       <div class="reg-col phone">Phone</div>
       <div class="reg-col place">Location</div>
+      <div class="reg-col plan">Plan</div>
       <div class="reg-col time">Time</div>
       <div class="reg-col">Action</div>
     </div>`;
 
   const rows = regs.slice(0, 40).map((r, i) => {
-    const whenDate = new Date(r.createdAt || Date.now());
+    const whenDate = parseFlexibleDate(r.createdAt || Date.now());
     const when = `${whenDate.toLocaleDateString("en-GB")} ${whenDate.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase())}`;
     return `<div class="reg-row">
       <div class="reg-col id">${String(i + 1).padStart(2, "0")}</div>
       <div class="reg-col name">${escapeHtml(r.name || "—")}</div>
       <div class="reg-col phone">${escapeHtml(r.phone || "—")}</div>
       <div class="reg-col place">${escapeHtml(r.location || "—")}</div>
+      <div class="reg-col plan">${escapeHtml(r.plan || "Trial")}</div>
       <div class="reg-col time">${escapeHtml(when)}</div>
-      <div class="reg-col"><button class="mini-btn" type="button" onclick="approveRegistrationToForm(${i})">Approve</button></div>
+      <div class="reg-col"><button class="mini-btn reg-approve-btn" type="button" data-idx="${i}">Approve</button></div>
     </div>`;
   }).join("");
 
   wrap.innerHTML = header + rows;
+  wrap.querySelectorAll(".reg-approve-btn").forEach(btn => {
+    btn.addEventListener("click", () => approveRegistrationToForm(Number(btn.dataset.idx)));
+  });
 }
 
 renderBackupRows();

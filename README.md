@@ -18,8 +18,8 @@ Valid logins open role-specific farmer or infrastructure dashboards, while brute
 - **Server Telemetry & User Access Console (`server-data.html`)**: 12-section operations view covering system metrics, TimescaleDB tables, LoRaWAN nodes, raw sensor data, API logs, data pipeline, security/access control (merged browser + Python honeypot logs), **JSON Workspace State Backup & Restore**, runtime config, and a **Registrations & Add New User / Permissions** manager (`Owner`, `Operator`, `Viewer`, `Admin`, `Root` presets) with 1-click lead approval.
 - **Deceptive Honeypot Cluster (`fake-page.html`)**: Realistic decoy `AGRI-CLUSTER-07` admin console featuring fake DB tables, canary API keys watermarked with per-session canary tags (`fp_canary_tag`), access logs, SSH keys, IoT nodes, auto-containment quarantine overlay (`sudo su`, `rm -rf`, or 3+ copied secrets), and an interactive Web Terminal (`↑`/`↓` history, `Tab` autocomplete, decoy `id_rsa`/`pg_dump`/`curl`/`ps aux`) that logs actions locally (`fp_fake_logs`) and relays high-signal decoy events to `honeypot.py`.
 - **SOC Connection Dashboard (`honeypot_dashboard.html`) & Activity Monitor (`honeypot_monitoring.html`)**: Real-time `storage`-synced feeds, log search & event/command filtering, **MITRE ATT&CK** technique tagging (`T1190`, `T1110`, `T1078`, `T1087`, `T1595`, `T1595.002`) with clickable filter pills, `PAUSE / RESUME FEED`, clickable `SOURCE IP` map focus, persistent **IP Blocklist & Auto-Block Thresholds (`hp_blocked_ips`, `hp_auto_block`)** with **Firewall Rule Exporter** (`ufw`, `iptables`, `nginx deny`), **Human vs Bot Signals** telemetry widget (`agri_page_telemetry`), **Canary Intelligence** (`/api/stats` hits + **Trace Canary Tag** lookup), **Attacker Session Stories** with risk breakdown, **Web Audio Breach Alerts (`hp_audio_alert`)**, **Kill-Chain Attack Replay (`SIM KILL CHAIN`)**, Threat Level gauge, browser fingerprinting, suspicion scoring (`0–100`), EmailJS alert config, simulated attack/trap generators, and **NDJSON / Syslog CEF / JSON / CSV / PDF** exports.
-- **All-in-One Python Honeypot & Web Server (`honeypot.py`)**: Multi-threaded TCP trap on port `8888`, secondary IoT MQTT decoy listener on port `1883`, static web portal server + JSON API (`/api/logs`, `/api/stats`, `/api/log`, `/api/clear`) + fake HTTP canary endpoints (`/robots.txt`, `/backup/db-dump.sql`, `/.env`, `/wp-login.php`, `/phpmyadmin`, `/api/v1/secrets`) on `http://127.0.0.1:8889`, peer-IP recording alongside reported IP, 2 MB log rotation (`honeypot_log.txt.1`), optional tarpit delay (`HONEYPOT_TARPIT_SEC`), and optional webhook alerts (`HONEYPOT_WEBHOOK_URL`).
-- **CSV, Print & Direct PDF Exports (`js/pdf-print.js`)**: Shared offline report engine (`printPdfReport` and `downloadPdfReport`) available across `honeypot_dashboard.html`, `honeypot_monitoring.html`, `farm-details.html`, and `server-data.html` (respecting active table/feed filters).
+- **All-in-One Python Honeypot & Web Server (`honeypot.py`)**: Multi-threaded TCP trap on port `8888`, secondary IoT MQTT decoy listener on port `1883`, static web portal server + local-origin CORS JSON API (`/api/logs`, `/api/stats`, `/api/log`, `/api/clear` guarded with `X-Agri-Local: 1`) + fake HTTP canary endpoints (`/robots.txt`, `/backup/db-dump.sql`, `/.env`, `/wp-login.php`, `/phpmyadmin`, `/api/v1/secrets`) on `http://127.0.0.1:8889`, `BASE_DIR`-anchored locked 2 MB log rotation (`honeypot_log.txt.1`), connection concurrency cap (`32`) with socket timeouts, Windows MIME overrides, optional tarpit delay (`HONEYPOT_TARPIT_SEC`), and optional webhook alerts (`HONEYPOT_WEBHOOK_URL`).
+- **CSV, Print & Direct PDF Exports (`js/pdf-print.js`)**: Shared offline report engine (`printPdfReport` and `downloadPdfReport`) available across `honeypot_dashboard.html`, `honeypot_monitoring.html`, `farm-details.html`, and `server-data.html` (respecting active table/feed filters), with spreadsheet CSV formula-injection neutralization across all CSV exporters. Note: direct `.pdf` download uses ASCII Helvetica Type1 fonts (`Print PDF` supports full Unicode Malayalam/Hindi scripts).
 
 ---
 
@@ -121,13 +121,13 @@ All demo credentials are defined in `login.html` and listed in `credentials.txt`
 | Role / Destination | Username | Farm ID | Password | Opens |
 |---|---|---|---|---|
 | **SOC Dashboard Admin** | `admin@dashboard` | `AC-DASH-01` | `dashboard@admin` | `honeypot_dashboard.html` |
-| **SOC Quick Admin** | `dashboard` | `AC-DASH-01` | `dashboard` | `honeypot_dashboard.html` |
+| **SOC Quick Admin** | `dashboard` | `AC-SOC-02` | `dashboard` | `honeypot_dashboard.html` |
 | **Server Ops Admin** | `agri@admin` | `AC-ADMIN-01` | `AgriAdmin@` | `server-data.html` |
-| **Server Quick Admin** | `admin` | `AC-DASH-01` | `admin@` | `server-data.html` |
+| **Server Quick Admin** | `admin` | `AC-ADMIN-02` | `admin@` | `server-data.html` |
 | **Monitor Admin** | `admin@monitor` | `AC-MON-01` | `Monitor@admin` | `honeypot_monitoring.html` |
 | **Farmer (Rajan Pillai)** | `farmer.rajan` | `AC-KL-2847` | `Rajan@2024` | `farm-details.html` |
 | **Farmer (Krishna Nair)** | `krishna.farm` | `AC-KL-1134` | `Paddy#Field9` | `farm-details.html` |
-| **Farmer (Meera Menon)** | `meera.grower` | `AC-KL-3204` | `SoilSeed$7` | `farm-details.html` |
+| **Farmer (Meera Nair)** | `meera.grower` | `AC-KL-3204` | `SoilSeed$7` | `farm-details.html` |
 | **Farmer (Thomas Varghese)** | `thomas.agri` | `AC-KL-0441` | `Keral@Farm3` | `farm-details.html` |
 | **Farmer (Lakshmi Devi)** | `lakshmi.farmer` | `AC-KL-2210` | `GreenLeaf#5` | `farm-details.html` |
 
@@ -166,7 +166,7 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 ### `server-data.html` — Server Telemetry & User Provisioning
 - Inspects mock infrastructure services, PostgreSQL/TimescaleDB stats, LoRaWAN sensor nodes, raw telemetry tables, API/system logs, backups (with **Export / Restore State JSON**), and server configuration.
 - Merges browser honeypot events with live `honeypot.py` TCP/web probe logs under **Access Control** (showing live `hp_blocked_ips` count and `/api/stats` canary hits) with Print/Download PDF reports.
-- Provides an **Add New User & Permissions** builder, 1-click approval from `index.html` trial registrations, and CSV/PDF directory exports.
+- Provides an **Add New User & Permissions** builder (with `data-*` delegated click handlers), 1-click approval from `index.html` trial registrations (displaying **Plan** in table, CSV, and PDF), and resilient ISO + locale timestamp parsing.
 
 ---
 

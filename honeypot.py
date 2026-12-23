@@ -19,11 +19,25 @@ PORT = 8888                    # Honeypot port (simulating Agri-IoT portal)
 MQTT_PORT = 1883               # Optional IoT MQTT decoy listener port
 HTTP_HOST = "127.0.0.1"        # Local web + dashboard JSON API host
 HTTP_PORT = 8889               # Local web + dashboard JSON API port
-LOG_FILE = "honeypot_log.txt"  # Where logs are saved
-MAX_MEMORY_LOGS = 500          # Max events kept in memory for JSON feed
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+LOG_FILE = os.path.join(BASE_DIR, "honeypot_log.txt")  # Anchored to project dir
 ALLOWED_WEB_EXTS = {".html", ".css", ".js", ".svg", ".png", ".jpg", ".ico", ".json"}
+ALLOWED_CORS_ORIGINS = {
+    f"http://127.0.0.1:{HTTP_PORT}",
+    f"http://localhost:{HTTP_PORT}",
+    f"http://{HTTP_HOST}:{HTTP_PORT}",
+}
+MIME_OVERRIDES = {
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".json": "application/json; charset=utf-8",
+}
+MAX_TCP_CONNS = 32
+_tcp_semaphore = threading.BoundedSemaphore(MAX_TCP_CONNS)
 MAX_LOG_BYTES = 2 * 1024 * 1024  # Rotate honeypot_log.txt at 2 MB
+MAX_MEMORY_LOGS = 500          # Max events kept in memory for JSON feed
 TARPIT_DELAY = max(0.0, min(2.0, float(os.environ.get("HONEYPOT_TARPIT_SEC", "0") or 0)))
 WEBHOOK_URL = os.environ.get("HONEYPOT_WEBHOOK_URL", "").strip()
 HIGH_SEV_EVENTS = {"SQL_INJECTION_DETECTED", "HONEYPOT_HIT", "BOT_TRAP_HIT", "ACCESS_DENIED"}
@@ -96,7 +110,7 @@ def _load_existing_logs():
         r"^\[(?P<ts>[^\]]+)\]\s+CONNECTION ATTEMPT\s+\|\s+IP:\s+(?P<ip>\S+)\s+\|\s+Port:\s+(?P<port>\d+)"
     )
     web_pattern = re.compile(
-        r"^\[(?P<ts>[^\]]+)\]\s+WEB EVENT\s+\|\s+IP:\s+(?P<ip>\S+)\s+\|\s+Event:\s+(?P<event>\S+)\s+\|\s+User:\s+(?P<user>[^|]+)"
+        r"^\[(?P<ts>[^\]]+)\]\s+WEB EVENT\s+\|\s+IP:\s+(?P<ip>\S+)\s+\|\s+(?:Peer:\s+\S+\s+\|\s+)?Event:\s+(?P<event>\S+)\s+\|\s+User:\s+(?P<user>[^|]+)"
     )
     loaded = []
     try:
@@ -171,12 +185,11 @@ def log_connection(ip_address, port, timestamp):
     # Print to terminal (so you can watch live)
     print(log_entry.strip())
 
-    # Save to log file
-    with open(LOG_FILE, "a", encoding="utf-8") as f:
-        f.write(log_entry)
-
-    # Record for live JSON API
+    # Save to log file and record for live JSON API under lock + rotation
     with _log_lock:
+        _rotate_log_if_needed()
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(log_entry)
         _event_seq += 1
         _recent_logs.append({
             "id": f"tcp-{_event_seq}",
@@ -237,8 +250,8 @@ def log_web_event(event, user, ip_address, details="", remote_ip=""):
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     clean_event = re.sub(r"[^A-Za-z0-9_.-]", "_", str(event or "PAGE_VISIT"))[:48]
     clean_user = str(user or "—").replace("\r", " ").replace("\n", " ").replace("|", "/")[:48]
-    clean_ip = str(ip_address or "127.0.0.1").replace("\r", "").replace("\n", "")[:64]
-    clean_remote = str(remote_ip or clean_ip).replace("\r", "").replace("\n", "")[:64]
+    clean_ip = str(ip_address or "127.0.0.1").replace("\r", "").replace("\n", "").replace("|", "")[:64]
+    clean_remote = str(remote_ip or clean_ip).replace("\r", "").replace("\n", "").replace("|", "")[:64]
     clean_details = str(details or "").replace("\r", " ").replace("\n", " ")[:120]
 
     log_entry = (
@@ -275,30 +288,46 @@ def log_web_event(event, user, ip_address, details="", remote_ip=""):
 class DashboardFeedHandler(BaseHTTPRequestHandler):
     """Static web server + CORS-enabled JSON endpoint for AgriCloud dashboards."""
 
+    def _cors_origin(self):
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin in ALLOWED_CORS_ORIGINS:
+            return origin
+        return None
+
+    def _is_origin_allowed(self):
+        origin = (self.headers.get("Origin") or "").strip()
+        return (not origin) or (origin in ALLOWED_CORS_ORIGINS)
+
     def _send_json(self, status_code, payload):
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        cors = self._cors_origin()
+        if cors:
+            self.send_header("Access-Control-Allow-Origin", cors)
+            self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Agri-Local")
         self.end_headers()
         self.wfile.write(body)
 
     def _serve_static(self, raw_path):
-        rel = unquote(raw_path).lstrip("/") or "index.html"
+        rel = unquote(raw_path).lstrip("/\\") or "index.html"
         target = os.path.abspath(os.path.join(BASE_DIR, rel))
-        if not target.startswith(BASE_DIR + os.sep) and target != BASE_DIR:
+        base_norm = os.path.normcase(BASE_DIR)
+        target_norm = os.path.normcase(target)
+        if not target_norm.startswith(base_norm + os.sep) and target_norm != base_norm:
             self._send_json(403, {"error": "Forbidden"})
             return
         if os.path.isdir(target):
             target = os.path.join(target, "index.html")
         _, ext = os.path.splitext(target)
-        if ext.lower() not in ALLOWED_WEB_EXTS or not os.path.isfile(target):
+        ext_lower = ext.lower()
+        if ext_lower not in ALLOWED_WEB_EXTS or not os.path.isfile(target):
             self._send_json(404, {"error": "Not found"})
             return
-        mime, _ = mimetypes.guess_type(target)
+        mime = MIME_OVERRIDES.get(ext_lower) or mimetypes.guess_type(target)[0]
         with open(target, "rb") as f:
             data = f.read()
         self.send_response(200)
@@ -309,9 +338,12 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        cors = self._cors_origin()
+        if cors:
+            self.send_header("Access-Control-Allow-Origin", cors)
+            self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Agri-Local")
         self.end_headers()
 
     def _serve_canary(self, path, method="GET"):
@@ -379,10 +411,16 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
             self._serve_canary(path, "POST")
             return
         if path == "/api/clear":
+            if not self._is_origin_allowed() or self.headers.get("X-Agri-Local") != "1":
+                self._send_json(403, {"error": "Forbidden"})
+                return
             with _log_lock:
                 _recent_logs.clear()
             self._send_json(200, {"cleared": True})
         elif path == "/api/log":
+            if not self._is_origin_allowed():
+                self._send_json(403, {"error": "Forbidden"})
+                return
             try:
                 length = min(8192, max(0, int(self.headers.get("Content-Length", "0"))))
             except ValueError:
@@ -444,6 +482,7 @@ def handle_connection(client_socket, client_address, listen_port=PORT, banner=FA
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     try:
+        client_socket.settimeout(10)
         if TARPIT_DELAY > 0:
             for line in banner.splitlines(True):
                 client_socket.send(line.encode("utf-8"))
@@ -455,6 +494,7 @@ def handle_connection(client_socket, client_address, listen_port=PORT, banner=FA
         print(f"[ERROR] Problem handling connection from {ip_address}: {e}")
     finally:
         client_socket.close()
+        _tcp_semaphore.release()
 
 
 def start_secondary_decoy(port, banner):
@@ -469,6 +509,9 @@ def start_secondary_decoy(port, banner):
             while True:
                 try:
                     c_sock, c_addr = sock.accept()
+                    if not _tcp_semaphore.acquire(blocking=False):
+                        c_sock.close()
+                        continue
                     threading.Thread(
                         target=handle_connection,
                         args=(c_sock, c_addr, port, banner),
@@ -514,6 +557,9 @@ def start_honeypot():
     try:
         while True:
             client_socket, client_address = server_socket.accept()
+            if not _tcp_semaphore.acquire(blocking=False):
+                client_socket.close()
+                continue
             thread = threading.Thread(
                 target=handle_connection,
                 args=(client_socket, client_address, PORT, FAKE_BANNER),

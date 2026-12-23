@@ -710,7 +710,9 @@ function filterUserRecords() {
 }
 
 function csvEscape(v) {
-  return '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
 }
 
 function exportUsersCsv() {
@@ -826,7 +828,7 @@ function triggerContainment(reason) {
     const arr = Array.isArray(existing) ? existing : [];
     arr.unshift({
       id: Date.now() + Math.random(),
-      ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()),
+      ts: new Date().toISOString(),
       event: 'HONEYPOT_REDIRECT',
       user: `${TRAP_CONTEXT.user || 'trap'} [${CANARY_TAG}]`,
       ip: '127.0.0.1'
@@ -1077,8 +1079,11 @@ function hpLog(activity, extra) {
   } catch (e) {}
 
   const isRevealClick = entry.type === 'click' && /\b(Revealed|Hid)\b/.test(entry.activity || '');
+  const apiBase = (location.protocol === 'http:' || location.protocol === 'https:') && location.port === '8889'
+    ? ''
+    : 'http://127.0.0.1:8889';
   if (location.protocol !== 'file:' && (['visit', 'copy', 'terminal', 'print', 'section', 'exit'].includes(entry.type) || isRevealClick)) {
-    fetch('http://127.0.0.1:8889/api/log', {
+    fetch(`${apiBase}/api/log`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

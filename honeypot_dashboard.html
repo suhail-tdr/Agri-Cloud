@@ -41,8 +41,8 @@
       <div class="hero-btn-row">
         <a class="nav-pill-link" href="farm-details.html">FARM PORTAL</a>
         <a class="nav-pill-link" href="server-data.html">SERVER DATA</a>
-        <a class="nav-pill-link" href="fake-page.html" target="_blank">OPEN TRAP ↗</a>
-        <button class="open-trap-btn compact" onclick="openTrap()">▶ OPEN MONITORING</button>
+        <a class="nav-pill-link" href="fake-page.html" target="_blank" rel="noopener noreferrer">OPEN TRAP ↗</a>
+        <button type="button" class="open-trap-btn compact" onclick="openTrap()">▶ OPEN MONITORING</button>
       </div>
       <div class="hero-meta">
         <span class="hero-chip">LIVE FEED</span>
@@ -86,14 +86,14 @@
       <div class="panel-head">
         <span>▶ LIVE CONNECTION LOG</span>
         <div class="panel-actions">
-          <button class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
-          <button class="ctrl-btn" onclick="exportIncidentBundle()">EXPORT JSON</button>
-          <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
-          <button class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
-          <button class="ctrl-btn" onclick="simulateAttack()">SIM ATTACK</button>
-          <button class="ctrl-btn" onclick="simulateKillChain()">SIM KILL CHAIN</button>
-          <button class="ctrl-btn" id="audio-alert-btn" onclick="toggleAudioAlert()" title="Toggle Web Audio breach alerts">ALERT: OFF</button>
-          <button class="ctrl-btn danger" onclick="clearLogs()">CLEAR</button>
+          <button type="button" class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
+          <button type="button" class="ctrl-btn" onclick="exportIncidentBundle()">EXPORT JSON</button>
+          <button type="button" class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
+          <button type="button" class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
+          <button type="button" class="ctrl-btn" onclick="simulateAttack()">SIM ATTACK</button>
+          <button type="button" class="ctrl-btn" onclick="simulateKillChain()">SIM KILL CHAIN</button>
+          <button type="button" class="ctrl-btn" id="audio-alert-btn" onclick="toggleAudioAlert()" title="Toggle Web Audio breach alerts">ALERT: OFF</button>
+          <button type="button" class="ctrl-btn danger" onclick="clearLogs()">CLEAR</button>
         </div>
       </div>
       <div class="panel-body panel-body-compact">
@@ -1446,7 +1446,9 @@
   }
 
   function csvEscape(value) {
-    return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+    let s = String(value ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
   }
 
   function getExportLogs() {
@@ -1635,7 +1637,10 @@
   }
 
   // ── POLL localStorage + honeypot.py JSON feed ────────────
-  const SERVER_FEED_URL = 'http://127.0.0.1:8889/api/logs';
+  const API_BASE = (location.protocol === 'http:' || location.protocol === 'https:') && location.port === '8889'
+    ? ''
+    : 'http://127.0.0.1:8889';
+  const SERVER_FEED_URL = `${API_BASE}/api/logs`;
   const seenLocalKeys = new Set();
   const seenServerIds = new Set();
   let serverPollPending = false;
@@ -1719,7 +1724,7 @@
         localMap[l.user] = (localMap[l.user] || 0) + 1;
       }
     });
-    fetch('http://127.0.0.1:8889/api/stats')
+    fetch(`${API_BASE}/api/stats`)
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
         if (data && data.canary_hits) {
@@ -1768,10 +1773,15 @@
     simIPIdx++;
     const attackIP = getSimIP();
 
-    const all = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
-    const e1 = { id: Date.now() + Math.random(), ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'PAGE_VISIT', user: '—', ip: attackIP };
-    const e2 = { id: Date.now() + 1 + Math.random(), ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'LOGIN_ATTEMPT', user, ip: attackIP };
-    const e3 = { id: Date.now() + 2 + Math.random(), ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: 'ACCESS_DENIED', user, ip: attackIP };
+    let all = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
+      all = Array.isArray(parsed) ? parsed : [];
+    } catch (e) { all = []; }
+    const nowIso = new Date().toISOString();
+    const e1 = { id: Date.now() + Math.random(), ts: nowIso, event: 'PAGE_VISIT', user: '—', ip: attackIP };
+    const e2 = { id: Date.now() + 1 + Math.random(), ts: nowIso, event: 'LOGIN_ATTEMPT', user, ip: attackIP };
+    const e3 = { id: Date.now() + 2 + Math.random(), ts: nowIso, event: 'ACCESS_DENIED', user, ip: attackIP };
 
     [e1, e2, e3].forEach(ev => seenLocalKeys.add(makeLocalKey(ev)));
     all.unshift(e3, e2, e1);
@@ -1798,7 +1808,7 @@
       setTimeout(() => {
         try {
           const all = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
-          const evObj = { id: Date.now() + idx + Math.random(), ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: st.event, user: st.user, ip: attackIP };
+          const evObj = { id: Date.now() + idx + Math.random(), ts: new Date().toISOString(), event: st.event, user: st.user, ip: attackIP };
           seenLocalKeys.add(makeLocalKey(evObj));
           all.unshift(evObj);
           if (all.length > 200) all.length = 200;
@@ -1845,7 +1855,7 @@
     seenLocalKeys.clear();
     seenServerIds.clear();
     localStorage.removeItem('honeypot_logs');
-    fetch('http://127.0.0.1:8889/api/clear', { method: 'POST' }).catch(() => {});
+    fetch(`${API_BASE}/api/clear`, { method: 'POST', headers: { 'X-Agri-Local': '1' } }).catch(() => {});
     renderTable(); updateStats(); updateGauge(); updateIPList(); updateMap();
     renderSparkline(); renderTargetedCreds(); renderSelectedIPBar(); updateBotSignals(); updateTrapSummary(); renderDecoyPreview();
     showDashToast('ALL HONEYPOT LOGS CLEARED', 'red');

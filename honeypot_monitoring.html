@@ -26,13 +26,13 @@
     <div class="email-indicator" id="email-ind" onclick="openSettings()" title="Email Alert Settings">
       <div class="ei-dot"></div><span id="email-ind-txt">EMAIL ALERTS OFF</span>
     </div>
-    <button class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
-    <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
-    <button class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
-    <button class="ctrl-btn" onclick="simulateTrapEvent()">SIM TRAP</button>
+    <button type="button" class="ctrl-btn" onclick="exportCsv()">EXPORT CSV</button>
+    <button type="button" class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
+    <button type="button" class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
+    <button type="button" class="ctrl-btn" onclick="simulateTrapEvent()">SIM TRAP</button>
     <button class="ctrl-btn" id="mon-audio-btn" type="button" onclick="toggleMonAudio()" title="Toggle Web Audio alerts for COPY, REVEAL, EXFIL & COMMAND">ALERT: OFF</button>
-    <button class="ctrl-btn danger" onclick="clearAll()">CLEAR</button>
-    <a href="fake-page.html" target="_blank" class="ctrl-btn">OPEN TRAP ↗</a>
+    <button type="button" class="ctrl-btn danger" onclick="clearAll()">CLEAR</button>
+    <a href="fake-page.html" target="_blank" rel="noopener noreferrer" class="ctrl-btn">OPEN TRAP ↗</a>
   </div>
 </div>
 
@@ -50,7 +50,7 @@
     <div class="hero-btn-row">
       <a class="nav-pill-link" href="farm-details.html">FARM PORTAL</a>
       <a class="nav-pill-link" href="server-data.html">SERVER DATA</a>
-      <button class="open-trap-btn compact" onclick="openDashboard()">← OPEN DASHBOARD</button>
+      <button type="button" class="open-trap-btn compact" onclick="openDashboard()">← OPEN DASHBOARD</button>
     </div>
     <div class="hero-meta">
       <span class="hero-chip">LIVE FEED</span>
@@ -185,7 +185,7 @@
           Open <strong style="color:var(--green)">fake-page.html</strong> in a new tab —<br>
           every sidebar click, scroll, section view,<br>
           text selection and copy appears here live.<br><br>
-          <a href="fake-page.html" target="_blank">OPEN TRAP PAGE ↗</a>
+          <a href="fake-page.html" target="_blank" rel="noopener noreferrer">OPEN TRAP PAGE ↗</a>
         </div>
       </div>
       <div class="feed-more-bar" id="feed-more-bar">
@@ -207,12 +207,12 @@
   <div class="sp-box">
     <div class="sp-title">
       📧 Email Alert Settings
-      <button class="sp-close" onclick="closeSettings()">✕</button>
+      <button type="button" class="sp-close" onclick="closeSettings()">✕</button>
     </div>
     <div class="sp-field">
       <label class="sp-label">EmailJS Public Key</label>
       <input class="sp-input" id="ejs-pubkey" placeholder="user_xxxxxxxxxxxxxxxxx" autocomplete="off">
-      <div class="sp-hint">Get free from <a href="https://www.emailjs.com" target="_blank">emailjs.com</a> → Account → API Keys → Public Key</div>
+      <div class="sp-hint">Get free from <a href="https://www.emailjs.com" target="_blank" rel="noopener noreferrer">emailjs.com</a> → Account → API Keys → Public Key</div>
     </div>
     <div class="sp-field">
       <label class="sp-label">Service ID</label>
@@ -270,9 +270,9 @@
       </div>
     </div>
     <div class="sp-row">
-      <button class="sp-btn save"   onclick="saveSettings()">SAVE SETTINGS</button>
-      <button class="sp-btn test"   onclick="testEmail()">SEND TEST</button>
-      <button class="sp-btn cancel" onclick="closeSettings()">CANCEL</button>
+      <button type="button" class="sp-btn save"   onclick="saveSettings()">SAVE SETTINGS</button>
+      <button type="button" class="sp-btn test"   onclick="testEmail()">SEND TEST</button>
+      <button type="button" class="sp-btn cancel" onclick="closeSettings()">CANCEL</button>
     </div>
     <div class="sp-status" id="sp-status"></div>
   </div>
@@ -597,7 +597,7 @@ function renderFeed() {
     if (visEl) visEl.textContent = '0 / 0 SHOWN';
     if (moreBar) moreBar.classList.remove('open');
     renderSessionStories();
-    feed.innerHTML = `<div class="empty"><span class="big">👁️</span>Open <strong style="color:var(--green)">fake-page.html</strong> in a new tab —<br>every sidebar click, scroll, section view,<br>text selection and copy appears here live.<br><br><a href="fake-page.html" target="_blank">OPEN TRAP PAGE ↗</a></div>`;
+    feed.innerHTML = `<div class="empty"><span class="big">👁️</span>Open <strong style="color:var(--green)">fake-page.html</strong> in a new tab —<br>every sidebar click, scroll, section view,<br>text selection and copy appears here live.<br><br><a href="fake-page.html" target="_blank" rel="noopener noreferrer">OPEN TRAP PAGE ↗</a></div>`;
     return;
   }
   const filtered = feedEntries.filter(matchesFeedFilter);
@@ -919,7 +919,7 @@ function showToast(cls,title,msg,duration=4000){
   const icon=cls==='g'?'✅':cls==='r'?'❌':'⚠️';
   t.innerHTML=`<div style="font-size:1rem;flex-shrink:0;margin-top:1px">${icon}</div>
     <div class="toast-body"><div class="toast-title">${escapeMonHtml(title)}</div><div class="toast-msg">${escapeMonHtml(msg)}</div></div>
-    <button class="toast-close" onclick="removeToast(this.parentElement)">✕</button>`;
+    <button type="button" class="toast-close" onclick="removeToast(this.parentElement)">✕</button>`;
   wrap.appendChild(t); setTimeout(()=>removeToast(t),duration);
 }
 function removeToast(t){ if(!t||!t.parentElement) return; t.classList.add('out'); setTimeout(()=>t.remove(),300); }
@@ -927,7 +927,9 @@ function showSpStatus(cls,msg){ const el=document.getElementById('sp-status'); i
 function set(id,val){ const el=document.getElementById(id); if(el) el.textContent=val; }
 
 function csvEscape(value) {
-  return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  let s = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
 }
 
 function openDashboard() {

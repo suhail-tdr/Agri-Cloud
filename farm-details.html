@@ -32,22 +32,22 @@
   </div>
   <nav class="dash-nav">
     <div class="dash-nav-section" data-i18n="fd.sec.overview">OVERVIEW</div>
-    <button class="dash-nav-item active" onclick="show('overview',this)"><span class="nav-icon">📊</span> <span data-i18n="fd.nav.overview">Farm Dashboard</span></button>
-    <button class="dash-nav-item" onclick="show('crops',this)"><span class="nav-icon">🌾</span> <span data-i18n="fd.nav.crops">Crop Details</span></button>
-    <button class="dash-nav-item" onclick="show('sensors',this)"><span class="nav-icon">📡</span> <span data-i18n="fd.nav.sensors">IoT Sensors</span></button>
+    <button type="button" class="dash-nav-item active" onclick="show('overview',this)"><span class="nav-icon">📊</span> <span data-i18n="fd.nav.overview">Farm Dashboard</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('crops',this)"><span class="nav-icon">🌾</span> <span data-i18n="fd.nav.crops">Crop Details</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('sensors',this)"><span class="nav-icon">📡</span> <span data-i18n="fd.nav.sensors">IoT Sensors</span></button>
     <div class="dash-nav-section" data-i18n="fd.sec.mgmt">MANAGEMENT</div>
-    <button class="dash-nav-item" onclick="show('irrigation',this)"><span class="nav-icon">🚿</span> <span data-i18n="fd.nav.irrigation">Irrigation Control</span></button>
-    <button class="dash-nav-item" onclick="show('satellite',this)"><span class="nav-icon">🛰️</span> <span data-i18n="fd.nav.satellite">Satellite Maps</span></button>
-    <button class="dash-nav-item" onclick="show('soil',this)"><span class="nav-icon">🧪</span> <span data-i18n="fd.nav.soil">Soil Reports</span></button>
-    <button class="dash-nav-item" onclick="show('pest',this)"><span class="nav-icon">💊</span> <span data-i18n="fd.nav.pest">Pest &amp; Disease</span><span class="nav-badge">2</span></button>
-    <button class="dash-nav-item" onclick="show('inventory',this)"><span class="nav-icon">📦</span> <span data-i18n="fd.nav.inventory">Inventory</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('irrigation',this)"><span class="nav-icon">🚿</span> <span data-i18n="fd.nav.irrigation">Irrigation Control</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('satellite',this)"><span class="nav-icon">🛰️</span> <span data-i18n="fd.nav.satellite">Satellite Maps</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('soil',this)"><span class="nav-icon">🧪</span> <span data-i18n="fd.nav.soil">Soil Reports</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('pest',this)"><span class="nav-icon">💊</span> <span data-i18n="fd.nav.pest">Pest &amp; Disease</span><span class="nav-badge">2</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('inventory',this)"><span class="nav-icon">📦</span> <span data-i18n="fd.nav.inventory">Inventory</span></button>
     <div class="dash-nav-section" data-i18n="fd.sec.intel">INTELLIGENCE</div>
-    <button class="dash-nav-item" onclick="show('market',this)"><span class="nav-icon">📈</span> <span data-i18n="fd.nav.market">Market Prices</span></button>
-    <button class="dash-nav-item" onclick="show('weather',this)"><span class="nav-icon">☁️</span> <span data-i18n="fd.nav.weather">Weather</span></button>
-    <button class="dash-nav-item" onclick="show('ai',this)"><span class="nav-icon">🤖</span> <span data-i18n="fd.nav.ai">AI Advisor</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('market',this)"><span class="nav-icon">📈</span> <span data-i18n="fd.nav.market">Market Prices</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('weather',this)"><span class="nav-icon">☁️</span> <span data-i18n="fd.nav.weather">Weather</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('ai',this)"><span class="nav-icon">🤖</span> <span data-i18n="fd.nav.ai">AI Advisor</span></button>
     <div class="dash-nav-section" data-i18n="fd.sec.sys">SYSTEM</div>
-    <button class="dash-nav-item" onclick="show('logs',this)"><span class="nav-icon">📋</span> <span data-i18n="fd.nav.logs">Activity Logs</span></button>
-    <button class="dash-nav-item" onclick="show('settings',this)"><span class="nav-icon">⚙️</span> <span data-i18n="fd.nav.settings">Settings</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('logs',this)"><span class="nav-icon">📋</span> <span data-i18n="fd.nav.logs">Activity Logs</span></button>
+    <button type="button" class="dash-nav-item" onclick="show('settings',this)"><span class="nav-icon">⚙️</span> <span data-i18n="fd.nav.settings">Settings</span></button>
   </nav>
   <div class="dash-sidebar-footer">
     <div class="dash-user">
@@ -56,7 +56,7 @@
         <div class="dash-user-name" id="sb-name">Suresh Kumar</div>
         <div class="dash-user-role" id="sb-role">Farm Owner · Pro Plan</div>
       </div>
-      <button class="dash-logout" onclick="logoutFarmPortal()" title="Logout">⏻</button>
+      <button type="button" class="dash-logout" onclick="logoutFarmPortal()" title="Logout">⏻</button>
     </div>
   </div>
 </aside>
@@ -68,7 +68,7 @@
 <div class="dash-main">
   <!-- TOPBAR -->
   <div class="dash-topbar">
-    <button id="menuBtn" style="background:none;border:none;font-size:1.3rem;cursor:pointer;display:none;margin-right:0.5rem" onclick="toggleSidebarMenu(event)">☰</button>
+    <button type="button" id="menuBtn" style="background:none;border:none;font-size:1.3rem;cursor:pointer;display:none;margin-right:0.5rem" onclick="toggleSidebarMenu(event)">☰</button>
     <div class="dash-page-title" id="pageTitle"><span id="pageTitleLabel" data-i18n="fd.nav.overview">Farm Dashboard</span>
       <span style="font-size:0.72rem;font-weight:400;color:var(--text-muted);margin-left:0.5rem"><span data-i18n="fd.hdr.farmid">Farm ID:</span> <span id="hdr-farmid">AC-KL-2847</span> · <span id="hdr-area">14.5 ha</span> · <span id="hdr-season">Rabi 2026–27</span></span>
     </div>
@@ -1223,7 +1223,9 @@ function addActivityLog(entry) {
 }
 
 function csvEscape(value) {
-  return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  let s = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
 }
 
 function exportActivityCsv() {
@@ -2242,7 +2244,14 @@ function addInventoryItem(ev) {
     `<td style="${isLow ? 'color:var(--red);font-weight:700' : ''}">${qty} ${escapeHtml(unit)}</td>` +
     `<td>${escapeHtml(unit)}</td><td>${min} ${escapeHtml(unit)}</td><td>N/A</td>` +
     `<td>${isLow ? '<span class="tbadge tbadge-denied">Low Stock</span>' : '<span class="tbadge" style="background:var(--green-pale);color:var(--green)">OK</span>'}</td>` +
-    `<td>${isLow ? `<a href="#" onclick="reorderItem(this,'${escapeHtml(name)}',${Math.max(min, qty + 10)},'${escapeHtml(unit)}');return false" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a>` : '—'}</td>`;
+    `<td>${isLow ? `<a href="#" class="inv-reorder-link" data-name="${escapeHtml(name)}" data-target="${Math.max(min, qty + 10)}" data-unit="${escapeHtml(unit)}" style="color:var(--green);font-weight:600;font-size:0.78rem">Reorder</a>` : '—'}</td>`;
+  const reorderLink = tr.querySelector('.inv-reorder-link');
+  if (reorderLink) {
+    reorderLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      reorderItem(reorderLink, reorderLink.dataset.name, Number(reorderLink.dataset.target), reorderLink.dataset.unit);
+    });
+  }
   tbody.prepend(tr);
   ev.target.reset();
   document.getElementById('inv-new-unit').value = 'kg';
@@ -3388,9 +3397,12 @@ function renderLedger() {
       <td><span class="tag-b">${escapeHtml(entry.cat || 'Input')}</span></td>
       <td><strong>₹${amt.toLocaleString('en-IN')}</strong></td>
       <td style="font-size:0.75rem;color:var(--text-muted)">${escapeHtml(entry.loggedAt || 'Logged')}</td>
-      <td><button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:11px;" onclick="deleteLedgerExpense('${escapeHtml(entry.id)}')">✕</button></td>
+      <td><button type="button" class="btn btn-outline btn-sm ledger-del-btn" data-id="${escapeHtml(entry.id)}" style="padding:2px 8px;font-size:11px;">✕</button></td>
     </tr>`;
   }).join('');
+  tbody.querySelectorAll('.ledger-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => deleteLedgerExpense(btn.dataset.id));
+  });
 
   if (badge) {
     const net = ESTIMATED_HARVEST_GROSS_INR - totalCost;

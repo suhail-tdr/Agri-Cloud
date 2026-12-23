@@ -30,7 +30,7 @@
       <option value="hi">HI · हिन्दी</option>
     </select>
     <span>NODE: AGRI-CLUSTER-07 | TLS 1.3 ACTIVE</span>
-    <button class="dark-toggle" id="dark-toggle" onclick="toggleDark()">🌙 NIGHT</button>
+    <button class="dark-toggle" id="dark-toggle" type="button" onclick="toggleDark()">🌙 NIGHT</button>
   </div>
 </div>
 
@@ -235,14 +235,14 @@ const VALID_USERS = {
    "admin": {
     pass: "admin@", dest: "server-data.html",
     name: "Dashboard", initials: "DA",
-    farmId: "AC-DASH-01",   district: "Internal",
+    farmId: "AC-ADMIN-02",  district: "Internal",
     area: "—",             plan: "Admin",
     crops: "—",
   },
    "dashboard": {
     pass: "dashboard", dest: "honeypot_dashboard.html",
     name: "Dashboard", initials: "DA",
-    farmId: "AC-DASH-01",   district: "Internal",
+    farmId: "AC-SOC-02",    district: "Internal",
     area: "—",             plan: "Admin",
     crops: "—",
   },
@@ -278,7 +278,7 @@ let failedAttempts = parseInt(sessionStorage.getItem('hp_failedAttempts') || '0'
 
 // Block configuration
 const MAX_FAILED = 3; // attempts before block
-const BLOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes block (configurable)
+const BLOCK_DURATION_MS = 30 * 1000; // 30s quarantine lockout (demo mode)
 
 function getBlockedUntil() {
   return parseInt(localStorage.getItem('hp_blocked_until') || '0');
@@ -438,10 +438,14 @@ const CLIENT_SIM_IP = (() => {
 
 function saveLog(entry) {
   const payload = Object.assign({ id: Date.now(), ip: CLIENT_SIM_IP }, entry);
-  const all = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
+  let all = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
+    all = Array.isArray(parsed) ? parsed : [];
+  } catch (e) { all = []; }
   all.unshift(payload);
   if (all.length > 200) all.pop();
-  localStorage.setItem('honeypot_logs', JSON.stringify(all));
+  try { localStorage.setItem('honeypot_logs', JSON.stringify(all)); } catch (e) {}
   if (window.HP && typeof window.HP.sendLog === 'function' && entry.event !== 'PAGE_VISIT') {
     window.HP.sendLog(entry.event, { user: entry.user || '—', ip: payload.ip, activity: entry.reason || entry.event });
   }
@@ -609,7 +613,7 @@ function attemptLogin() {
     document.getElementById('password').value = '';
 
     if (failedAttempts >= MAX_FAILED) {
-      localStorage.setItem('hp_blocked_until', String(Date.now() + 30000));
+      localStorage.setItem('hp_blocked_until', String(Date.now() + BLOCK_DURATION_MS));
       const overlay = document.getElementById('denied-overlay');
       overlay.classList.add('show');
       document.getElementById('d-time').textContent = new Date().toLocaleString('en-GB').replace(/\b(am|pm)\b/i, m => m.toUpperCase());
