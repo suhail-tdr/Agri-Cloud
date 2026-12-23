@@ -169,6 +169,31 @@
       </div>
     </div>
   </div>
+  <!-- Daily Farm Task & Reminder Checklist -->
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head">
+      <h3>✅ <span data-i18n="fd.task.h">Daily Farm Tasks &amp; Reminders</span></h3>
+      <div class="card-tools">
+        <span class="tag-g" id="task-summary-pill">0 pending</span>
+        <button class="btn btn-outline btn-sm" type="button" onclick="printTaskChecklistPdf()" data-i18n="fd.task.print">Print Checklist</button>
+      </div>
+    </div>
+    <div class="dash-card-body">
+      <div class="task-form-grid">
+        <div><label class="fl" for="task-title-inp" style="font-size:0.72rem;margin-bottom:0.2rem">Task</label><input class="fi" id="task-title-inp" type="text" placeholder="e.g., Check drip valves in F3"></div>
+        <div><label class="fl" for="task-plot-inp" style="font-size:0.72rem;margin-bottom:0.2rem">Plot</label><select class="fi" id="task-plot-inp"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>F6</option><option>Store</option><option>All</option></select></div>
+        <div><label class="fl" for="task-prio-inp" style="font-size:0.72rem;margin-bottom:0.2rem">Priority</label><select class="fi" id="task-prio-inp"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select></div>
+        <div><label class="fl" for="task-due-inp" style="font-size:0.72rem;margin-bottom:0.2rem">Due Date</label><input class="fi" id="task-due-inp" type="date"></div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="addFarmTask()" data-i18n="fd.task.add">Add Task</button>
+      </div>
+      <div style="display:flex;gap:0.4rem;margin-bottom:0.65rem;flex-wrap:wrap">
+        <button class="scan-mode-btn active" type="button" data-task-filter="all" onclick="setTaskFilter('all', this)">All</button>
+        <button class="scan-mode-btn" type="button" data-task-filter="pending" onclick="setTaskFilter('pending', this)">Pending</button>
+        <button class="scan-mode-btn" type="button" data-task-filter="done" onclick="setTaskFilter('done', this)">Completed</button>
+      </div>
+      <div class="task-list" id="farm-task-list"></div>
+    </div>
+  </div>
 </div>
 
 <!-- ════════════════════════════════════════
@@ -257,6 +282,27 @@
         <thead><tr id="crop-cal-head"></tr></thead>
         <tbody id="crop-cal-body"></tbody>
       </table>
+    </div>
+  </div>
+  <!-- Printable Worker Work-Order Sheet -->
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head">
+      <h3>📝 <span data-i18n="fd.wo.h">Printable Worker Work-Order Sheet</span></h3>
+      <span class="tag-b">Unicode Print PDF</span>
+    </div>
+    <div class="dash-card-body">
+      <div class="wo-form-grid">
+        <div><label class="fl" for="wo-plot">Plot ID</label><select class="fi" id="wo-plot"><option>F1 — Paddy</option><option>F2 — Banana (Nendran)</option><option>F3 — Coconut</option><option>F4 — Vegetables</option><option>F5 — Turmeric</option><option>F6 — Rubber</option></select></div>
+        <div><label class="fl" for="wo-worker">Assigned Worker</label><input class="fi" id="wo-worker" type="text" placeholder="e.g., Suresh / Manoj"></div>
+        <div><label class="fl" for="wo-date">Work Date</label><input class="fi" id="wo-date" type="date"></div>
+        <div><label class="fl" for="wo-task">Task / Operation</label><input class="fi" id="wo-task" type="text" placeholder="e.g., Propiconazole foliar spray"></div>
+        <div><label class="fl" for="wo-dosage">Input / Dosage</label><input class="fi" id="wo-dosage" type="text" placeholder="e.g., 1 ml/L · 200 L tank"></div>
+        <div><label class="fl" for="wo-ppe">Safety / PPE Note</label><input class="fi" id="wo-ppe" type="text" value="Gloves, mask, eye shield; avoid spraying in wind >15 km/h"></div>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary btn-sm" type="button" onclick="printWorkerOrderPdf()">🖨️ <span data-i18n="fd.wo.btn">Print Work Order PDF</span></button>
+        <span style="font-size:0.74rem;color:var(--text-muted)">Prints cleanly in English, Malayalam &amp; Hindi via the browser PDF dialog.</span>
+      </div>
     </div>
   </div>
 </div>
@@ -388,6 +434,27 @@
     <div class="dash-card">
       <div class="dash-card-head"><h3>💧 <span data-i18n="fd.irr.chart_h">Water Usage — 7 Days</span></h3></div>
       <div class="dash-card-body"><div class="canvas-wrap"><canvas id="water-chart" height="160"></canvas></div></div>
+    </div>
+  </div>
+  <!-- Water & Pump Energy Cost Estimator -->
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head">
+      <h3>⚡ <span data-i18n="fd.pump.h">Water &amp; Pump Energy Cost Estimator</span></h3>
+      <span class="tag-g" id="pump-savings-pill">Drip Saves Water &amp; Power</span>
+    </div>
+    <div class="dash-card-body">
+      <div class="calc-grid4">
+        <div><label class="fl" for="pump-hours">Daily Pump Hours</label><input class="fi" id="pump-hours" type="number" min="0.5" max="24" step="0.5" value="2.5" oninput="calculatePumpCost()"></div>
+        <div><label class="fl" for="pump-kw">Pump Power (kW / ~1.34 HP)</label><input class="fi" id="pump-kw" type="number" min="0.5" max="20" step="0.5" value="2.2" oninput="calculatePumpCost()"></div>
+        <div><label class="fl" for="pump-flow">Flow Rate (L/min)</label><input class="fi" id="pump-flow" type="number" min="10" max="1000" step="10" value="120" oninput="calculatePumpCost()"></div>
+        <div><label class="fl" for="pump-mode">Energy Source &amp; Tariff</label><select class="fi" id="pump-mode" onchange="calculatePumpCost()"><option value="electric:5.5">Electric · ₹5.50/kWh</option><option value="electric:7.0">Electric · ₹7.00/kWh</option><option value="diesel:95">Diesel · ₹95/L</option><option value="solar:0">Solar Pump · ₹0/kWh</option></select></div>
+      </div>
+      <div class="kpi-strip4">
+        <div class="kpi-tile"><div class="kpi-tile-v" id="pmp-litres">18,000 L</div><div class="kpi-tile-k">Daily Water Pumped</div></div>
+        <div class="kpi-tile"><div class="kpi-tile-v" id="pmp-daily-cost">₹30</div><div class="kpi-tile-k">Est. Daily Energy Cost</div></div>
+        <div class="kpi-tile"><div class="kpi-tile-v" id="pmp-monthly-cost">₹908</div><div class="kpi-tile-k">Monthly Bill (30d)</div></div>
+        <div class="kpi-tile"><div class="kpi-tile-v" id="pmp-saved">12,000 L/d</div><div class="kpi-tile-k">Saved vs Flood (~40%)</div></div>
+      </div>
     </div>
   </div>
 </div>
@@ -646,6 +713,18 @@
           </div>
         </div>
       </div>
+      <!-- Leaf Scan History & Before/After Compare -->
+      <div style="margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap">
+          <strong style="font-size:0.88rem">🗂️ <span data-i18n="fd.scan.hist_h">Leaf Scan History &amp; Before/After Compare</span></strong>
+          <div style="display:inline-flex;gap:0.4rem;flex-wrap:wrap">
+            <button class="scan-mode-btn" type="button" onclick="compareLatestLeafScans()">Compare Latest 2</button>
+            <button class="scan-mode-btn" type="button" onclick="clearLeafScanHistory()">Clear History</button>
+          </div>
+        </div>
+        <div class="scan-hist-grid" id="leaf-scan-history"></div>
+        <div id="leaf-compare-wrap"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -700,6 +779,29 @@
       </table>
     </div>
   </div>
+  <!-- Post-Harvest Yield & Sale Tracker -->
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head">
+      <h3>🧺 <span data-i18n="fd.harv.h">Post-Harvest Yield &amp; Sale Tracker</span></h3>
+      <span class="tag-g" id="harvest-rev-pill">Total Sold: ₹0</span>
+    </div>
+    <div class="dash-card-body">
+      <div class="task-form-grid" style="grid-template-columns:1.1fr 0.65fr 0.7fr 0.7fr 0.85fr auto">
+        <div><label class="fl" for="hv-crop" style="font-size:0.72rem;margin-bottom:0.2rem">Crop</label><input class="fi" id="hv-crop" type="text" placeholder="e.g., Banana (Nendran)"></div>
+        <div><label class="fl" for="hv-plot" style="font-size:0.72rem;margin-bottom:0.2rem">Plot</label><select class="fi" id="hv-plot"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>F6</option></select></div>
+        <div><label class="fl" for="hv-qty" style="font-size:0.72rem;margin-bottom:0.2rem">Qty (qtl)</label><input class="fi" id="hv-qty" type="number" min="0.1" step="0.1" value="8"></div>
+        <div><label class="fl" for="hv-rate" style="font-size:0.72rem;margin-bottom:0.2rem">Rate (₹/qtl)</label><input class="fi" id="hv-rate" type="number" min="1" step="10" value="3400"></div>
+        <div><label class="fl" for="hv-cond" style="font-size:0.72rem;margin-bottom:0.2rem">Storage State</label><select class="fi" id="hv-cond"><option value="Dry">Dry (Safe)</option><option value="Watch">Watch (7d)</option><option value="Damp">Damp (Sell Fast)</option></select></div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="addHarvestLot()" data-i18n="fd.harv.add">Log Harvest Lot</button>
+      </div>
+      <div class="table-scroll">
+        <table class="market-table">
+          <thead><tr><th>Crop</th><th>Plot</th><th>Qty (qtl)</th><th>Rate</th><th>Est. Value</th><th>Storage</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="harvest-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ════════════════════════════════════════
@@ -735,6 +837,27 @@
     <div class="dash-card">
       <div class="dash-card-head"><h3>📈 <span data-i18n="fd.mkt.trend_h">Price Trends — 30 Days</span></h3></div>
       <div class="dash-card-body"><div class="canvas-wrap"><canvas id="market-chart" height="200"></canvas></div></div>
+    </div>
+  </div>
+  <!-- Harvest Readiness & Best-Mandi Profit Planner -->
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head">
+      <h3>🧭 <span data-i18n="fd.plan.h">Harvest Readiness &amp; Best-Mandi Profit Planner</span></h3>
+      <span class="tag-g" id="mandi-best-pill">Best Net Payout</span>
+    </div>
+    <div class="dash-card-body">
+      <div class="calc-grid4" style="grid-template-columns:1.2fr 0.8fr 0.8fr 1.2fr">
+        <div><label class="fl" for="mp-crop">Crop</label><select class="fi" id="mp-crop" onchange="renderMandiPlanner()"><option value="rice">Rice (Paddy · Kuruvai)</option><option value="banana">Banana (Nendran)</option><option value="turmeric">Turmeric (Erode Finger)</option><option value="onion">Small Onion</option><option value="amaranthus">Amaranthus</option></select></div>
+        <div><label class="fl" for="mp-qty">Quantity (qtl)</label><input class="fi" id="mp-qty" type="number" min="1" step="1" value="12" oninput="renderMandiPlanner()"></div>
+        <div><label class="fl" for="mp-fuel">Transport (₹/km)</label><input class="fi" id="mp-fuel" type="number" min="5" step="1" value="18" oninput="renderMandiPlanner()"></div>
+        <div><div style="font-size:0.76rem;color:var(--text-muted)">Harvest Window</div><div id="mp-window-advice" style="font-size:0.8rem;font-weight:600;color:var(--green);margin-top:0.35rem">—</div></div>
+      </div>
+      <div class="table-scroll">
+        <table class="market-table">
+          <thead><tr><th>Mandi</th><th>Distance</th><th>Rate / qtl</th><th>Gross Value</th><th>Transport Cost</th><th>Net Payout</th><th>Recommendation</th></tr></thead>
+          <tbody id="mandi-plan-tbody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -774,6 +897,22 @@
           <div class="alert-item"><div class="alert-icon">💧</div><div class="alert-body"><div class="alert-title">No extra irrigation needed for Fields 1, 2, 5 today</div><div class="alert-time">Soil moisture adequate</div></div></div>
         </div>
       </div>
+    </div>
+  </div>
+  <!-- Smart Spray & Field-Work Advisory -->
+  <div class="dash-card" style="margin-top:1.5rem">
+    <div class="dash-card-head">
+      <h3>Spray &amp; Field-Work Advisory</h3>
+      <span class="tag-b" data-i18n="fd.adv.h">Smart Spray &amp; Field-Work Advisory</span>
+    </div>
+    <div class="dash-card-body">
+      <div class="calc-grid4">
+        <div><label class="fl" for="adv-wind">Wind: <strong id="adv-wind-v">14 km/h</strong></label><input id="adv-wind" type="range" min="0" max="40" value="14" oninput="renderFieldAdvisory()" style="width:100%"></div>
+        <div><label class="fl" for="adv-rain">Rain Chance: <strong id="adv-rain-v">15%</strong></label><input id="adv-rain" type="range" min="0" max="100" value="15" oninput="renderFieldAdvisory()" style="width:100%"></div>
+        <div><label class="fl" for="adv-hum">Humidity: <strong id="adv-hum-v">68%</strong></label><input id="adv-hum" type="range" min="20" max="100" value="68" oninput="renderFieldAdvisory()" style="width:100%"></div>
+        <div><label class="fl" for="adv-temp">Temp: <strong id="adv-temp-v">30°C</strong></label><input id="adv-temp" type="range" min="16" max="44" value="30" oninput="renderFieldAdvisory()" style="width:100%"></div>
+      </div>
+      <div class="adv-grid3" id="adv-cards-wrap"></div>
     </div>
   </div>
 </div>
@@ -911,11 +1050,21 @@
   <div class="dash-card" style="margin-top:1.25rem">
     <div class="dash-card-head"><h3>💾 <span data-i18n="fd.set.backup_h">Workspace Backup &amp; Restore (Offline JSON)</span></h3><span class="tag-g">Portable Local Backup</span></div>
     <div class="dash-card-body">
-      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.85rem">Export your seasonal ledger, AI Advisor chat history, theme/language settings, and farm profile to a local JSON file or restore from an existing backup.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.85rem">Export your seasonal ledger, AI Advisor chat history, tasks, harvest tracker, scheme notes, theme/language settings, and farm profile to a local JSON file or restore from an existing backup.</p>
       <div class="backup-actions-row">
         <button class="btn btn-primary btn-sm" type="button" onclick="exportFarmBackupJson()" data-i18n="fd.set.exp_json">⬇ Export Backup JSON</button>
         <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0"><span data-i18n="fd.set.imp_json">⬆ Import Backup JSON</span><input type="file" accept=".json,application/json" onchange="importFarmBackupJson(event)" style="display:none"></label>
       </div>
+    </div>
+  </div>
+  <!-- Government Schemes & Crop Insurance Helper -->
+  <div class="dash-card" style="margin-top:1.25rem">
+    <div class="dash-card-head">
+      <h3>🏛️ <span data-i18n="fd.sch.h">Government Schemes &amp; Crop Insurance Helper</span></h3>
+      <span class="tag-g" id="scheme-status-pill">0 Applied</span>
+    </div>
+    <div class="dash-card-body">
+      <div class="scheme-list" id="scheme-list"></div>
     </div>
   </div>
 </div>
@@ -3449,6 +3598,7 @@ function analyzeLeafCanvas(presetHint) {
   }
 
   lastLeafScan = { diagnosis, severity, greenPct, yellowPct, brownPct, stressPct, treatment };
+  if (typeof saveLeafScanHistory === 'function') saveLeafScanHistory(canvas, lastLeafScan);
   out.innerHTML =
     `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.45rem;flex-wrap:wrap">` +
       `<strong>${escapeHtml(diagnosis)}</strong>` +
@@ -3782,6 +3932,9 @@ function exportFarmBackupJson() {
     farmId: SESSION.farmId || 'AC-KL-2847',
     storage: {
       agri_crop_ledger: loadLedger(),
+      agri_farm_tasks: loadFarmTasks(),
+      agri_harvest_lots: loadHarvestLots(),
+      agri_scheme_notes: loadSchemeNotes(),
       agri_ai_history: AI_STATE.history || [],
       agri_lang: window.getAgriLang ? window.getAgriLang() : 'en',
       agri_theme: localStorage.getItem(THEME_KEY) || 'light'
@@ -3808,6 +3961,18 @@ function importFarmBackupJson(event) {
       if (Array.isArray(store.agri_crop_ledger)) {
         saveLedger(store.agri_crop_ledger);
         renderLedger();
+      }
+      if (Array.isArray(store.agri_farm_tasks)) {
+        saveFarmTasks(store.agri_farm_tasks);
+        renderFarmTasks();
+      }
+      if (Array.isArray(store.agri_harvest_lots)) {
+        saveHarvestLots(store.agri_harvest_lots);
+        renderHarvestLots();
+      }
+      if (store.agri_scheme_notes && typeof store.agri_scheme_notes === 'object') {
+        localStorage.setItem(SCHEMES_KEY, JSON.stringify(store.agri_scheme_notes));
+        renderSchemes();
       }
       if (Array.isArray(store.agri_ai_history)) {
         localStorage.setItem(AI_HISTORY_KEY, JSON.stringify(store.agri_ai_history.slice(-20)));
@@ -3837,12 +4002,507 @@ window.addEventListener('agri:langchange', () => {
   }
 });
 
+/* ══════════════════════════════════════════════════
+   8 FARMER PRODUCTIVITY & ADVISORY FEATURES
+══════════════════════════════════════════════════ */
+const TASKS_KEY = 'agri_farm_tasks';
+const HARVEST_KEY = 'agri_harvest_lots';
+const SCHEMES_KEY = 'agri_scheme_notes';
+const LEAF_HIST_KEY = 'agri_leaf_scans';
+let taskFilterMode = 'all';
+let selectedCompareScanIds = [];
+
+// 1. Daily Farm Tasks & Reminders
+const DEFAULT_FARM_TASKS = [
+  { id: 't1', title: 'Inspect drip valves & low moisture in coconut plot', plot: 'F3', priority: 'High', due: new Date().toISOString().slice(0, 10), done: false },
+  { id: 't2', title: 'Scout lower banana leaves for Yellow Sigatoka halos', plot: 'F2', priority: 'High', due: new Date().toISOString().slice(0, 10), done: false },
+  { id: 't3', title: 'Reorder Potash (Muriate) & Sprayer Nozzles', plot: 'Store', priority: 'Medium', due: new Date(Date.now() + 86400000).toISOString().slice(0, 10), done: false },
+  { id: 't4', title: 'Clear field drainage channels ahead of heavy rain', plot: 'All', priority: 'Medium', due: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10), done: false }
+];
+
+function loadFarmTasks() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TASKS_KEY) || 'null');
+    return Array.isArray(raw) ? raw : DEFAULT_FARM_TASKS.slice();
+  } catch (e) { return DEFAULT_FARM_TASKS.slice(); }
+}
+function saveFarmTasks(list) {
+  try { localStorage.setItem(TASKS_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function setTaskFilter(mode, btn) {
+  taskFilterMode = mode;
+  document.querySelectorAll('[data-task-filter]').forEach(b => b.classList.toggle('active', b === btn));
+  renderFarmTasks();
+}
+function addFarmTask() {
+  const title = (document.getElementById('task-title-inp')?.value || '').trim();
+  if (!title) { showToast('⚠ Enter a farm task first'); return; }
+  const plot = document.getElementById('task-plot-inp')?.value || 'All';
+  const priority = document.getElementById('task-prio-inp')?.value || 'Medium';
+  const due = document.getElementById('task-due-inp')?.value || new Date().toISOString().slice(0, 10);
+  const list = loadFarmTasks();
+  list.unshift({ id: 't-' + Date.now(), title, plot, priority, due, done: false });
+  saveFarmTasks(list);
+  document.getElementById('task-title-inp').value = '';
+  renderFarmTasks();
+  showToast('✅ Farm task added');
+}
+function renderFarmTasks() {
+  const wrap = document.getElementById('farm-task-list');
+  const pill = document.getElementById('task-summary-pill');
+  if (!wrap) return;
+  const all = loadFarmTasks();
+  const pending = all.filter(t => !t.done).length;
+  if (pill) {
+    pill.textContent = `${pending} pending`;
+    pill.className = pending ? 'tag-a' : 'tag-g';
+  }
+  const filtered = all.filter(t => taskFilterMode === 'all' ? true : (taskFilterMode === 'done' ? t.done : !t.done));
+  if (!filtered.length) {
+    wrap.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);padding:0.6rem 0">No tasks in this view.</div>';
+    return;
+  }
+  wrap.innerHTML = filtered.map(t => {
+    const pCls = t.priority === 'High' ? 'tag-r' : (t.priority === 'Low' ? 'tag-b' : 'tag-a');
+    return `<div class="task-item${t.done ? ' done' : ''}">
+      <div class="task-left">
+        <input type="checkbox" ${t.done ? 'checked' : ''} data-toggle-task="${escapeHtml(t.id)}" aria-label="Toggle task complete">
+        <div>
+          <div class="task-title">${escapeHtml(t.title)}</div>
+          <div class="task-meta">${escapeHtml(t.plot || 'All')} · Due ${escapeHtml(t.due || 'Today')}</div>
+        </div>
+      </div>
+      <div class="task-actions">
+        <span class="${pCls}">${escapeHtml(t.priority || 'Medium')}</span>
+        <button class="btn btn-outline btn-sm" type="button" data-del-task="${escapeHtml(t.id)}" style="padding:2px 7px;font-size:11px">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll('[data-toggle-task]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const list = loadFarmTasks().map(item => item.id === cb.dataset.toggleTask ? Object.assign({}, item, { done: cb.checked }) : item);
+      saveFarmTasks(list);
+      renderFarmTasks();
+    });
+  });
+  wrap.querySelectorAll('[data-del-task]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      saveFarmTasks(loadFarmTasks().filter(item => item.id !== btn.dataset.delTask));
+      renderFarmTasks();
+    });
+  });
+}
+function printTaskChecklistPdf() {
+  const list = loadFarmTasks();
+  if (typeof window.printPdfReport === 'function') {
+    window.printPdfReport({
+      title: 'AgriCloud — Daily Farm Task Checklist',
+      subtitle: `Farm ID: ${SESSION.farmId || 'AC-KL-2847'} · ${SESSION.district || 'Kerala'}`,
+      filename: `farm-tasks-${new Date().toISOString().slice(0, 10)}`,
+      meta: [{ label: 'Pending', value: list.filter(t => !t.done).length }],
+      columns: ['Status', 'Task', 'Plot', 'Priority', 'Due Date'],
+      rows: list.map(t => [t.done ? 'Done' : 'Pending', t.title, t.plot, t.priority, t.due]),
+      emptyMessage: 'No farm tasks scheduled.'
+    });
+  }
+}
+
+// 2. Printable Worker Work-Order Sheet
+function printWorkerOrderPdf() {
+  const plot = document.getElementById('wo-plot')?.value || 'F1';
+  const worker = (document.getElementById('wo-worker')?.value || '').trim() || 'Field Operator';
+  const workDate = document.getElementById('wo-date')?.value || new Date().toISOString().slice(0, 10);
+  const task = (document.getElementById('wo-task')?.value || '').trim() || 'Routine scouting & maintenance';
+  const dosage = (document.getElementById('wo-dosage')?.value || '').trim() || 'As recommended';
+  const ppe = (document.getElementById('wo-ppe')?.value || '').trim() || 'Standard protective gloves & mask';
+  if (typeof window.printPdfReport === 'function') {
+    window.printPdfReport({
+      title: 'AgriCloud — Field Worker Work Order',
+      subtitle: `Farm ${SESSION.farmId || 'AC-KL-2847'} · ${SESSION.district || 'Tiruvalla, Kerala'}`,
+      filename: `work-order-${workDate}`,
+      meta: [
+        { label: 'Worker', value: worker },
+        { label: 'Plot', value: plot },
+        { label: 'Date', value: workDate }
+      ],
+      columns: ['Field', 'Instruction'],
+      rows: [
+        ['Plot / Crop', plot],
+        ['Assigned Worker', worker],
+        ['Scheduled Date', workDate],
+        ['Task / Operation', task],
+        ['Input / Dosage', dosage],
+        ['Safety / PPE', ppe],
+        ['Sign-off', 'Completed Time: _______   Supervisor Signature: _____________']
+      ]
+    });
+  }
+  if (typeof addActivityLog === 'function') {
+    addActivityLog({ ts: formatTime(new Date()), type: 'Work Order', typeTone: 'visit', desc: `Printed work order for ${worker}: ${task}`, field: plot, src: 'Manual', status: 'Printed', statusTone: 'success' });
+  }
+  showToast(`🖨️ Work order ready for ${worker}`);
+}
+
+// 3. Water & Pump Energy Cost Estimator
+function calculatePumpCost() {
+  const hrs = Math.max(0.1, parseFloat(document.getElementById('pump-hours')?.value || '2.5'));
+  const kw = Math.max(0.2, parseFloat(document.getElementById('pump-kw')?.value || '2.2'));
+  const flow = Math.max(10, parseFloat(document.getElementById('pump-flow')?.value || '120'));
+  const modeRaw = document.getElementById('pump-mode')?.value || 'electric:5.5';
+  const [srcType, tariffStr] = modeRaw.split(':');
+  const tariff = parseFloat(tariffStr || '0');
+  const litres = Math.round(hrs * 60 * flow);
+  let dailyCost = 0;
+  if (srcType === 'diesel') {
+    const dieselL = hrs * kw * 0.32;
+    dailyCost = dieselL * tariff;
+  } else {
+    dailyCost = hrs * kw * tariff;
+  }
+  const savedVsFlood = Math.round(litres * 0.67); // ~40% lower than flood equivalent
+  u('pmp-litres', `${litres.toLocaleString('en-IN')} L`);
+  u('pmp-daily-cost', `₹${Math.round(dailyCost).toLocaleString('en-IN')}`);
+  u('pmp-monthly-cost', `₹${Math.round(dailyCost * 30).toLocaleString('en-IN')}`);
+  u('pmp-saved', `${savedVsFlood.toLocaleString('en-IN')} L/d`);
+  const pill = document.getElementById('pump-savings-pill');
+  if (pill) pill.textContent = srcType === 'solar' ? 'Zero Tariff (Solar)' : `Est. ₹${Math.round(dailyCost * 30)}/mo`;
+}
+
+// 4. Leaf Scan History & Before/After Compare
+function loadLeafScanHistory() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(LEAF_HIST_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function saveLeafScanHistory(canvas, scan) {
+  try {
+    const thumbCanvas = document.createElement('canvas');
+    thumbCanvas.width = 160;
+    thumbCanvas.height = 90;
+    thumbCanvas.getContext('2d').drawImage(canvas, 0, 0, 160, 90);
+    const thumb = thumbCanvas.toDataURL('image/jpeg', 0.62);
+    const hist = loadLeafScanHistory();
+    hist.unshift({
+      id: 'ls-' + Date.now(),
+      at: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+      diagnosis: scan.diagnosis,
+      severity: scan.severity,
+      greenPct: scan.greenPct,
+      stressPct: scan.stressPct,
+      thumb
+    });
+    if (hist.length > 6) hist.length = 6;
+    localStorage.setItem(LEAF_HIST_KEY, JSON.stringify(hist));
+    renderLeafScanHistory();
+  } catch (e) {}
+}
+function renderLeafScanHistory() {
+  const wrap = document.getElementById('leaf-scan-history');
+  const cmp = document.getElementById('leaf-compare-wrap');
+  if (!wrap) return;
+  const hist = loadLeafScanHistory();
+  if (!hist.length) {
+    wrap.innerHTML = '<div style="font-size:0.75rem;color:var(--text-muted);grid-column:1/-1">Analyze any sample or uploaded leaf to save history for before/after recovery comparisons.</div>';
+    if (cmp) cmp.innerHTML = '';
+    return;
+  }
+  wrap.innerHTML = hist.map(item => {
+    const sel = selectedCompareScanIds.includes(item.id) ? ' selected' : '';
+    const sevCls = item.severity === 'High' ? 'tag-r' : (item.severity === 'Moderate' ? 'tag-a' : 'tag-g');
+    return `<div class="scan-hist-card${sel}" data-scan-id="${escapeHtml(item.id)}">
+      <img class="scan-hist-thumb" src="${escapeHtml(item.thumb)}" alt="Saved leaf scan thumbnail">
+      <div style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(item.diagnosis)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px">
+        <span style="color:var(--text-muted)">${escapeHtml(item.greenPct)}% ok</span>
+        <span class="${sevCls}" style="font-size:0.6rem">${escapeHtml(item.severity)}</span>
+      </div>
+      <div style="color:var(--text-muted);font-size:0.64rem;margin-top:2px">${escapeHtml(item.at)}</div>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll('.scan-hist-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = card.dataset.scanId;
+      if (selectedCompareScanIds.includes(id)) {
+        selectedCompareScanIds = selectedCompareScanIds.filter(x => x !== id);
+      } else {
+        selectedCompareScanIds = [...selectedCompareScanIds.slice(-1), id];
+      }
+      renderLeafScanHistory();
+    });
+  });
+  if (cmp) {
+    if (selectedCompareScanIds.length === 2) {
+      const a = hist.find(h => h.id === selectedCompareScanIds[0]);
+      const b = hist.find(h => h.id === selectedCompareScanIds[1]);
+      if (a && b) {
+        const delta = Number((b.greenPct - a.greenPct).toFixed(1));
+        const deltaTxt = delta > 0 ? `+${delta}% healthy green` : `${delta}% healthy green`;
+        cmp.innerHTML = `<div class="compare-pair">
+          <div class="compare-box"><img src="${escapeHtml(a.thumb)}" alt="First leaf scan"><strong>Scan A:</strong> ${escapeHtml(a.diagnosis)} (${a.greenPct}% green · ${a.stressPct}% stress)</div>
+          <div class="compare-box"><img src="${escapeHtml(b.thumb)}" alt="Second leaf scan"><strong>Scan B:</strong> ${escapeHtml(b.diagnosis)} (${b.greenPct}% green · ${b.stressPct}% stress)<br><strong style="color:${delta >= 0 ? 'var(--green)' : 'var(--red)'}">Delta: ${deltaTxt}</strong></div>
+        </div>`;
+      } else { cmp.innerHTML = ''; }
+    } else { cmp.innerHTML = ''; }
+  }
+}
+function compareLatestLeafScans() {
+  const hist = loadLeafScanHistory();
+  if (hist.length < 2) { showToast('⚠ Scan at least 2 leaves to compare'); return; }
+  selectedCompareScanIds = [hist[1].id, hist[0].id];
+  renderLeafScanHistory();
+}
+function clearLeafScanHistory() {
+  localStorage.removeItem(LEAF_HIST_KEY);
+  selectedCompareScanIds = [];
+  renderLeafScanHistory();
+  showToast('🗑️ Leaf scan history cleared');
+}
+
+// 5. Post-Harvest Yield & Sale Tracker
+function loadHarvestLots() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HARVEST_KEY) || 'null');
+    return Array.isArray(raw) ? raw : [
+      { id: 'hv1', crop: 'Rice (Paddy · Kuruvai)', plot: 'F1', qty: 18, rate: 2180, cond: 'Dry', sold: true },
+      { id: 'hv2', crop: 'Banana (Nendran)', plot: 'F2', qty: 9, rate: 3400, cond: 'Watch', sold: false }
+    ];
+  } catch (e) { return []; }
+}
+function saveHarvestLots(list) {
+  try { localStorage.setItem(HARVEST_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function addHarvestLot() {
+  const crop = (document.getElementById('hv-crop')?.value || '').trim();
+  const plot = document.getElementById('hv-plot')?.value || 'F1';
+  const qty = parseFloat(document.getElementById('hv-qty')?.value || '0');
+  const rate = parseFloat(document.getElementById('hv-rate')?.value || '0');
+  const cond = document.getElementById('hv-cond')?.value || 'Dry';
+  if (!crop || qty <= 0 || rate <= 0) { showToast('⚠ Enter crop, quantity and rate'); return; }
+  const list = loadHarvestLots();
+  list.unshift({ id: 'hv-' + Date.now(), crop, plot, qty, rate, cond, sold: false });
+  saveHarvestLots(list);
+  document.getElementById('hv-crop').value = '';
+  renderHarvestLots();
+  showToast(`🧺 Logged ${qty} qtl ${crop}`);
+}
+function renderHarvestLots() {
+  const tbody = document.getElementById('harvest-tbody');
+  const revPill = document.getElementById('harvest-rev-pill');
+  if (!tbody) return;
+  const list = loadHarvestLots();
+  const totalSold = list.filter(x => x.sold).reduce((s, x) => s + (Number(x.qty) * Number(x.rate)), 0);
+  if (revPill) revPill.textContent = `Total Sold: ₹${Math.round(totalSold).toLocaleString('en-IN')}`;
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:1rem">No harvest lots logged yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(lot => {
+    const val = Math.round(Number(lot.qty) * Number(lot.rate));
+    const cCls = lot.cond === 'Damp' ? 'tag-r' : (lot.cond === 'Watch' ? 'tag-a' : 'tag-g');
+    return `<tr>
+      <td><strong>${escapeHtml(lot.crop)}</strong></td>
+      <td>${escapeHtml(lot.plot)}</td>
+      <td>${escapeHtml(lot.qty)}</td>
+      <td>₹${Number(lot.rate).toLocaleString('en-IN')}</td>
+      <td><strong>₹${val.toLocaleString('en-IN')}</strong></td>
+      <td><span class="${cCls}">${escapeHtml(lot.cond)}</span></td>
+      <td>${lot.sold ? '<span class="tag-g">Sold</span>' : '<span class="tag-b">Stored</span>'}</td>
+      <td><div style="display:inline-flex;gap:0.3rem">
+        ${!lot.sold ? `<button class="btn btn-primary btn-sm" type="button" data-sell-lot="${escapeHtml(lot.id)}" style="padding:2px 7px;font-size:11px">Mark Sold</button>` : ''}
+        <button class="btn btn-outline btn-sm" type="button" data-del-lot="${escapeHtml(lot.id)}" style="padding:2px 7px;font-size:11px">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  tbody.querySelectorAll('[data-sell-lot]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const list = loadHarvestLots().map(lot => lot.id === btn.dataset.sellLot ? Object.assign({}, lot, { sold: true }) : lot);
+      saveHarvestLots(list);
+      renderHarvestLots();
+      const hit = list.find(l => l.id === btn.dataset.sellLot);
+      if (hit && typeof addActivityLog === 'function') {
+        addActivityLog({ ts: formatTime(new Date()), type: 'Harvest Sale', typeTone: 'ok', desc: `Sold ${hit.qty} qtl ${hit.crop} (₹${Math.round(hit.qty * hit.rate).toLocaleString('en-IN')})`, field: hit.plot, src: 'Harvest Tracker', status: 'Recorded', statusTone: 'success' });
+      }
+      showToast('💰 Sale recorded in Harvest Tracker');
+    });
+  });
+  tbody.querySelectorAll('[data-del-lot]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      saveHarvestLots(loadHarvestLots().filter(l => l.id !== btn.dataset.delLot));
+      renderHarvestLots();
+    });
+  });
+}
+
+// 6. Harvest Readiness & Best-Mandi Profit Planner
+const MANDI_OFFERS = {
+  rice: [
+    { name: 'Tiruvalla APMC', km: 8, rate: 2180 },
+    { name: 'Kottayam Mandi', km: 28, rate: 2235 },
+    { name: 'Alappuzha Rice Hub', km: 32, rate: 2260 }
+  ],
+  banana: [
+    { name: 'Tiruvalla Market', km: 7, rate: 3320 },
+    { name: 'Ernakulam Market', km: 86, rate: 3550 },
+    { name: 'Kottayam Yard', km: 28, rate: 3420 }
+  ],
+  turmeric: [
+    { name: 'Ernakulam Spice Hub', km: 86, rate: 13800 },
+    { name: 'Kochi Auction', km: 92, rate: 14100 },
+    { name: 'Erode Mandi', km: 340, rate: 14650 }
+  ],
+  onion: [
+    { name: 'Tiruvalla Market', km: 7, rate: 4080 },
+    { name: 'Ernakulam Wholesale', km: 86, rate: 4260 },
+    { name: 'Kozhikode Mandi', km: 265, rate: 4480 }
+  ],
+  amaranthus: [
+    { name: 'Local Farm-Gate', km: 3, rate: 1020 },
+    { name: 'Kottayam Market', km: 28, rate: 1090 },
+    { name: 'Kochi Veg Hub', km: 92, rate: 1180 }
+  ]
+};
+function renderMandiPlanner() {
+  const tbody = document.getElementById('mandi-plan-tbody');
+  const pill = document.getElementById('mandi-best-pill');
+  const winEl = document.getElementById('mp-window-advice');
+  if (!tbody) return;
+  const crop = document.getElementById('mp-crop')?.value || 'rice';
+  const qty = Math.max(1, parseFloat(document.getElementById('mp-qty')?.value || '12'));
+  const costKm = Math.max(0, parseFloat(document.getElementById('mp-fuel')?.value || '18'));
+  const rows = (MANDI_OFFERS[crop] || MANDI_OFFERS.rice).map(m => {
+    const gross = m.rate * qty;
+    const transport = m.km * 2 * costKm; // round trip
+    const net = gross - transport;
+    return Object.assign({}, m, { gross, transport, net });
+  });
+  const best = rows.reduce((a, b) => b.net > a.net ? b : a, rows[0]);
+  if (pill) pill.textContent = `Best: ${best.name} (₹${Math.round(best.net).toLocaleString('en-IN')})`;
+  if (winEl) winEl.textContent = 'Harvest within 36h before forecast heavy rain';
+  tbody.innerHTML = rows.map(r => {
+    const isBest = r.name === best.name;
+    return `<tr class="${isBest ? 'mandi-row-best' : ''}">
+      <td><strong>${escapeHtml(r.name)}</strong></td>
+      <td>${r.km} km</td>
+      <td>₹${r.rate.toLocaleString('en-IN')}</td>
+      <td>₹${Math.round(r.gross).toLocaleString('en-IN')}</td>
+      <td style="color:var(--red)">−₹${Math.round(r.transport).toLocaleString('en-IN')}</td>
+      <td><strong style="color:var(--green)">₹${Math.round(r.net).toLocaleString('en-IN')}</strong></td>
+      <td>${isBest ? '<span class="tag-g">★ Best Profit</span>' : '<span class="tag-b">Alt</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// 7. Smart Spray & Field-Work Advisory
+function renderFieldAdvisory() {
+  const wrap = document.getElementById('adv-cards-wrap');
+  if (!wrap) return;
+  const wind = Number(document.getElementById('adv-wind')?.value || 14);
+  const rain = Number(document.getElementById('adv-rain')?.value || 15);
+  const hum = Number(document.getElementById('adv-hum')?.value || 68);
+  const temp = Number(document.getElementById('adv-temp')?.value || 30);
+  u('adv-wind-v', `${wind} km/h`);
+  u('adv-rain-v', `${rain}%`);
+  u('adv-hum-v', `${hum}%`);
+  u('adv-temp-v', `${temp}°C`);
+
+  const spray = (rain >= 60 || wind >= 20)
+    ? { cls: 'stop', label: 'DO NOT SPRAY', title: 'High wash-off / drift risk', desc: `Wind ${wind} km/h, rain chance ${rain}%. Hold foliar fungicide or neem oil until calm & dry.` }
+    : (rain >= 30 || wind >= 14 || temp >= 35)
+      ? { cls: 'warn', label: 'CAUTION', title: 'Early morning window only', desc: 'Spray between 6–9 AM with a coarse nozzle to minimize drift and leaf scorch.' }
+      : { cls: '', label: 'SAFE TO SPRAY', title: 'Optimal spray conditions', desc: 'Low wind and minimal rain risk allow strong leaf adhesion and coverage.' };
+
+  const fert = rain >= 70
+    ? { cls: 'stop', label: 'DELAY FERTILIZER', title: 'Nutrient runoff likely', desc: 'Heavy rain washes Urea/NPK below the root zone. Apply once forecast drops under 35%.' }
+    : hum < 35
+      ? { cls: 'warn', label: 'WATER AFTER', title: 'Top-dress with irrigation', desc: 'Dry conditions slow granule dissolution; pair with light drip irrigation.' }
+      : { cls: '', label: 'SAFE TO FERTILIZE', title: 'Good nutrient uptake window', desc: 'Balanced humidity and moderate rain risk support split NPK application.' };
+
+  const irr = rain >= 55
+    ? { cls: 'stop', label: 'SKIP IRRIGATION', title: 'Conserve pump energy today', desc: `Expected rain (${rain}%) can meet daily crop demand. Keep valves paused and save power.` }
+    : temp >= 34
+      ? { cls: 'warn', label: 'BOOST DRIP +20%', title: 'High heat evapotranspiration', desc: `At ${temp}°C, run evening drip on stressed zones (F2/F3) after 5 PM.` }
+      : { cls: '', label: 'STANDARD DRIP', title: 'Follow normal schedule', desc: 'Moderate heat & humidity — stick to sensor-triggered irrigation thresholds.' };
+
+  wrap.innerHTML = [
+    { head: 'Foliar Spray', ...spray },
+    { head: 'Fertilizer / Top-Dress', ...fert },
+    { head: 'Irrigation Decision', ...irr }
+  ].map(c => `<div class="adv-card ${c.cls}">
+    <div class="adv-status">${escapeHtml(c.head)} · ${escapeHtml(c.label)}</div>
+    <div class="adv-title">${escapeHtml(c.title)}</div>
+    <div class="adv-desc">${escapeHtml(c.desc)}</div>
+  </div>`).join('');
+}
+
+// 8. Government Schemes & Crop Insurance Helper
+const GOVT_SCHEMES = [
+  { id: 'pmkisan', name: 'PM-KISAN Samman Nidhi', benefit: '₹6,000/year direct benefit', docs: 'Aadhaar, Land Record (Pattayam), Bank Passbook' },
+  { id: 'pmfby', name: 'PMFBY Crop Insurance', benefit: 'Rain/pest/flood yield protection', docs: 'Crop Sowing Certificate, Aadhaar, Bank A/c' },
+  { id: 'shc', name: 'Soil Health Card Scheme', benefit: 'Free N-P-K lab report every 2 yrs', docs: 'Plot Survey No., Aadhaar, Mobile' },
+  { id: 'kcc', name: 'Kisan Credit Card (KCC)', benefit: 'Low-interest short-term crop credit', docs: 'Land Proof, ID Proof, Passport Photo' },
+  { id: 'pmkusum', name: 'PM-KUSUM Solar Pump Subsidy', benefit: 'Up to 60% subsidy for solar pumps', docs: 'Farm Ownership Proof, Electricity Bill, Aadhaar' }
+];
+function loadSchemeNotes() {
+  try {
+    const o = JSON.parse(localStorage.getItem(SCHEMES_KEY) || '{}');
+    return (o && typeof o === 'object') ? o : {};
+  } catch (e) { return {}; }
+}
+function saveSchemeNote(id, patch) {
+  const all = loadSchemeNotes();
+  all[id] = Object.assign({ status: 'Not Applied', ref: '' }, all[id] || {}, patch);
+  try { localStorage.setItem(SCHEMES_KEY, JSON.stringify(all)); } catch (e) {}
+  renderSchemes();
+}
+function renderSchemes() {
+  const wrap = document.getElementById('scheme-list');
+  const pill = document.getElementById('scheme-status-pill');
+  if (!wrap) return;
+  const saved = loadSchemeNotes();
+  const applied = GOVT_SCHEMES.filter(s => ['Applied', 'Approved'].includes((saved[s.id] || {}).status)).length;
+  if (pill) pill.textContent = `${applied} / ${GOVT_SCHEMES.length} Active`;
+  wrap.innerHTML = GOVT_SCHEMES.map(s => {
+    const st = saved[s.id] || { status: 'Not Applied', ref: '' };
+    const bCls = st.status === 'Approved' ? 'tag-g' : (st.status === 'Applied' ? 'tag-a' : 'tag-b');
+    return `<div class="scheme-card">
+      <div class="scheme-head">
+        <div><strong>${escapeHtml(s.name)}</strong> · <span style="color:var(--green);font-size:0.78rem">${escapeHtml(s.benefit)}</span></div>
+        <span class="${bCls}">${escapeHtml(st.status)}</span>
+      </div>
+      <div style="font-size:0.74rem;color:var(--text-muted)">Docs needed: ${escapeHtml(s.docs)}</div>
+      <div class="scheme-controls">
+        <select class="fi" data-scheme-status="${escapeHtml(s.id)}" style="padding:0.4rem 0.6rem;font-size:0.78rem">
+          <option ${st.status === 'Not Applied' ? 'selected' : ''}>Not Applied</option>
+          <option ${st.status === 'Docs Ready' ? 'selected' : ''}>Docs Ready</option>
+          <option ${st.status === 'Applied' ? 'selected' : ''}>Applied</option>
+          <option ${st.status === 'Approved' ? 'selected' : ''}>Approved</option>
+        </select>
+        <input class="fi" type="text" data-scheme-ref="${escapeHtml(s.id)}" value="${escapeHtml(st.ref || '')}" placeholder="Application / Claim ref # (saved offline)" style="padding:0.4rem 0.6rem;font-size:0.78rem">
+      </div>
+    </div>`;
+  }).join('');
+  wrap.querySelectorAll('[data-scheme-status]').forEach(sel => {
+    sel.addEventListener('change', () => saveSchemeNote(sel.dataset.schemeStatus, { status: sel.value }));
+  });
+  wrap.querySelectorAll('[data-scheme-ref]').forEach(inp => {
+    inp.addEventListener('change', () => saveSchemeNote(inp.dataset.schemeRef, { ref: inp.value.trim() }));
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   renderNetworkStatus();
   initLeafCanvasPlaceholder();
   calculateFertilizerPlan();
   renderLedger();
   renderCropCalendar();
+  renderFarmTasks();
+  calculatePumpCost();
+  renderLeafScanHistory();
+  renderHarvestLots();
+  renderMandiPlanner();
+  renderFieldAdvisory();
+  renderSchemes();
 });
 </script>
 </body>
