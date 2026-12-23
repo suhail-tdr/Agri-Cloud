@@ -350,7 +350,11 @@
       'idx.legal.priv_b': 'Agri Cloud stores demo registration entries locally in your browser via localStorage. No personal phone or farm telemetry is transmitted to external third parties.',
       'idx.legal.terms_t': 'Terms of Service',
       'idx.legal.terms_b': 'This portal is an interactive smart-farming and cybersecurity demonstration. All trial signups, sensor readings, and security logs operate locally in your demo environment.',
-      'idx.plan.selected_prefix': 'Selected plan:'
+      'idx.plan.selected_prefix': 'Selected plan:',
+      'idx.reg.choose_lbl': 'Choose Your Plan',
+      'idx.reg.p1_sub': 'Up to 2 ha · 4 plots',
+      'idx.reg.p2_sub': 'Up to 5 ha · NDVI + AI',
+      'idx.reg.p3_sub': 'Unlimited · Multi-farm'
     },
     ml: {
       // Shared / Nav
@@ -696,7 +700,11 @@
       'idx.legal.priv_b': 'Agri Cloud ഡെമോ രജിസ്ട്രേഷൻ വിവരങ്ങൾ ബ്രൗസറിലെ localStorage-ൽ മാത്രമാണ് സൂക്ഷിക്കുന്നത്. വ്യക്തിഗത വിവരങ്ങൾ പുറത്തേക്ക് അയക്കില്ല.',
       'idx.legal.terms_t': 'സേവന നിബന്ധനകൾ',
       'idx.legal.terms_b': 'ഇത് ഒരു സ്മാർട്ട് ഫാമിംഗ്, സൈബർ സുരക്ഷാ ഡെമോ പോർട്ടലാണ്. എല്ലാ ട്രയൽ രജിസ്ട്രേഷനും സെൻസർ റീഡിംഗും ലോക്കൽ ഡെമോ പരിസരത്താണ് പ്രവർത്തിക്കുന്നത്.',
-      'idx.plan.selected_prefix': 'തിരഞ്ഞെടുത്ത പ്ലാൻ:'
+      'idx.plan.selected_prefix': 'തിരഞ്ഞെടുത്ത പ്ലാൻ:',
+      'idx.reg.choose_lbl': 'നിങ്ങളുടെ പ്ലാൻ തിരഞ്ഞെടുക്കുക',
+      'idx.reg.p1_sub': '2 ഹെക്ടർ വരെ · 4 പ്ലോട്ട്',
+      'idx.reg.p2_sub': '5 ഹെക്ടർ വരെ · NDVI + AI',
+      'idx.reg.p3_sub': 'അനിയന്ത്രിതം · മൾട്ടി-ഫാം'
     },
     hi: {
       // Shared / Nav
@@ -1042,7 +1050,11 @@
       'idx.legal.priv_b': 'Agri Cloud डेमो पंजीकरण डेटा को केवल आपके ब्राउज़र के localStorage में स्थानीय रूप से सहेजता है। कोई व्यक्तिगत फ़ोन या खेत डेटा बाहरी तीसरे पक्ष को नहीं भेजा जाता।',
       'idx.legal.terms_t': 'सेवा की शर्तें',
       'idx.legal.terms_b': 'यह पोर्टल एक इंटरैक्टिव स्मार्ट-फार्मिंग और साइबर सुरक्षा डेमो है। सभी ट्रायल साइनअप, सेंसर रीडिंग और सुरक्षा लॉग आपके स्थानीय डेमो वातावरण में चलते हैं।',
-      'idx.plan.selected_prefix': 'चयनित प्लान:'
+      'idx.plan.selected_prefix': 'चयनित प्लान:',
+      'idx.reg.choose_lbl': 'अपना प्लान चुनें',
+      'idx.reg.p1_sub': '2 हेक्टेयर तक · 4 प्लॉट',
+      'idx.reg.p2_sub': '5 हेक्टेयर तक · NDVI + AI',
+      'idx.reg.p3_sub': 'असीमित · मल्टी-फार्म'
     }
   };
 

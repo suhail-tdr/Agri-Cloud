@@ -15,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261223-idx-ux">
-<link rel="stylesheet" href="css/index.css?v=20261223-idx-ux">
+<link rel="stylesheet" href="css/index.css?v=20261223-reg-plans">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
-<script src="js/i18n.js?v=20261223-idx-ux" defer></script>
+<script src="js/i18n.js?v=20261223-reg-plans" defer></script>
 <script src="js/pwa.js" defer></script>
 </head>
 <body>
@@ -506,13 +506,43 @@
       <form class="register-form" onsubmit="registerSubmit(event)">
         <input type="text" id="register-name" placeholder="Your Name" data-i18n-placeholder="idx.reg.name" required>
         <input type="tel" id="register-phone" placeholder="Phone Number" data-i18n-placeholder="idx.reg.phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
-        <input type="text" id="register-location" placeholder="District / Village" data-i18n-placeholder="idx.reg.loc">
-        <select class="register-select" id="register-plan" aria-label="Preferred plan">
-          <option value="Starter Trial" data-i18n="idx.reg.opt1">Starter Trial (Free 30d)</option>
-          <option value="Pro Farmer (₹499/mo)" selected data-i18n="idx.reg.opt2">Pro Farmer (₹499/mo)</option>
-          <option value="Enterprise Cluster" data-i18n="idx.reg.opt3">Enterprise Cluster</option>
-        </select>
-        <button type="submit" class="btn btn-primary btn-lg" data-i18n="idx.reg.btn">Get Free Trial →</button>
+        <input type="text" id="register-location" class="reg-loc-full" placeholder="District / Village" data-i18n-placeholder="idx.reg.loc">
+        <div class="reg-plan-selector">
+          <div class="reg-plan-label" id="reg-plan-heading" data-i18n="idx.reg.choose_lbl">Choose Your Plan</div>
+          <div class="reg-plan-grid" role="radiogroup" aria-labelledby="reg-plan-heading">
+            <button type="button" class="reg-plan-card" role="radio" aria-checked="false" data-plan-value="Starter Trial" onclick="chooseRegPlan('Starter Trial')">
+              <span class="reg-plan-top">
+                <span class="reg-plan-name" data-i18n="idx.plan.p1_name">Starter Trial</span>
+                <span class="reg-plan-radio" aria-hidden="true"></span>
+              </span>
+              <span class="reg-plan-price"><strong data-i18n="idx.plan.p1_price">Free</strong> <span data-i18n="idx.plan.p1_unit">/ 30 days</span></span>
+              <span class="reg-plan-sub" data-i18n="idx.reg.p1_sub">Up to 2 ha · 4 plots</span>
+            </button>
+            <button type="button" class="reg-plan-card active" role="radio" aria-checked="true" data-plan-value="Pro Farmer (₹499/mo)" onclick="chooseRegPlan('Pro Farmer (₹499/mo)')">
+              <span class="reg-plan-badge" data-i18n="idx.plan.pop">POPULAR</span>
+              <span class="reg-plan-top">
+                <span class="reg-plan-name" data-i18n="idx.plan.p2_name">Pro Farmer</span>
+                <span class="reg-plan-radio" aria-hidden="true"></span>
+              </span>
+              <span class="reg-plan-price"><strong>₹499</strong> <span data-i18n="idx.plan.p2_unit">/ month</span></span>
+              <span class="reg-plan-sub" data-i18n="idx.reg.p2_sub">Up to 5 ha · NDVI + AI</span>
+            </button>
+            <button type="button" class="reg-plan-card" role="radio" aria-checked="false" data-plan-value="Enterprise Cluster" onclick="chooseRegPlan('Enterprise Cluster')">
+              <span class="reg-plan-top">
+                <span class="reg-plan-name" data-i18n="idx.plan.p3_name">Enterprise Cluster</span>
+                <span class="reg-plan-radio" aria-hidden="true"></span>
+              </span>
+              <span class="reg-plan-price"><strong data-i18n="idx.plan.p3_price">Custom</strong> <span data-i18n="idx.plan.p3_unit">/ multi-farm</span></span>
+              <span class="reg-plan-sub" data-i18n="idx.reg.p3_sub">Unlimited · Multi-farm</span>
+            </button>
+          </div>
+          <select class="register-select reg-plan-native" id="register-plan" aria-hidden="true" tabindex="-1">
+            <option value="Starter Trial" data-i18n="idx.reg.opt1">Starter Trial (Free 30d)</option>
+            <option value="Pro Farmer (₹499/mo)" selected data-i18n="idx.reg.opt2">Pro Farmer (₹499/mo)</option>
+            <option value="Enterprise Cluster" data-i18n="idx.reg.opt3">Enterprise Cluster</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg reg-submit-btn" data-i18n="idx.reg.btn">Get Free Trial →</button>
       </form>
       <p class="register-note"><span data-i18n="idx.reg.note1">By registering, you agree to our</span> <button type="button" class="register-legal-btn" onclick="showLegalModal('terms', event)" data-i18n="idx.reg.terms">Terms of Service</button> <span data-i18n="idx.reg.and">and</span> <button type="button" class="register-legal-btn" onclick="showLegalModal('privacy', event)" data-i18n="idx.reg.priv">Privacy Policy</button>.</p>
     </div>
@@ -574,7 +604,7 @@
   <button type="button" class="btn btn-primary" id="register-popup-close" data-i18n="idx.pop.close">Close</button>
 </div>
 
-<script src="js/main.js?v=20261223-idx-ux"></script>
+<script src="js/main.js?v=20261223-reg-plans"></script>
 <script src="js/honeypot.js"></script>
 <script>
 /* ── SCROLL PROGRESS ─────────────────────────────────── */
@@ -784,6 +814,9 @@ function registerSubmit(e) {
   const okTitle = window.tAgri ? window.tAgri('idx.pop.title', 'Registration Submitted') : 'Registration Submitted';
   showRegisterPopup('success', okTpl.replace('{name}', name).replace('{plan}', plan), okTitle);
   e.target.reset();
+  if (typeof syncRegPlanCards === 'function') syncRegPlanCards('Pro Farmer (₹499/mo)', false);
+  const planPill = document.getElementById('selected-plan-pill');
+  if (planPill) planPill.classList.remove('show');
 }
 
 const registerPhone = document.getElementById('register-phone');

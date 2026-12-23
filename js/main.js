@@ -447,6 +447,26 @@ function updateRoiEstimator() {
 }
 updateRoiEstimator();
 
+function syncRegPlanCards(activeVal, pulse) {
+  document.querySelectorAll('.reg-plan-card').forEach(card => {
+    const isActive = card.dataset.planValue === activeVal;
+    card.classList.toggle('active', isActive);
+    card.setAttribute('aria-checked', isActive ? 'true' : 'false');
+    if (isActive && pulse) {
+      card.classList.remove('plan-highlight');
+      void card.offsetWidth;
+      card.classList.add('plan-highlight');
+    }
+  });
+}
+
+function chooseRegPlan(planName, pulse = false) {
+  const sel = document.getElementById('register-plan');
+  if (sel) sel.value = planName;
+  syncRegPlanCards(planName, pulse);
+  updateSelectedPlanPill(false);
+}
+
 function updateSelectedPlanPill(pulse) {
   const sel = document.getElementById('register-plan');
   const pill = document.getElementById('selected-plan-pill');
@@ -455,14 +475,11 @@ function updateSelectedPlanPill(pulse) {
   const prefix = window.tAgri ? window.tAgri('idx.plan.selected_prefix', 'Selected plan:') : 'Selected plan:';
   pill.textContent = `${prefix} ${opt ? opt.textContent : sel.value}`;
   pill.classList.add('show');
-  if (pulse) {
-    sel.classList.remove('plan-highlight');
-    void sel.offsetWidth;
-    sel.classList.add('plan-highlight');
-  }
+  syncRegPlanCards(sel.value, pulse);
 }
 
 document.getElementById('register-plan')?.addEventListener('change', () => updateSelectedPlanPill(false));
+syncRegPlanCards(document.getElementById('register-plan')?.value || 'Pro Farmer (₹499/mo)', false);
 
 window.addEventListener('agri:langchange', () => {
   showCrop(activeCropKey);
@@ -475,9 +492,7 @@ window.addEventListener('agri:langchange', () => {
 });
 
 function selectPlan(planName) {
-  const sel = document.getElementById('register-plan');
-  if (sel) sel.value = planName;
-  updateSelectedPlanPill(true);
+  chooseRegPlan(planName, true);
   document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   setTimeout(() => document.getElementById('register-name')?.focus({ preventScroll: true }), 450);
 }
