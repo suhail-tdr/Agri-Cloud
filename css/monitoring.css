@@ -238,9 +238,10 @@ body::before {
 /* ── LAYOUT ── */
 .layout {
   display: grid; grid-template-columns: 280px 1fr;
-  flex: none; height: 587px;
+  flex: 1; min-height: 620px;
   gap: 1rem;
   margin: 1rem;
+  align-items: start;
 }
 
 /* ── SIDEBAR ── */
@@ -248,6 +249,8 @@ body::before {
   background: linear-gradient(180deg, rgba(6,28,15,0.96), rgba(0,20,8,0.94)); border-right: 1px solid var(--border);
   display: flex; flex-direction: column;
   min-height: 0;
+  max-height: calc(100vh - 76px);
+  position: sticky; top: 68px;
   overflow: hidden;
   line-height: 1;
 }
@@ -320,7 +323,22 @@ body::before {
 .si-chk { margin-left: auto; font-size: .6rem; }
 
 /* ── MAIN ── */
-.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 1rem; }
+
+/* Session Stories */
+.story-wrap {
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(6,28,15,0.96), rgba(0,20,8,0.94));
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+  flex-shrink: 0;
+}
+#session-story-list {
+  max-height: 150px;
+  overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
 
 /* Panel head */
 .panel-head {
@@ -367,9 +385,8 @@ body::before {
 /* Feed */
 .feed-wrap {
   flex: 1; display: flex; flex-direction: column;
-  /* make feed occupy most of the viewport for large displays */
-  min-height: calc(100vh - 100px);
-  max-height: calc(100vh - 40px);
+  min-height: 460px;
+  max-height: calc(100vh - 140px);
   overflow: hidden;
   background: linear-gradient(180deg, rgba(6,28,15,0.96), rgba(0,20,8,0.94));
   border: 1px solid var(--border);
@@ -388,9 +405,7 @@ body::before {
 }
 
 .feed-scroller {
-  flex: 1; min-height: 0;
-  /* cap scroller height based on feed-wrap so it shows more entries before scrolling */
-  max-height: calc(100vh - 240px);
+  flex: 1; min-height: 300px;
   overflow-y: auto;
   scrollbar-width: thin; scrollbar-color: var(--border) transparent;
 }
@@ -562,6 +577,8 @@ body::before {
   .hero-meta { justify-content: flex-start; }
   .stats-grid { margin: 0.75rem; grid-template-columns: 1fr 1fr; }
   .layout { margin: 0.75rem; grid-template-columns: 1fr; }
+  .sidebar { position: static; max-height: none; }
+  .feed-wrap { max-height: 75vh; }
   .feed-thead, .fi { grid-template-columns: 28px 1fr 80px; }
   .feed-thead > *:nth-child(2), .fi > .fi-ts,
   .feed-thead > *:nth-child(5), .fi > .fi-meta { display: none; }

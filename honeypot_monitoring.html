@@ -112,7 +112,7 @@
         <span class="risk-tag" id="risk-tag" style="background:var(--gdim);color:var(--green)">LOW</span>
       </div>
       <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
-      <div id="risk-breakdown" style="font-family:'Share Tech Mono',monospace;font-size:.54rem;color:var(--dim);margin-top:.4rem;line-height:1.45;">Copies: 0 · Cmds: 0 · Clicks: 0 · Sections: 0</div>
+      <div id="risk-breakdown" style="font-family:'Share Tech Mono',monospace;font-size:.54rem;color:var(--text-dim);margin-top:.4rem;line-height:1.45;">Copies: 0 · Cmds: 0 · Clicks: 0 · Sections: 0</div>
     </div>
 
     <div class="sb-head" style="margin-top:.25rem">Sections Visited (Click Filter)</div>
@@ -134,12 +134,12 @@
 
   <!-- MAIN FEED -->
   <div class="main">
-    <div class="feed-wrap" style="margin-bottom:1rem">
+    <div class="story-wrap">
       <div class="panel-head">
         <span>▶ ATTACKER SESSION STORIES</span>
         <div class="feed-head-right" id="session-story-count">0 SESSIONS</div>
       </div>
-      <div id="session-story-list" style="padding:0.65rem 1rem;display:flex;flex-direction:column;gap:0.45rem;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--dim);">No grouped trap sessions yet.</div>
+      <div id="session-story-list" style="padding:0.65rem 1rem;display:flex;flex-direction:column;gap:0.45rem;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--text-dim);">No grouped trap sessions yet.</div>
     </div>
     <div class="feed-wrap">
       <div class="panel-head">
@@ -268,6 +268,12 @@
 <script>
 'use strict';
 const FAKE_KEY = 'fp_fake_logs';
+const LS_EMAIL = 'hp_email_settings';
+let emailCfg = {
+  pubkey: '', service: '', template: '', to: '',
+  triggers: { copy: true, section: true, click: false, exit: true, visit: false },
+  enabled: false
+};
 let lastCount=0, riskScore=0, totalEvents=0, totalClicks=0, totalCopies=0, totalSecs=0;
 let sectionsHit=new Set(), firstTs=null, feedInited=false, timerRunning=false;
 let feedEntries = [], feedPaused = false, feedFilterType = 'ALL', feedSearchQuery = '', activeSectionFilter = null;
@@ -357,8 +363,8 @@ function buildItem(e){
   const ts  =e.ts ? String(e.ts).split(',')[1]?.trim()||e.ts : '';
 
   const html=escapeMonHtml(act)
-    .replace(/(Copied:|Copied data:|copied:)/g,'<span class="hr">$1</span>')
-    .replace(/(Selected text:|Keyboard shortcut detected:|Print dialog opened)/g,'<span class="ha">$1</span>')
+    .replace(/(Copied:|Copied data:|Copied API Keys credential:|Copied entire|copied:|Downloaded|Dumped|Exported)/g,'<span class="hr">$1</span>')
+    .replace(/(Revealed|Selected text:|Keyboard shortcut detected:|Print dialog opened)/g,'<span class="ha">$1</span>')
     .replace(/(DB Config|API Keys|\.env|Env Variables|User Records|Terminal|Live Terminal|Backup Status|Network \/ Ports|IoT Gateways|Internal APIs|SSH &amp; WireGuard|Access Logs)/g,'<span class="ha">$1</span>')
     .replace(/(Visited|Opened|visited|opened)/g,'<span class="hg">$1</span>');
 
@@ -379,7 +385,9 @@ function buildItem(e){
 
 function matchesFeedFilter(e) {
   const type = e.type || 'visit';
-  if (feedFilterType === 'RISK' && !['copy', 'terminal', 'shortcut', 'print', 'select', 'rightclick', 'exit'].includes(type)) return false;
+  const act = String(e.activity || '');
+  const isSensitiveClick = type === 'click' && /\b(revealed|dumped|downloaded|exported)\b/i.test(act);
+  if (feedFilterType === 'RISK' && !['copy', 'terminal', 'shortcut', 'print', 'select', 'rightclick', 'exit'].includes(type) && !isSensitiveClick) return false;
   if (!['ALL', 'RISK'].includes(feedFilterType) && type !== feedFilterType) return false;
   if (activeSectionFilter) {
     const haySec = `${e.section || ''} ${e.activity || ''}`;
@@ -423,7 +431,7 @@ function renderSessionStories() {
     const copies = items.filter(it => it.type === 'copy' || it.type === 'print').length;
     return `<div style="padding:0.42rem 0.65rem;background:rgba(0,255,106,0.04);border:1px solid rgba(0,255,106,0.14);border-radius:4px;">
       <strong style="color:var(--green)">${escapeMonHtml(key)}</strong> · ${items.length} events${copies ? ` · <span style="color:#ff6b85">${copies} copies</span>` : ''}<br>
-      <span style="color:var(--dim);font-size:0.55rem">${chain}</span>
+      <span style="color:var(--text-dim);font-size:0.55rem">${chain}</span>
     </div>`;
   }).join('');
 }
@@ -579,17 +587,21 @@ function poll(){
     const raw=localStorage.getItem(FAKE_KEY); if(!raw) return;
     const saved=JSON.parse(raw); if(!Array.isArray(saved)||!saved.length) return;
     if(!feedInited){
-      feedInited=true;
-      [...saved].reverse().forEach(e=>{
-        seenTrapKeys.add(makeTrapKey(e));
+      const initBatch = [...saved].reverse();
+      initBatch.forEach(e=>{
+        const key = makeTrapKey(e);
+        if(seenTrapKeys.has(key)) return;
+        seenTrapKeys.add(key);
         processEntry(e,true);
       });
-      lastCount=saved.length; return;
+      feedInited=true;
+      lastCount=saved.length;
+      return;
     }
     const unseen = [];
     for(const e of saved){
       const key = makeTrapKey(e);
-      if(seenTrapKeys.has(key)) break;
+      if(seenTrapKeys.has(key)) continue;
       unseen.push({ e, key });
     }
     if(unseen.length){
@@ -600,7 +612,9 @@ function poll(){
       lastCount=saved.length;
       if(!feedPaused) document.getElementById('feed').scrollTop=0;
     }
-  }catch(e){}
+  }catch(e){
+    if (typeof console !== 'undefined' && console.warn) console.warn('[Monitor poll]', e);
+  }
 }
 poll(); setInterval(poll,800);
 
@@ -655,14 +669,9 @@ function simulateTrapEvent() {
 }
 
 // ── EMAIL ALERT SYSTEM ──
-const LS_EMAIL='hp_email_settings';
-let emailCfg={ pubkey:'',service:'',template:'',to:'',
-  triggers:{ copy:true, section:true, click:false, exit:true, visit:false },
-  enabled:false };
-
 (function loadEmailCfg(){
   try{ const s=JSON.parse(localStorage.getItem(LS_EMAIL)||'null'); if(s){ emailCfg=s; applyTriggerUI(); updateEmailIndicator(); } }catch(e){}
-  if(emailCfg.pubkey) emailjs.init({ publicKey:emailCfg.pubkey });
+  if(emailCfg.pubkey && typeof emailjs !== 'undefined') emailjs.init({ publicKey:emailCfg.pubkey });
 })();
 
 function applyTriggerUI(){
@@ -698,7 +707,7 @@ function saveSettings(){
                click:document.getElementById('trig-click').checked, exit:document.getElementById('trig-exit').checked,
                visit:document.getElementById('trig-visit').checked }, enabled:true };
   localStorage.setItem(LS_EMAIL,JSON.stringify(emailCfg));
-  emailjs.init({ publicKey:pubkey });
+  if(typeof emailjs !== 'undefined') emailjs.init({ publicKey:pubkey });
   updateEmailIndicator();
   showSpStatus('ok','✅ Settings saved. Email alerts are now active.');
   showToast('g','✉ EMAIL ALERTS ACTIVE','Alerts will be sent to '+to, 4000);
@@ -706,7 +715,7 @@ function saveSettings(){
 
 let emailQueue=Promise.resolve(), lastSentType={};
 function sendAlert(type,activity,entry){
-  if(!emailCfg.enabled||!emailCfg.to||!emailCfg.triggers[type]) return;
+  if(!emailCfg.enabled||!emailCfg.to||!emailCfg.triggers[type]||typeof emailjs === 'undefined') return;
   const now=Date.now(); if(lastSentType[type]&&now-lastSentType[type]<30000) return; lastSentType[type]=now;
   const labels={ visit:'🌐 New Visitor', copy:'📋 Data Copied', section:'👁️ Sensitive Section Viewed',
                  click:'🖱️ Sidebar Clicked', exit:'🚪 Visitor Left Page', select:'✂️ Text Selected', scroll:'📜 Page Scrolled', time:'⏱️ Extended Visit' };
@@ -728,6 +737,7 @@ function testEmail(){
   const template=document.getElementById('ejs-template').value.trim();
   const to=document.getElementById('ejs-to').value.trim();
   if(!pubkey||!service||!template||!to){ showSpStatus('err','Fill in all fields first.'); return; }
+  if(typeof emailjs === 'undefined'){ showSpStatus('err','EmailJS SDK unavailable (offline).'); return; }
   showSpStatus('ok','⏳ Sending test email…');
   emailjs.init({ publicKey:pubkey });
   emailjs.send(service,template,{

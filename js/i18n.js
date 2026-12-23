@@ -81,6 +81,14 @@
       'log.btn': '▶ AUTHENTICATE ACCESS',
       'log.err': '⛔ CREDENTIAL MISMATCH — ACCESS DENIED',
       'log.demo': 'QUICK DEMO ACCOUNTS & TRAP TESTS',
+      'log.online': 'ONLINE',
+      'log.show': 'SHOW',
+      'log.caps': '⚠ CAPS LOCK IS ON',
+      'log.help': 'Use any assigned Farmer ID (e.g. AC-KL-2847) or username from credentials.txt. If an admin created your account in Server Data → Registrations, sign in with that new ID.',
+      'log.blocked_t': 'ACCESS BLOCKED',
+      'log.blocked_sub': 'MAX ATTEMPTS REACHED — SYSTEM LOCKED',
+      'log.granted_t': 'ACCESS GRANTED',
+      'log.granted_sub': 'IDENTITY VERIFIED — LOADING FARM DASHBOARD',
 
       // farm-details.html
       'fd.sec.overview': 'OVERVIEW',
@@ -431,6 +439,14 @@
       'log.btn': '▶ ലോഗിൻ ചെയ്യുക',
       'log.err': '⛔ വിവരങ്ങൾ പൊരുത്തപ്പെടുന്നില്ല — പ്രവേശനം നിരസിച്ചു',
       'log.demo': 'ഡെമോ അക്കൗണ്ടുകളും ട്രാപ്പ് ടെസ്റ്റുകളും',
+      'log.online': 'ഓൺലൈൻ',
+      'log.show': 'കാണിക്കുക',
+      'log.caps': '⚠ ക്യാപ്‌സ് ലോക്ക് ഓൺ ആണ്',
+      'log.help': 'അനുവദിച്ച ഫാം ഐഡി (ഉദാ. AC-KL-2847) അല്ലെങ്കിൽ credentials.txt-ലെ യൂസർനെയിം ഉപയോഗിക്കുക. അഡ്മിൻ പുതിയ അക്കൗണ്ട് ഉണ്ടാക്കിയാൽ ആ ഐഡി ഉപയോഗിക്കാം.',
+      'log.blocked_t': 'പ്രവേശനം തടഞ്ഞു',
+      'log.blocked_sub': 'പരമാവധി ശ്രമങ്ങൾ കഴിഞ്ഞു — സിസ്റ്റം ലോക്ക് ചെയ്തു',
+      'log.granted_t': 'പ്രവേശനം അനുവദിച്ചു',
+      'log.granted_sub': 'തിരിച്ചറിയൽ വിജയകരം — ഡാഷ്‌ബോർഡ് ലോഡ് ചെയ്യുന്നു',
 
       // farm-details.html
       'fd.sec.overview': 'അവലോകനം',
@@ -781,6 +797,14 @@
       'log.btn': '▶ लॉगिन करें',
       'log.err': '⛔ विवरण मेल नहीं खाते — प्रवेश अस्वीकृत',
       'log.demo': 'त्वरित डेमो खाते और ट्रैप परीक्षण',
+      'log.online': 'ऑनलाइन',
+      'log.show': 'दिखाएं',
+      'log.caps': '⚠ कैप्स लॉक चालू है',
+      'log.help': 'आवंटित फार्म आईडी (जैसे AC-KL-2847) या credentials.txt का यूज़रनेम दर्ज करें। एडमिन द्वारा बनाया गया नया खाता भी यहाँ उपयोग करें।',
+      'log.blocked_t': 'प्रवेश अवरुद्ध',
+      'log.blocked_sub': 'अधिकतम प्रयास पूर्ण — सिस्टम लॉक हुआ',
+      'log.granted_t': 'प्रवेश स्वीकृत',
+      'log.granted_sub': 'पहचान सत्यापित — डैशबोर्ड लोड हो रहा है',
 
       // farm-details.html
       'fd.sec.overview': 'अवलोकन',

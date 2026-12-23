@@ -422,6 +422,8 @@
     <div class="dash-card-head">
       <h3>🪤 Honeypot Log — Live from browser localStorage &amp; Server</h3>
       <div class="card-tools">
+        <span class="tag-r" id="sd-blocked-count">0 Blocked IPs</span>
+        <span class="tag-a" id="sd-canary-count">0 Canary Hits</span>
         <button class="mini-btn" type="button" onclick="exportHoneypotCsv()">Export CSV</button>
         <button class="mini-btn" type="button" onclick="exportSecurityReport('print')">Print PDF</button>
         <button class="mini-btn" type="button" onclick="exportSecurityReport('download')">Download PDF</button>
@@ -1410,10 +1412,27 @@ function renderHoneypotTableData(logs) {
   const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
   const last7DaysLogs = logs.filter(l => new Date(l.ts || 0).getTime() >= sevenDaysAgo);
 
-  const hpLogs = logs.filter(l => ["HONEYPOT_HIT","SQL_INJECTION_DETECTED","HONEYPOT_REDIRECT"].includes(l.event));
-  const failedByEvent = last7DaysLogs.filter(l => ["ACCESS_DENIED","HONEYPOT_HIT","SQL_INJECTION_DETECTED"].includes(l.event)).length;
+  const hpLogs = logs.filter(l => ["HONEYPOT_HIT","BOT_TRAP_HIT","SQL_INJECTION_DETECTED","HONEYPOT_REDIRECT"].includes(l.event));
+  const failedByEvent = last7DaysLogs.filter(l => ["ACCESS_DENIED","HONEYPOT_HIT","BOT_TRAP_HIT","SQL_INJECTION_DETECTED"].includes(l.event)).length;
   const failedLogins = failedByEvent || deniedStored;
-  const secEvt = logs.filter(l => ["HONEYPOT_HIT","SQL_INJECTION_DETECTED","ACCESS_DENIED","HONEYPOT_REDIRECT"].includes(l.event));
+  const secEvt = logs.filter(l => ["HONEYPOT_HIT","BOT_TRAP_HIT","SQL_INJECTION_DETECTED","ACCESS_DENIED","HONEYPOT_REDIRECT"].includes(l.event));
+  let blockedCount = 0;
+  try {
+    const b = JSON.parse(localStorage.getItem("hp_blocked_ips") || "[]");
+    blockedCount = Array.isArray(b) ? b.length : 0;
+  } catch (e) {}
+  u("sd-blocked-count", `${blockedCount} Blocked IP${blockedCount === 1 ? "" : "s"}`);
+  const localCanaryHits = logs.filter(l => String(l.user || "").startsWith("CANARY:")).length;
+  u("sd-canary-count", `${localCanaryHits} Canary Hit${localCanaryHits === 1 ? "" : "s"}`);
+  fetch("http://127.0.0.1:8889/api/stats")
+    .then(r => (r.ok ? r.json() : null))
+    .then(st => {
+      if (st && st.canary_hits) {
+        const totalCanary = Object.values(st.canary_hits).reduce((a, b) => a + Number(b || 0), 0);
+        u("sd-canary-count", `${Math.max(totalCanary, localCanaryHits)} Canary Hits`);
+      }
+    })
+    .catch(() => {});
 
   const totalUsers = document.querySelectorAll("#sec-access .user-row").length;
   const loggedInUsers = logs.filter(l => l.event === "LOGIN_SUCCESS").length;

@@ -1044,7 +1044,11 @@ const FP = (function buildFingerprint() {
 })();
 
 /* ── LOG ENGINE ──────────────────────────────────────────── */
+let _hpClickLoggedByHandler = false;
 function hpLog(activity, extra) {
+  if (!(extra && extra.autoClick) && extra && ['click', 'copy', 'print', 'terminal'].includes(extra.event)) {
+    _hpClickLoggedByHandler = true;
+  }
   const entry = {
     id         : Date.now() + '-' + Math.random().toString(36).slice(2, 7),
     ts         : new Date().toLocaleString('en-IN', { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase()),
@@ -1072,12 +1076,13 @@ function hpLog(activity, extra) {
     localStorage.setItem(HP_KEY, JSON.stringify(existing));
   } catch (e) {}
 
-  if (location.protocol !== 'file:' && ['visit', 'copy', 'terminal', 'print', 'section', 'exit'].includes(entry.type)) {
+  const isRevealClick = entry.type === 'click' && /\b(Revealed|Hid)\b/.test(entry.activity || '');
+  if (location.protocol !== 'file:' && (['visit', 'copy', 'terminal', 'print', 'section', 'exit'].includes(entry.type) || isRevealClick)) {
     fetch('http://127.0.0.1:8889/api/log', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        event: `DECOY_${String(entry.type).toUpperCase()}`,
+        event: isRevealClick ? 'DECOY_REVEAL' : `DECOY_${String(entry.type).toUpperCase()}`,
         user: entry.user || 'trap',
         activity: entry.activity
       }),
@@ -1169,12 +1174,19 @@ Object.keys(SECTION_NAMES).forEach(id => {
 });
 
 /* ── EVENT: CLICKS ON BUTTONS / LINKS ───────────────────── */
+document.addEventListener('click', () => {
+  _hpClickLoggedByHandler = false;
+}, true);
 document.addEventListener('click', (e) => {
+  if (_hpClickLoggedByHandler) {
+    _hpClickLoggedByHandler = false;
+    return;
+  }
   const target = e.target.closest('button, a, [onclick]');
   if (!target) return;
   const label = target.textContent.trim().slice(0, 60) ||
                 target.getAttribute('onclick') || 'Unknown element';
-  hpLog(`Clicked: "${label}"`, { event: 'click', element: target.tagName, label });
+  hpLog(`Clicked: "${label}"`, { event: 'click', element: target.tagName, label, autoClick: true });
 });
 
 /* ── EVENT: FOCUS on inputs ──────────────────────────────── */

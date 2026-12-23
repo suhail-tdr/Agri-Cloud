@@ -37,6 +37,7 @@ Agri-Cloud/
 │
 ├── honeypot.py                TCP (8888) + MQTT (1883) honeypot + HTTP portal & JSON API (8889)
 ├── test_connection.py         TCP probe + HTTP JSON API + static portal smoke test script
+├── verify.js                  Zero-dependency static verifier (JS, CSS, HTML IDs, handlers & i18n)
 ├── honeypot_log.txt           Persistent TCP/web event log appended by honeypot.py
 ├── credentials.txt            Reference list of demo accounts, Farm IDs & trap inputs
 │
@@ -101,7 +102,13 @@ While `honeypot.py` is running, open a second terminal and run:
 python test_connection.py
 ```
 
-This tests the TCP banner on port `8888`, `POST /api/log` + `GET /api/logs`, and static portal HTTP `200` on `http://127.0.0.1:8889/index.html`.
+This tests the TCP banner on port `8888`, `POST /api/log` + `GET /api/logs` + `GET /api/stats`, canary lures (`/.env`, `/robots.txt`), and static portal HTTP `200` on `http://127.0.0.1:8889/index.html`.
+
+To run offline static checks across all HTML, JS, CSS, JSON, and `en`/`ml`/`hi` translation keys without Python:
+
+```bash
+node verify.js
+```
 
 ---
 
@@ -144,8 +151,8 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 - Supports **EXPORT CSV**, **EXPORT JSON** (full forensic incident bundle), **PRINT PDF**, **DOWNLOAD PDF**, **SIM ATTACK**, **SIM KILL CHAIN**, **ALERT: ON/OFF** (Web Audio breach tones), **HUMAN vs BOT SIGNALS**, and **CLEAR**, plus instant cross-tab `storage` sync.
 
 ### `honeypot_monitoring.html` — Visitor Activity Monitor
-- Displays browser fingerprint details, grouped **Attacker Session Stories** with risk breakdown, clickable visited decoy sections, copied strings, interactive terminal commands (`COMMAND` badge), and suspicion score (`0–100`).
-- Supports **PAUSE / RESUME FEED**, text search, event filter tabs (`ALL`, `HIGH RISK`, `COMMANDS`, `COPIES`, `SECTIONS`, `CLICKS`, `SCROLL`), **SIM TRAP**, optional EmailJS alerts, and filtered **NDJSON / CEF / CSV / Print PDF / Download PDF** exports.
+- Displays browser fingerprint details, grouped **Attacker Session Stories** with risk breakdown, clickable visited decoy sections, copied/revealed secrets, downloaded dumps, deduplicated button clicks, interactive terminal commands (`COMMAND` badge), and suspicion score (`0–100`).
+- Supports **PAUSE / RESUME FEED**, text search, event filter tabs (`ALL`, `HIGH RISK`, `COMMANDS`, `COPIES`, `SECTIONS`, `CLICKS`, `SCROLL` — with secret reveals/downloads highlighted under `HIGH RISK`), **SIM TRAP**, optional EmailJS alerts (with offline SDK guard), and filtered **NDJSON / CEF / CSV / Print PDF / Download PDF** exports.
 
 ### `farm-details.html` — Farmer Operations, NDVI Map & AI Advisor
 - **NDVI Map — Full Farm**: Switch between **NDVI Health**, **NDWI Moisture**, and **Stress Alerts** across Today / `-7 Days` / `-14 Days` satellite passes; toggle live **Sensors** (`ON`/`OFF`); zoom/pan or click **`⚠ Stress`** / **`🔍 Focus Plot`**; and trigger **`💧 Schedule Drip`** for stressed plots.
@@ -157,7 +164,7 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 
 ### `server-data.html` — Server Telemetry & User Provisioning
 - Inspects mock infrastructure services, PostgreSQL/TimescaleDB stats, LoRaWAN sensor nodes, raw telemetry tables, API/system logs, backups (with **Export / Restore State JSON**), and server configuration.
-- Merges browser honeypot events with live `honeypot.py` TCP/web probe logs under **Access Control** with Print/Download PDF reports.
+- Merges browser honeypot events with live `honeypot.py` TCP/web probe logs under **Access Control** (showing live `hp_blocked_ips` count and `/api/stats` canary hits) with Print/Download PDF reports.
 - Provides an **Add New User & Permissions** builder, 1-click approval from `index.html` trial registrations, and CSV/PDF directory exports.
 
 ---

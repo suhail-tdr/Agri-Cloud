@@ -55,7 +55,7 @@
   <div class="login-card">
     <div class="card-header">
       <span data-i18n="log.hdr">SECURE ACCESS TERMINAL</span>
-      <span style="color:var(--green)">⬤ ONLINE</span>
+      <span style="color:var(--green)">⬤ <span data-i18n="log.online">ONLINE</span></span>
     </div>
 
     <div class="field-group">
@@ -67,9 +67,9 @@
       <div class="field-label" data-i18n="log.key">Access Key</div>
       <div class="pass-wrap">
         <input class="field-input" type="password" id="password" placeholder="••••••••••••" autocomplete="current-password">
-        <button class="pass-toggle" id="pass-toggle-btn" type="button" onclick="togglePasswordVisibility()" aria-label="Show or hide password">SHOW</button>
+        <button class="pass-toggle" id="pass-toggle-btn" type="button" onclick="togglePasswordVisibility()" aria-label="Show or hide password" data-i18n="log.show">SHOW</button>
       </div>
-      <div class="caps-hint" id="caps-hint">⚠ CAPS LOCK IS ON</div>
+      <div class="caps-hint" id="caps-hint" data-i18n="log.caps">⚠ CAPS LOCK IS ON</div>
     </div>
 
     <div class="field-row">
@@ -79,8 +79,8 @@
       <a href="#help" class="field-link" onclick="toggleHelpDrawer(event)" data-i18n="log.forgot">FORGOT KEY?</a>
     </div>
 
-    <div class="help-drawer" id="help-drawer">
-      Use any assigned Farmer ID (e.g. <strong>AC-KL-2847</strong>) or username from <code>credentials.txt</code>. If an admin created your account in <strong>Server Data → Registrations</strong>, sign in with that new ID.
+    <div class="help-drawer" id="help-drawer" data-i18n="log.help">
+      Use any assigned Farmer ID (e.g. AC-KL-2847) or username from credentials.txt. If an admin created your account in Server Data → Registrations, sign in with that new ID.
     </div>
 
     <div class="attempt-bar" id="attempt-bar">
@@ -128,8 +128,8 @@
 <!-- ACCESS DENIED Overlay -->
 <div class="denied-overlay" id="denied-overlay">
   <div class="denied-icon">🚫</div>
-  <div class="denied-title">ACCESS BLOCKED</div>
-  <div class="denied-sub" id="denied-sub">MAX ATTEMPTS REACHED — SYSTEM LOCKED</div>
+  <div class="denied-title" data-i18n="log.blocked_t">ACCESS BLOCKED</div>
+  <div class="denied-sub" id="denied-sub" data-i18n="log.blocked_sub">MAX ATTEMPTS REACHED — SYSTEM LOCKED</div>
   <div class="denied-log">
     <div><span class="label">TIMESTAMP  : </span><span class="val" id="d-time">—</span></div>
     <div><span class="label">USER INPUT : </span><span class="val" id="d-user">—</span></div>
@@ -147,8 +147,8 @@
 <!-- ACCESS GRANTED Overlay -->
 <div class="success-overlay" id="success-overlay">
   <div style="font-size:3.5rem;filter:drop-shadow(0 0 20px var(--green))">🌾</div>
-  <div class="success-title">ACCESS GRANTED</div>
-  <div class="success-sub">IDENTITY VERIFIED — LOADING FARM DASHBOARD</div>
+  <div class="success-title" data-i18n="log.granted_t">ACCESS GRANTED</div>
+  <div class="success-sub" data-i18n="log.granted_sub">IDENTITY VERIFIED — LOADING FARM DASHBOARD</div>
   <div class="success-log">
     <div><span class="s-label">TIMESTAMP  : </span><span class="s-val" id="s-time">—</span></div>
     <div><span class="s-label">USER       : </span><span class="s-val" id="s-user">—</span></div>
