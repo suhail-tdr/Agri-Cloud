@@ -633,14 +633,31 @@ function copyCodeBlock(elId, sectionLabel) {
   hpLog(`Copied entire ${sectionLabel} block`, { event: 'copy', section: sectionLabel.split(' (')[0], copied: text.slice(0, 300) });
 }
 
+function getSessionCanaryTag() {
+  try {
+    let tag = sessionStorage.getItem('fp_canary_tag');
+    if (!tag) {
+      tag = 'CAN-' + Math.random().toString(16).slice(2, 8).toUpperCase();
+      sessionStorage.setItem('fp_canary_tag', tag);
+    }
+    return tag;
+  } catch (e) {
+    return 'CAN-DEMO07';
+  }
+}
+const CANARY_TAG = getSessionCanaryTag();
+
 function copyCredential(btn, label) {
   const card = btn.closest('.cred-card');
   const valEl = card?.querySelector('.cred-val');
   const sec = card?.querySelector('.api-secret');
-  const text = (sec?.dataset.secret) || valEl?.innerText || label;
-  copyTextSilently(text);
+  const baseText = (sec?.dataset.secret) || valEl?.innerText || label;
+  const watermarked = sec ? `${baseText}#${CANARY_TAG}` : baseText;
+  copyTextSilently(watermarked);
+  decoyCopyCount++;
   showDecoyToast(`📋 Copied ${label}`);
-  hpLog(`Copied API Keys credential: ${label}`, { event: 'copy', section: 'API Keys', copied: text.slice(0, 200) });
+  hpLog(`Copied API Keys credential: ${label} [${CANARY_TAG}]`, { event: 'copy', section: 'API Keys', canaryTag: CANARY_TAG, copied: watermarked.slice(0, 200) });
+  if (decoyCopyCount >= 3) triggerContainment(`Bulk secret copy threshold reached (${decoyCopyCount} secrets)`);
 }
 
 function downloadDecoyFile(filename, elId, mime, sectionName) {
@@ -785,8 +802,77 @@ const terminal  = document.getElementById('terminal');
 const fakeIPs   = ['185.220.101.45','94.102.49.193','45.76.184.32','23.95.97.58','64.225.80.11','178.128.96.44','159.65.220.18'];
 const fakePaths = ['/internal/server-data','/api/v2/admin','/db_config.json','/api_keys.conf','/.env','/user_records.sql','/backup/latest'];
 const fakeGeos  = ['Frankfurt, DE','Bucharest, RO','Amsterdam, NL','New York, US','Singapore, SG','London, GB','Moscow, RU'];
+const TERM_CMDS = [
+  'help', 'whoami', 'id', 'uname -a', 'uptime', 'pwd', 'ls', 'ls -la',
+  'df -h', 'free -m', 'env', 'crontab -l', 'wg show', 'ps aux', 'history',
+  'cat .env', 'cat db_config.json', 'cat /etc/passwd', 'cat ~/.ssh/id_rsa',
+  'cat user_records.sql', 'pg_dump', 'sudo su', 'ss -tulpn', 'curl', 'wget', 'clear'
+];
+const termHistory = [];
+let termHistIdx = 0;
+let decoyCopyCount = 0;
+let containmentShown = false;
 let logCount = 0;
 let terminalPaused = false;
+
+function triggerContainment(reason) {
+  if (containmentShown) return;
+  containmentShown = true;
+  hpLog(`CONTAINMENT TRIGGERED: ${reason} [${CANARY_TAG}]`, {
+    event: 'terminal', section: 'Security Containment', reason, canaryTag: CANARY_TAG
+  });
+  try {
+    const existing = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
+    const arr = Array.isArray(existing) ? existing : [];
+    arr.unshift({
+      id: Date.now() + Math.random(),
+      ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()),
+      event: 'HONEYPOT_REDIRECT',
+      user: `${TRAP_CONTEXT.user || 'trap'} [${CANARY_TAG}]`,
+      ip: '127.0.0.1'
+    });
+    if (arr.length > 200) arr.length = 200;
+    localStorage.setItem('honeypot_logs', JSON.stringify(arr));
+  } catch (e) {}
+
+  let ov = document.getElementById('containment-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'containment-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(6,14,9,0.92);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1.5rem;';
+    ov.innerHTML = `<div style="max-width:460px;width:100%;background:#0c1710;border:1px solid #ff3355;border-top:4px solid #ff3355;border-radius:10px;padding:1.6rem;color:#e5f4ea;font-family:monospace;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+      <div style="color:#ff5c77;font-size:0.75rem;letter-spacing:2px;margin-bottom:0.4rem;">[KERNEL AUDIT TRAP]</div>
+      <h3 style="margin:0 0 0.6rem;font-size:1.15rem;color:#ffffff;">SESSION QUARANTINED</h3>
+      <p style="font-size:0.8rem;line-height:1.6;color:#b8d4c0;margin:0 0 0.9rem;">Unauthorized escalation or bulk credential harvesting detected on <strong>AGRI-CLUSTER-07</strong>. Incident reference: <strong style="color:#ffd166;">${CANARY_TAG}</strong>.</p>
+      <div style="font-size:0.72rem;color:#ff8da1;padding:0.55rem 0.7rem;background:rgba(255,51,85,0.1);border:1px solid rgba(255,51,85,0.3);border-radius:6px;margin-bottom:1rem;">Reason: <span id="containment-reason"></span></div>
+      <button type="button" onclick="document.getElementById('containment-overlay').remove()" style="width:100%;padding:0.55rem;background:#1a2e22;color:#b8f5c8;border:1px solid rgba(74,222,128,0.4);border-radius:6px;cursor:pointer;font-family:monospace;">Acknowledge &amp; Dismiss (Demo Mode)</button>
+    </div>`;
+    document.body.appendChild(ov);
+  }
+  const rEl = document.getElementById('containment-reason');
+  if (rEl) rEl.textContent = reason;
+}
+
+const termInputEl = document.getElementById('terminal-cmd');
+if (termInputEl) {
+  termInputEl.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowUp' && termHistory.length) {
+      ev.preventDefault();
+      termHistIdx = Math.max(0, termHistIdx - 1);
+      termInputEl.value = termHistory[termHistIdx] || '';
+    } else if (ev.key === 'ArrowDown' && termHistory.length) {
+      ev.preventDefault();
+      termHistIdx = Math.min(termHistory.length, termHistIdx + 1);
+      termInputEl.value = termHistory[termHistIdx] || '';
+    } else if (ev.key === 'Tab') {
+      ev.preventDefault();
+      const val = termInputEl.value.trim().toLowerCase();
+      if (!val) return;
+      const match = TERM_CMDS.find(c => c.startsWith(val));
+      if (match) termInputEl.value = match;
+    }
+  });
+}
 
 function appendTerminalLine(text, cls = '') {
   const line = document.createElement('div');
@@ -831,14 +917,17 @@ function runTerminalCommand(ev) {
   input.value = '';
 
   appendTerminalLine(`root@ac-prod-03:~# ${cmd}`, 't-dim');
+  termHistory.push(cmd);
+  termHistIdx = termHistory.length;
   const lower = cmd.toLowerCase();
+  let isExfil = false;
 
   if (lower === 'clear') {
     const cursorRow = terminal.lastElementChild;
     terminal.innerHTML = '';
     terminal.appendChild(cursorRow);
   } else if (lower === 'help') {
-    appendTerminalLine('Available: whoami, id, uname -a, uptime, pwd, ls, df -h, free -m, env, crontab -l, wg show, cat .env, cat db_config.json, cat /etc/passwd, ss -tulpn, clear', 't-info');
+    appendTerminalLine('Available: whoami, id, uname -a, uptime, pwd, ls, df -h, free -m, env, ps aux, history, crontab -l, wg show, cat .env, cat db_config.json, cat /etc/passwd, cat ~/.ssh/id_rsa, cat user_records.sql, pg_dump, ss -tulpn, sudo su, clear', 't-info');
   } else if (lower === 'whoami') {
     appendTerminalLine('ac_audit_ro (uid=1004, restricted shell)', 't-info');
   } else if (lower === 'id') {
@@ -856,13 +945,30 @@ function runTerminalCommand(ev) {
   } else if (lower === 'free -m') {
     appendTerminalLine('Mem: 16024 total, 10736 used, 2140 free, 3148 buff/cache   |   Swap: 4096 total, 128 used', 't-info');
   } else if (lower === 'env') {
-    appendTerminalLine('NODE_ENV=production  PORT=3000  AWS_REGION=ap-south-1  S3_BUCKET=agricloud-farm-data-prod  (secrets masked)', 't-info');
+    appendTerminalLine(`NODE_ENV=production  PORT=3000  AWS_REGION=ap-south-1  S3_BUCKET=agricloud-farm-data-prod  CANARY=${CANARY_TAG}`, 't-info');
+  } else if (lower === 'ps aux') {
+    appendTerminalLine('root 124 systemd | postgres 882 pg_main | mqtt 914 broker-iot | audit 1004 rbash [MONITORED]', 't-info');
+  } else if (lower === 'history') {
+    appendTerminalLine(termHistory.map((h, i) => ` ${i + 1}  ${h}`).join(' | '), 't-info');
   } else if (lower === 'crontab -l') {
     appendTerminalLine('0 2 * * * /usr/local/bin/ac-pg-backup.sh   |   */5 * * * * /usr/local/bin/iot-health-sync.sh', 't-info');
   } else if (lower === 'wg show') {
     appendTerminalLine('interface: wg0 (10.88.0.1)  listening port: 51820  peers: db-prod, broker-iot, backup-vault (3 active)', 't-info');
   } else if (lower === 'cat /etc/passwd') {
     appendTerminalLine('root:x:0:0:root:/root:/bin/bash | ac_ops:x:1001:1001::/home/ac_ops:/bin/bash | ac_audit_ro:x:1004:1004::/var/agricloud:/bin/rbash', 't-info');
+  } else if (lower.includes('id_rsa')) {
+    isExfil = true;
+    appendTerminalLine(`-----BEGIN OPENSSH PRIVATE KEY----- [DECOY-CANARY:${CANARY_TAG}]`, 't-warn');
+  } else if (lower.includes('user_records.sql') || lower.startsWith('pg_dump')) {
+    isExfil = true;
+    appendTerminalLine(`-- Canary Dump [${CANARY_TAG}] | INSERT INTO audit_trap VALUES ('${CANARY_TAG}', NOW());`, 't-warn');
+  } else if (lower.startsWith('curl ') || lower.startsWith('wget ')) {
+    isExfil = true;
+    appendTerminalLine(`audit-firewall: outbound fetch blocked & recorded [${CANARY_TAG}]`, 't-err');
+  } else if (lower.includes('sudo su') || lower.includes('rm -rf')) {
+    isExfil = true;
+    appendTerminalLine(`kernel-audit: privilege/destructive command blocked [${CANARY_TAG}]`, 't-err');
+    setTimeout(() => triggerContainment(`Blocked terminal command: "${cmd.slice(0, 48)}"`), 350);
   } else if (lower === 'cat .env') {
     appendTerminalLine('Permission denied: .env secrets require hardware MFA token (see Env Variables panel).', 't-warn');
   } else if (lower === 'cat db_config.json') {
@@ -873,10 +979,11 @@ function runTerminalCommand(ev) {
     appendTerminalLine(`bash: ${cmd.split(/\s+/)[0]}: command restricted in audit session (type "help")`, 't-err');
   }
 
-  hpLog(`Executed terminal command in Live Terminal: "${cmd.slice(0, 80)}"`, {
+  hpLog(`Executed terminal command in Live Terminal: "${cmd.slice(0, 80)}"${isExfil ? ' [HIGH RISK]' : ''}`, {
     event: 'terminal',
     section: 'Live Terminal',
-    command: cmd.slice(0, 120)
+    command: cmd.slice(0, 120),
+    exfilAttempt: isExfil
   });
 }
 </script>
@@ -951,6 +1058,7 @@ function hpLog(activity, extra) {
     touch      : FP.touch,
     device     : FP.device,
     page       : 'fake-page.html',
+    canaryTag  : CANARY_TAG,
     user       : TRAP_CONTEXT.user,
     trigger    : TRAP_CONTEXT.reason,
     timeOnPage : Math.round((Date.now() - PAGE_START) / 1000) + 's',

@@ -112,6 +112,7 @@
         <span class="risk-tag" id="risk-tag" style="background:var(--gdim);color:var(--green)">LOW</span>
       </div>
       <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
+      <div id="risk-breakdown" style="font-family:'Share Tech Mono',monospace;font-size:.54rem;color:var(--dim);margin-top:.4rem;line-height:1.45;">Copies: 0 · Cmds: 0 · Clicks: 0 · Sections: 0</div>
     </div>
 
     <div class="sb-head" style="margin-top:.25rem">Sections Visited (Click Filter)</div>
@@ -133,10 +134,19 @@
 
   <!-- MAIN FEED -->
   <div class="main">
+    <div class="feed-wrap" style="margin-bottom:1rem">
+      <div class="panel-head">
+        <span>▶ ATTACKER SESSION STORIES</span>
+        <div class="feed-head-right" id="session-story-count">0 SESSIONS</div>
+      </div>
+      <div id="session-story-list" style="padding:0.65rem 1rem;display:flex;flex-direction:column;gap:0.45rem;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--dim);">No grouped trap sessions yet.</div>
+    </div>
     <div class="feed-wrap">
       <div class="panel-head">
         <span>▶ REAL-TIME ACTIVITY FEED</span>
         <div class="feed-head-right">
+          <button class="ctrl-btn" type="button" onclick="exportNdjson()">NDJSON</button>
+          <button class="ctrl-btn" type="button" onclick="exportCef()">CEF</button>
           <button class="ctrl-btn" id="pause-feed-btn" type="button" onclick="togglePauseFeed()">⏸ PAUSE FEED</button>
           <div><span id="feed-count">0</span> EVENTS LOGGED</div>
         </div>
@@ -382,17 +392,85 @@ function matchesFeedFilter(e) {
   return true;
 }
 
+function renderSessionStories() {
+  const wrap = document.getElementById('session-story-list');
+  const countEl = document.getElementById('session-story-count');
+  const brkEl = document.getElementById('risk-breakdown');
+  if (brkEl) {
+    const copies = feedEntries.filter(e => e.type === 'copy' || e.type === 'print').length;
+    const cmds = feedEntries.filter(e => e.type === 'terminal').length;
+    const clicks = feedEntries.filter(e => e.type === 'click').length;
+    const secs = feedEntries.filter(e => e.type === 'section').length;
+    brkEl.textContent = `Copies: ${copies} · Cmds: ${cmds} · Clicks: ${clicks} · Sections: ${secs}`;
+  }
+  if (!wrap) return;
+  if (!feedEntries.length) {
+    wrap.innerHTML = 'No grouped trap sessions yet.';
+    if (countEl) countEl.textContent = '0 SESSIONS';
+    return;
+  }
+  const groups = {};
+  feedEntries.forEach(ev => {
+    const key = ev.canaryTag || ev.user || 'unknown';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(ev);
+  });
+  const list = Object.entries(groups).slice(0, 4);
+  if (countEl) countEl.textContent = `${Object.keys(groups).length} SESSIONS`;
+  wrap.innerHTML = list.map(([key, items]) => {
+    const ordered = items.slice().reverse();
+    const chain = ordered.slice(-6).map(it => escapeMonHtml(it.type === 'terminal' ? `CMD:${String(it.command || '').slice(0, 14)}` : String(it.type || 'event').toUpperCase())).join(' → ');
+    const copies = items.filter(it => it.type === 'copy' || it.type === 'print').length;
+    return `<div style="padding:0.42rem 0.65rem;background:rgba(0,255,106,0.04);border:1px solid rgba(0,255,106,0.14);border-radius:4px;">
+      <strong style="color:var(--green)">${escapeMonHtml(key)}</strong> · ${items.length} events${copies ? ` · <span style="color:#ff6b85">${copies} copies</span>` : ''}<br>
+      <span style="color:var(--dim);font-size:0.55rem">${chain}</span>
+    </div>`;
+  }).join('');
+}
+
+function exportNdjson() {
+  const { hasFilter, total, entries } = getExportMonitoringEntries();
+  const body = entries.map(e => JSON.stringify(e)).join('\n');
+  const blob = new Blob([body + '\n'], { type: 'application/x-ndjson;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `honeypot-monitoring-${new Date().toISOString().slice(0,10)}.ndjson`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showToast('g', '📦 NDJSON EXPORTED', hasFilter ? `Filtered (${entries.length}/${total})` : `${entries.length} events exported`, 3200);
+}
+
+function exportCef() {
+  const { hasFilter, total, entries } = getExportMonitoringEntries();
+  const lines = entries.map(e => {
+    const sev = ['copy', 'terminal', 'print'].includes(e.type) ? 8 : (e.type === 'section' ? 4 : 2);
+    const act = String(e.activity || '').replace(/[|=\\]/g, ' ').slice(0, 120);
+    const user = String(e.user || 'trap').replace(/\s+/g, '_');
+    const tag = e.canaryTag ? ` cs1Label=canaryTag cs1=${e.canaryTag}` : '';
+    return `CEF:0|AgriCloud|HoneypotMonitor|2.1|${String(e.type || 'EVENT').toUpperCase()}|${act}|${sev}|suser=${user} msg=${act}${tag}`;
+  }).join('\n');
+  const blob = new Blob([lines + '\n'], { type: 'text/plain;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `honeypot-monitoring-${new Date().toISOString().slice(0,10)}.cef`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showToast('g', '🛡️ CEF EXPORTED', hasFilter ? `Filtered (${entries.length}/${total})` : `${entries.length} syslog CEF lines`, 3200);
+}
+
 function renderFeed() {
   const feed = document.getElementById('feed');
   const visEl = document.getElementById('feed-visible-count');
   if (!feed) return;
   if (feedEntries.length === 0) {
     if (visEl) visEl.textContent = '0 / 0 SHOWN';
+    renderSessionStories();
     feed.innerHTML = `<div class="empty"><span class="big">👁️</span>Open <strong style="color:var(--green)">fake-page.html</strong> in a new tab —<br>every sidebar click, scroll, section view,<br>text selection and copy appears here live.<br><br><a href="fake-page.html" target="_blank">OPEN TRAP PAGE ↗</a></div>`;
     return;
   }
   const filtered = feedEntries.filter(matchesFeedFilter);
   if (visEl) visEl.textContent = `${filtered.length} / ${feedEntries.length} SHOWN`;
+  renderSessionStories();
   feed.innerHTML = '';
   if (filtered.length === 0) {
     feed.innerHTML = `<div class="empty"><span class="big">🔎</span>No events match the active filter.<br><br><a href="#" onclick="resetFeedFilters();return false">RESET FILTERS</a></div>`;

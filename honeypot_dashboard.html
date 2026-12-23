@@ -90,6 +90,8 @@
           <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
           <button class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
           <button class="ctrl-btn" onclick="simulateAttack()">SIM ATTACK</button>
+          <button class="ctrl-btn" onclick="simulateKillChain()">SIM KILL CHAIN</button>
+          <button class="ctrl-btn" id="audio-alert-btn" onclick="toggleAudioAlert()" title="Toggle Web Audio breach alerts">ALERT: OFF</button>
           <button class="ctrl-btn danger" onclick="clearLogs()">CLEAR</button>
         </div>
       </div>
@@ -222,6 +224,46 @@
         </div>
       </div>
 
+      <!-- Human vs Bot Telemetry -->
+      <div class="panel">
+        <div class="panel-head">
+          <span>HUMAN vs BOT SIGNALS</span>
+          <span class="map-node-pill" id="bot-risk-pill">NO DATA</span>
+        </div>
+        <div class="panel-body">
+          <div class="bot-signal-grid">
+            <div class="bot-stat-box"><div class="bot-stat-val" id="bt-visits">0</div><div class="bot-stat-lbl">VISITS</div></div>
+            <div class="bot-stat-box"><div class="bot-stat-val" id="bt-human">0</div><div class="bot-stat-lbl">HUMAN</div></div>
+            <div class="bot-stat-box"><div class="bot-stat-val" id="bt-fast">0</div><div class="bot-stat-lbl">FAST EXITS</div></div>
+            <div class="bot-stat-box"><div class="bot-stat-val" id="bt-score">0%</div><div class="bot-stat-lbl">BOT RISK</div></div>
+          </div>
+          <div class="bot-signal-note" id="bot-signal-note">Monitors agri_page_telemetry (mouse_move, scroll &amp; dwell time).</div>
+        </div>
+      </div>
+
+      <!-- Canary Endpoint Stats & Tag Tracer -->
+      <div class="panel">
+        <div class="panel-head">
+          <span>CANARY INTELLIGENCE</span>
+          <span class="map-node-pill" id="canary-api-pill">LOCAL</span>
+        </div>
+        <div class="panel-body">
+          <div class="canary-grid" id="canary-stats-grid">
+            <div class="canary-stat-row"><span>/.env</span><strong id="cn-env">0</strong></div>
+            <div class="canary-stat-row"><span>/robots.txt</span><strong id="cn-robots">0</strong></div>
+            <div class="canary-stat-row"><span>/backup/db-dump.sql</span><strong id="cn-sql">0</strong></div>
+            <div class="canary-stat-row"><span>/wp-login.php</span><strong id="cn-wp">0</strong></div>
+            <div class="canary-stat-row"><span>/phpmyadmin</span><strong id="cn-pma">0</strong></div>
+            <div class="canary-stat-row"><span>/api/v1/secrets</span><strong id="cn-sec">0</strong></div>
+          </div>
+          <form class="canary-trace-form" onsubmit="traceCanaryTag(event)">
+            <input class="log-search" id="canary-trace-input" type="search" placeholder="Trace #CAN-XXXXXX or leaked key..." aria-label="Trace canary tag">
+            <button class="ctrl-btn" type="submit" style="padding:0.35rem 0.65rem;font-size:0.54rem">TRACE</button>
+          </form>
+          <div class="canary-trace-out" id="canary-trace-out">Paste a leaked secret watermark (#CAN-XXXXXX) to identify the session.</div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -246,9 +288,50 @@
   let logSearchQuery = '';
   const BLOCKED_IPS_KEY = 'hp_blocked_ips';
   const AUTO_BLOCK_KEY = 'hp_auto_block';
+  const AUDIO_ALERT_KEY = 'hp_audio_alert';
   let blockedIPs = loadBlockedIPs();
   let autoBlockEnabled = localStorage.getItem(AUTO_BLOCK_KEY) !== '0';
+  let audioAlertEnabled = localStorage.getItem(AUDIO_ALERT_KEY) === '1';
   let firewallFormat = 'ufw';
+
+  function updateAudioAlertBtn() {
+    const btn = document.getElementById('audio-alert-btn');
+    if (!btn) return;
+    btn.textContent = audioAlertEnabled ? 'ALERT: ON' : 'ALERT: OFF';
+    btn.classList.toggle('active-guard', audioAlertEnabled);
+  }
+
+  function toggleAudioAlert() {
+    audioAlertEnabled = !audioAlertEnabled;
+    try { localStorage.setItem(AUDIO_ALERT_KEY, audioAlertEnabled ? '1' : '0'); } catch (e) {}
+    updateAudioAlertBtn();
+    if (audioAlertEnabled) {
+      playBreachAlert(620, 0.12);
+      showDashToast('AUDIO BREACH ALERTS ENABLED', 'green');
+    } else {
+      showDashToast('AUDIO BREACH ALERTS MUTED', 'amber');
+    }
+  }
+
+  function playBreachAlert(freq = 740, dur = 0.16) {
+    if (!audioAlertEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+      setTimeout(() => ctx.close().catch(() => {}), Math.round(dur * 1000) + 120);
+    } catch (e) {}
+  }
 
   function updateAutoBlockBtn() {
     const btn = document.getElementById('autoblock-btn');
@@ -889,7 +972,7 @@
 
     ipCounts[sourceIP] = (ipCounts[sourceIP] || 0) + 1;
     const prev = ipStats[sourceIP];
-    const isDeniedOrTrap = ['ACCESS_DENIED', 'HONEYPOT_REDIRECT', 'HONEYPOT_HIT', 'SQL_INJECTION_DETECTED'].includes(event);
+    const isDeniedOrTrap = ['ACCESS_DENIED', 'HONEYPOT_REDIRECT', 'HONEYPOT_HIT', 'SQL_INJECTION_DETECTED', 'BOT_TRAP_HIT'].includes(event);
     ipStats[sourceIP] = {
       count: ipCounts[sourceIP],
       deniedCount: ((prev && prev.deniedCount) || 0) + (isDeniedOrTrap ? 1 : 0),
@@ -898,6 +981,9 @@
       lastUser: user || '—',
       geo: (prev && prev.geo) || resolveIPGeo(sourceIP)
     };
+    if (['SQL_INJECTION_DETECTED', 'BOT_TRAP_HIT', 'HONEYPOT_HIT'].includes(event)) {
+      playBreachAlert(event === 'SQL_INJECTION_DETECTED' ? 880 : 660, 0.16);
+    }
     evaluateAutoBlock(sourceIP, event);
 
     renderTable();
@@ -905,6 +991,7 @@
     updateGauge();
     updateIPList();
     updateMap();
+    if (event === 'BOT_TRAP_HIT') updateBotSignals();
   }
 
   const simIPs = [
@@ -925,6 +1012,7 @@
     if (event === 'LOGIN_ATTEMPT') return { badge: '<span class="badge badge-login">ATTEMPT</span>', status: 'RECORDED', color: 'var(--text-dim)' };
     if (event === 'ACCESS_DENIED') return { badge: '<span class="badge badge-denied">DENIED</span>', status: 'LOGGED & DENIED', color: 'var(--red)' };
     if (event === 'SQL_INJECTION_DETECTED') return { badge: '<span class="badge badge-denied">SQLi</span>', status: 'SQLi BLOCKED', color: 'var(--red)' };
+    if (event === 'BOT_TRAP_HIT') return { badge: '<span class="badge badge-denied">BOT TRAP</span>', status: 'BOT CAUGHT', color: 'var(--red)' };
     if (event === 'HONEYPOT_HIT') return { badge: '<span class="badge badge-login">TRAP HIT</span>', status: 'TRAP TRIGGERED', color: 'var(--amber)' };
     if (event === 'HONEYPOT_REDIRECT') return { badge: '<span class="badge badge-denied">FUNNELED</span>', status: 'SENT TO TRAP', color: 'var(--red)' };
     if (event === 'LOGIN_SUCCESS') return { badge: '<span class="badge badge-success">LOGGED IN</span>', status: 'LOGGED IN', color: 'var(--green)' };
@@ -961,6 +1049,7 @@
 
   function classifyMitre(event) {
     if (event === 'SQL_INJECTION_DETECTED') return { id: 'T1190', name: 'Exploit Public App', cls: 'mitre-crit' };
+    if (event === 'BOT_TRAP_HIT') return { id: 'T1595.002', name: 'Bot Form Trap', cls: 'mitre-crit' };
     if (event === 'HONEYPOT_REDIRECT') return { id: 'T1110', name: 'Brute Force / Lockout', cls: 'mitre-crit' };
     if (event === 'ACCESS_DENIED') return { id: 'T1078', name: 'Invalid Creds', cls: 'mitre-warn' };
     if (event === 'HONEYPOT_HIT') return { id: 'T1087', name: 'Canary / Recon Trap', cls: 'mitre-warn' };
@@ -998,7 +1087,7 @@
   }
 
   function matchesLogFilter(entry) {
-    if (logFilterType === 'DENIED' && !['ACCESS_DENIED', 'HONEYPOT_REDIRECT'].includes(entry.event)) return false;
+    if (logFilterType === 'DENIED' && !['ACCESS_DENIED', 'HONEYPOT_REDIRECT', 'BOT_TRAP_HIT'].includes(entry.event)) return false;
     if (logFilterType === 'SQLi' && entry.event !== 'SQL_INJECTION_DETECTED') return false;
     if (logFilterType === 'ATTEMPT' && !['LOGIN_ATTEMPT', 'HONEYPOT_HIT'].includes(entry.event)) return false;
     if (logFilterType === 'VISIT' && entry.event !== 'PAGE_VISIT') return false;
@@ -1286,6 +1375,73 @@
         if (pill) { pill.classList.remove('online'); pill.textContent = 'TCP FEED: LOCAL'; }
       })
       .finally(() => { serverPollPending = false; });
+    pollCanaryStats();
+  }
+
+  function renderCanaryCounts(map, liveApi) {
+    const apiPill = document.getElementById('canary-api-pill');
+    if (apiPill) {
+      apiPill.classList.toggle('online', !!liveApi);
+      apiPill.textContent = liveApi ? '/api/stats LIVE' : 'LOCAL';
+    }
+    const pairs = [
+      ['cn-env', 'CANARY:/.env'],
+      ['cn-robots', 'CANARY:/robots.txt'],
+      ['cn-sql', 'CANARY:/backup/db-dump.sql'],
+      ['cn-wp', 'CANARY:/wp-login.php'],
+      ['cn-pma', 'CANARY:/phpmyadmin'],
+      ['cn-sec', 'CANARY:/api/v1/secrets']
+    ];
+    pairs.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = map[key] || 0;
+    });
+  }
+
+  function pollCanaryStats() {
+    const localMap = {};
+    logs.forEach(l => {
+      if (l.user && String(l.user).startsWith('CANARY:')) {
+        localMap[l.user] = (localMap[l.user] || 0) + 1;
+      }
+    });
+    fetch('http://127.0.0.1:8889/api/stats')
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data && data.canary_hits) {
+          const merged = Object.assign({}, localMap, data.canary_hits);
+          renderCanaryCounts(merged, true);
+        } else {
+          renderCanaryCounts(localMap, false);
+        }
+      })
+      .catch(() => renderCanaryCounts(localMap, false));
+  }
+
+  function traceCanaryTag(ev) {
+    if (ev) ev.preventDefault();
+    const q = (document.getElementById('canary-trace-input')?.value || '').trim().toUpperCase();
+    const out = document.getElementById('canary-trace-out');
+    if (!out) return;
+    if (!q) {
+      out.textContent = 'Enter a canary tag (e.g. CAN-A1B2C3) or snippet of copied text.';
+      return;
+    }
+    let decoy = [];
+    try { decoy = JSON.parse(localStorage.getItem('fp_fake_logs') || '[]'); } catch (e) {}
+    const clean = q.replace(/^#/, '');
+    const hits = (Array.isArray(decoy) ? decoy : []).filter(item =>
+      `${item.canaryTag || ''} ${item.activity || ''} ${item.copied || ''}`.toUpperCase().includes(clean)
+    );
+    if (!hits.length) {
+      out.innerHTML = `<span style="color:var(--amber)">NO MATCH FOR "${escapeHtml(clean)}" IN ${Array.isArray(decoy) ? decoy.length : 0} DECOY EVENTS.</span>`;
+      return;
+    }
+    const first = hits[0];
+    out.innerHTML =
+      `<strong style="color:var(--red)">MATCH (${hits.length} events)</strong> · Tag: <strong>${escapeHtml(first.canaryTag || clean)}</strong><br>` +
+      `User: ${escapeHtml(first.user || 'trap')} · ${escapeHtml(first.browser || '?')} / ${escapeHtml(first.os || '?')} (${escapeHtml(first.screen || '?')})<br>` +
+      `Last seen: ${escapeHtml(first.ts || '—')} — ${escapeHtml(String(first.activity || '').slice(0, 90))}`;
   }
 
   setInterval(pollLogs, 800);
@@ -1312,6 +1468,61 @@
     showDashToast(`SIMULATED PROBE: ${attackIP} (${user})`, 'amber');
     setTimeout(() => { addEntry('LOGIN_ATTEMPT', user, attackIP); }, 400);
     setTimeout(() => { addEntry('ACCESS_DENIED', user, attackIP); }, 800);
+  }
+
+  function simulateKillChain() {
+    simIPIdx++;
+    const attackIP = getSimIP();
+    const stages = [
+      { event: 'PAGE_VISIT', user: 'scanner/2.4', msg: `STAGE 1/5 RECON: ${attackIP} probing portal` },
+      { event: 'HONEYPOT_HIT', user: 'CANARY:/.env', msg: `STAGE 2/5 CANARY: ${attackIP} fetched /.env bait` },
+      { event: 'LOGIN_ATTEMPT', user: 'root', msg: `STAGE 3/5 BRUTE FORCE: ${attackIP} trying root` },
+      { event: 'SQL_INJECTION_DETECTED', user: "' OR 1=1 --", msg: `STAGE 4/5 SQLi EXPLOIT: ${attackIP} blocked` },
+      { event: 'HONEYPOT_REDIRECT', user: 'root', msg: `STAGE 5/5 CONTAINED: ${attackIP} funneled to decoy` }
+    ];
+    stages.forEach((st, idx) => {
+      setTimeout(() => {
+        try {
+          const all = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
+          const evObj = { id: Date.now() + idx + Math.random(), ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()), event: st.event, user: st.user, ip: attackIP };
+          seenLocalKeys.add(makeLocalKey(evObj));
+          all.unshift(evObj);
+          if (all.length > 200) all.length = 200;
+          localStorage.setItem('honeypot_logs', JSON.stringify(all));
+        } catch (e) {}
+        addEntry(st.event, st.user, attackIP);
+        showDashToast(st.msg, idx >= 3 ? 'red' : 'amber');
+      }, idx * 550);
+    });
+  }
+
+  function updateBotSignals() {
+    const visitsEl = document.getElementById('bt-visits');
+    const humanEl = document.getElementById('bt-human');
+    const fastEl = document.getElementById('bt-fast');
+    const scoreEl = document.getElementById('bt-score');
+    const pillEl = document.getElementById('bot-risk-pill');
+    const noteEl = document.getElementById('bot-signal-note');
+    if (!visitsEl || !pillEl) return;
+    let tel = [];
+    try { tel = JSON.parse(localStorage.getItem('agri_page_telemetry') || '[]'); } catch (e) {}
+    if (!Array.isArray(tel) || tel.length === 0) {
+      visitsEl.textContent = '0'; humanEl.textContent = '0'; fastEl.textContent = '0'; scoreEl.textContent = '0%';
+      pillEl.textContent = 'NO DATA';
+      return;
+    }
+    const visits = tel.filter(t => t.event === 'PAGE_VISIT').length;
+    const human = tel.filter(t => t.event === 'HUMAN_INTERACTION').length;
+    const fastExits = tel.filter(t => t.event === 'PAGE_EXIT' && Number(t.duration_secs) < 5).length;
+    const botHits = logs.filter(l => l.event === 'BOT_TRAP_HIT').length;
+    const noHumanGap = Math.max(0, visits - human);
+    const risk = Math.min(100, Math.round((visits ? (noHumanGap / visits) * 55 : 0) + fastExits * 15 + botHits * 35));
+    visitsEl.textContent = visits;
+    humanEl.textContent = human;
+    fastEl.textContent = fastExits;
+    scoreEl.textContent = `${risk}%`;
+    pillEl.textContent = risk >= 65 ? 'BOT LIKELY' : risk >= 30 ? 'MIXED' : 'HUMAN';
+    if (noteEl) noteEl.textContent = `${tel.length} telemetry events · ${botHits} hidden form trap hits caught.`;
   }
 
   // ── CLEAR LOGS ────────────────────────────────────────────
@@ -1346,6 +1557,7 @@
   window.addEventListener('storage', ev => {
     if (ev.key === 'honeypot_logs') pollLogs();
     if (ev.key === 'fp_fake_logs') updateTrapSummary();
+    if (ev.key === 'agri_page_telemetry') updateBotSignals();
     if (ev.key === BLOCKED_IPS_KEY) {
       blockedIPs = loadBlockedIPs();
       updateIPList();
@@ -1359,13 +1571,16 @@
 
   // ── INIT ─────────────────────────────────────────────────
   updateAutoBlockBtn();
+  updateAudioAlertBtn();
   updateGeoModeBtn();
   renderFirewallDrawer();
   initMap();
   updateMap();
   pollLogs(); // Check existing logs immediately
   pollServerLogs(); // Check honeypot.py TCP probe logs immediately
+  pollCanaryStats();
   updateTrapSummary();
+  updateBotSignals();
 </script>
 </body>
 </html>

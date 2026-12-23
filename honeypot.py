@@ -4,7 +4,9 @@ import threading    # For handling multiple connections at once
 import os           # For file path operations
 import json         # For HTTP JSON feed to dashboard
 import re           # For parsing existing log file lines
+import time         # For optional tarpit delays
 import mimetypes    # For static web asset MIME types
+import urllib.request
 from urllib.parse import unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -21,8 +23,26 @@ LOG_FILE = "honeypot_log.txt"  # Where logs are saved
 MAX_MEMORY_LOGS = 500          # Max events kept in memory for JSON feed
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ALLOWED_WEB_EXTS = {".html", ".css", ".js", ".svg", ".png", ".jpg", ".ico", ".json"}
+MAX_LOG_BYTES = 2 * 1024 * 1024  # Rotate honeypot_log.txt at 2 MB
+TARPIT_DELAY = max(0.0, min(2.0, float(os.environ.get("HONEYPOT_TARPIT_SEC", "0") or 0)))
+WEBHOOK_URL = os.environ.get("HONEYPOT_WEBHOOK_URL", "").strip()
+HIGH_SEV_EVENTS = {"SQL_INJECTION_DETECTED", "HONEYPOT_HIT", "BOT_TRAP_HIT", "ACCESS_DENIED"}
 
 CANARY_ROUTES = {
+    "/robots.txt": (
+        200,
+        "text/plain; charset=utf-8",
+        "User-agent: *\nDisallow: /.env\nDisallow: /wp-login.php\n"
+        "Disallow: /phpmyadmin\nDisallow: /api/v1/secrets\nDisallow: /backup/db-dump.sql\n",
+    ),
+    "/backup/db-dump.sql": (
+        200,
+        "text/plain; charset=utf-8",
+        "-- AgriCloud PostgreSQL Decoy Dump (AGRI-CLUSTER-07)\n"
+        "-- Canary generated for unauthorized download detection\n"
+        "CREATE TABLE IF NOT EXISTS api_audit_canary (id SERIAL, tag TEXT, note TEXT);\n"
+        "INSERT INTO api_audit_canary (tag, note) VALUES ('CANARY-SQL-07', 'Access logged');\n",
+    ),
     "/.env": (
         200,
         "text/plain; charset=utf-8",
@@ -171,24 +191,67 @@ def log_connection(ip_address, port, timestamp):
             del _recent_logs[:-MAX_MEMORY_LOGS]
 
 
-def log_web_event(event, user, ip_address, details=""):
+def _rotate_log_if_needed():
+    """Rotate LOG_FILE to .1 when it exceeds MAX_LOG_BYTES."""
+    try:
+        if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) >= MAX_LOG_BYTES:
+            rotated = f"{LOG_FILE}.1"
+            if os.path.exists(rotated):
+                os.remove(rotated)
+            os.replace(LOG_FILE, rotated)
+    except OSError:
+        pass
+
+
+def _send_webhook_async(entry):
+    """Optional stdlib webhook notification when HONEYPOT_WEBHOOK_URL is configured."""
+    if not WEBHOOK_URL or entry.get("event") not in HIGH_SEV_EVENTS:
+        return
+
+    def _post():
+        try:
+            payload = json.dumps({
+                "text": (
+                    f"[AgriCloud Honeypot] {entry.get('event')} | IP: {entry.get('ip')} "
+                    f"| User: {entry.get('user')} | Port: {entry.get('port')}"
+                ),
+                "entry": entry,
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                WEBHOOK_URL,
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=4):
+                pass
+        except Exception:
+            pass
+
+    threading.Thread(target=_post, daemon=True).start()
+
+
+def log_web_event(event, user, ip_address, details="", remote_ip=""):
     """Persist browser telemetry / trap event to LOG_FILE and _recent_logs."""
     global _event_seq
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     clean_event = re.sub(r"[^A-Za-z0-9_.-]", "_", str(event or "PAGE_VISIT"))[:48]
     clean_user = str(user or "—").replace("\r", " ").replace("\n", " ").replace("|", "/")[:48]
     clean_ip = str(ip_address or "127.0.0.1").replace("\r", "").replace("\n", "")[:64]
+    clean_remote = str(remote_ip or clean_ip).replace("\r", "").replace("\n", "")[:64]
     clean_details = str(details or "").replace("\r", " ").replace("\n", " ")[:120]
 
     log_entry = (
         f"[{timestamp}] "
         f"WEB EVENT | "
         f"IP: {clean_ip:20s} | "
+        f"Peer: {clean_remote} | "
         f"Event: {clean_event} | "
         f"User: {clean_user}"
         f"{(' | ' + clean_details) if clean_details else ''}\n"
     )
     with _log_lock:
+        _rotate_log_if_needed()
         with open(LOG_FILE, "a", encoding="utf-8") as f:
             f.write(log_entry)
         _event_seq += 1
@@ -197,6 +260,7 @@ def log_web_event(event, user, ip_address, details=""):
             "ts": timestamp,
             "event": clean_event,
             "ip": clean_ip,
+            "remote_ip": clean_remote,
             "port": HTTP_PORT,
             "user": clean_user,
             "source": "browser",
@@ -204,7 +268,8 @@ def log_web_event(event, user, ip_address, details=""):
         _recent_logs.append(entry)
         if len(_recent_logs) > MAX_MEMORY_LOGS:
             del _recent_logs[:-MAX_MEMORY_LOGS]
-        return entry
+    _send_webhook_async(entry)
+    return entry
 
 
 class DashboardFeedHandler(BaseHTTPRequestHandler):
@@ -254,7 +319,9 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
         ua = self.headers.get("User-Agent", "unknown")
         client_ip = self.client_address[0]
         event_name = "LOGIN_ATTEMPT" if (method == "POST" and path == "/wp-login.php") else "HONEYPOT_HIT"
-        log_web_event(event_name, f"CANARY:{path}", client_ip, f"{method} {path} UA={ua}")
+        log_web_event(event_name, f"CANARY:{path}", client_ip, f"{method} {path} UA={ua}", remote_ip=client_ip)
+        if TARPIT_DELAY > 0:
+            time.sleep(TARPIT_DELAY)
         body = body_text.encode("utf-8")
         self.send_response(status_code)
         self.send_header("Content-Type", content_type)
@@ -262,10 +329,37 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _build_stats(self):
+        with _log_lock:
+            snapshot = list(_recent_logs)
+        ip_counts = {}
+        event_counts = {}
+        canary_counts = {}
+        for item in snapshot:
+            ip = item.get("ip", "unknown")
+            ev = item.get("event", "UNKNOWN")
+            usr = str(item.get("user", ""))
+            ip_counts[ip] = ip_counts.get(ip, 0) + 1
+            event_counts[ev] = event_counts.get(ev, 0) + 1
+            if usr.startswith("CANARY:"):
+                canary_counts[usr] = canary_counts.get(usr, 0) + 1
+        top_ips = sorted(ip_counts.items(), key=lambda x: x[1], reverse=True)[:10]
+        return {
+            "node": "AGRI-CLUSTER-07",
+            "total_logs": len(snapshot),
+            "unique_ips": len(ip_counts),
+            "tarpit_sec": TARPIT_DELAY,
+            "top_ips": [{"ip": ip, "hits": c} for ip, c in top_ips],
+            "events": event_counts,
+            "canary_hits": canary_counts,
+        }
+
     def do_GET(self):
         path = self.path.split("?")[0]
         if path in CANARY_ROUTES:
             self._serve_canary(path, "GET")
+        elif path == "/api/stats":
+            self._send_json(200, self._build_stats())
         elif path == "/api/logs":
             with _log_lock:
                 snapshot = list(_recent_logs)
@@ -301,12 +395,14 @@ class DashboardFeedHandler(BaseHTTPRequestHandler):
             except Exception:
                 self._send_json(400, {"error": "Invalid JSON body"})
                 return
-            client_ip = data.get("ip") or self.client_address[0]
+            remote_ip = self.client_address[0]
+            client_ip = data.get("ip") or remote_ip
             entry = log_web_event(
                 data.get("event", "PAGE_VISIT"),
                 data.get("user", "—"),
                 client_ip,
                 data.get("activity") or data.get("page") or "",
+                remote_ip=remote_ip,
             )
             self._send_json(200, {"ok": True, "entry": entry})
         else:
@@ -348,7 +444,12 @@ def handle_connection(client_socket, client_address, listen_port=PORT, banner=FA
     timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     try:
-        client_socket.send(banner.encode("utf-8"))
+        if TARPIT_DELAY > 0:
+            for line in banner.splitlines(True):
+                client_socket.send(line.encode("utf-8"))
+                time.sleep(TARPIT_DELAY / 4.0)
+        else:
+            client_socket.send(banner.encode("utf-8"))
         log_connection(ip_address, listen_port, timestamp)
     except Exception as e:
         print(f"[ERROR] Problem handling connection from {ip_address}: {e}")

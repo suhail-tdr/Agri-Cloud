@@ -41,9 +41,14 @@ def verify_http_feed(host="127.0.0.1", port=8889):
             web_status = web_resp.status
         with urllib.request.urlopen(f"{base_url}/.env", timeout=5) as canary_resp:
             canary_status = canary_resp.status
+        with urllib.request.urlopen(f"{base_url}/robots.txt", timeout=5) as robots_resp:
+            robots_status = robots_resp.status
+        with urllib.request.urlopen(f"{base_url}/api/stats", timeout=5) as stats_resp:
+            stats_data = json.loads(stats_resp.read().decode("utf-8"))
         print(
             f"[+] JSON Feed API OK ({base_url}) — POST id={post_data.get('entry', {}).get('id')}, "
-            f"total buffered logs={get_data.get('count', 0)}, static HTTP {web_status}, canary /.env HTTP {canary_status}"
+            f"total buffered logs={get_data.get('count', 0)}, unique_ips={stats_data.get('unique_ips', 0)}, "
+            f"static HTTP {web_status}, /.env HTTP {canary_status}, /robots.txt HTTP {robots_status}"
         )
     except urllib.error.URLError as e:
         print(f"[!] JSON Feed API check failed ({base_url}): {e}")

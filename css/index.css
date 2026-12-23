@@ -384,6 +384,10 @@ html { scroll-behavior: smooth; }
 
 .register-box { max-width:740px; }
 .register-form .reg-loc-full { grid-column:1 / -1; }
+.hp-trap-field {
+  position:absolute; left:-9999px; top:-9999px; width:1px; height:1px;
+  overflow:hidden; opacity:0; pointer-events:none;
+}
 .reg-plan-selector { grid-column:1 / -1; text-align:left; margin:0.25rem 0 0.35rem; }
 .reg-plan-label {
   font-size:0.74rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase;

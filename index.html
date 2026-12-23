@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261223-idx-ux">
-<link rel="stylesheet" href="css/index.css?v=20261223-reg-plans">
+<link rel="stylesheet" href="css/index.css?v=20261223-hp">
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="js/icons.js" defer></script>
 <script src="js/i18n.js?v=20261223-reg-plans" defer></script>
@@ -504,6 +504,10 @@
       <p data-i18n="idx.reg.p">Join 3,200+ farmers already using Agri Cloud. Free 30-day trial. No credit card required.</p>
       <div class="selected-plan-pill" id="selected-plan-pill" aria-live="polite"></div>
       <form class="register-form" onsubmit="registerSubmit(event)">
+        <div class="hp-trap-field" aria-hidden="true">
+          <label for="register-website">Website</label>
+          <input type="text" id="register-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
         <input type="text" id="register-name" placeholder="Your Name" data-i18n-placeholder="idx.reg.name" required>
         <input type="tel" id="register-phone" placeholder="Phone Number" data-i18n-placeholder="idx.reg.phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required>
         <input type="text" id="register-location" class="reg-loc-full" placeholder="District / Village" data-i18n-placeholder="idx.reg.loc">
@@ -763,11 +767,40 @@ function registerSubmit(e) {
   const phoneEl = e.target.querySelector('#register-phone');
   const locationEl = e.target.querySelector('#register-location');
   const planEl = e.target.querySelector('#register-plan');
+  const trapEl = e.target.querySelector('#register-website');
 
   const name = (nameEl.value || '').trim();
   const digits = (phoneEl.value || '').replace(/\D/g, '').slice(0, 10);
   const location = (locationEl.value || '').trim();
   const plan = (planEl && planEl.value) || 'Pro Farmer (₹499/mo)';
+
+  // Invisible honeypot bot trap: silently log and fake success without saving lead
+  if (trapEl && trapEl.value.trim() !== '') {
+    try {
+      const hpLogs = JSON.parse(localStorage.getItem('honeypot_logs') || '[]');
+      const arr = Array.isArray(hpLogs) ? hpLogs : [];
+      arr.unshift({
+        id: Date.now() + Math.random(),
+        ts: new Date().toLocaleString().replace(/\b(am|pm)\b/i, m => m.toUpperCase()),
+        event: 'BOT_TRAP_HIT',
+        user: name || 'bot-form',
+        ip: '127.0.0.1'
+      });
+      if (arr.length > 200) arr.length = 200;
+      localStorage.setItem('honeypot_logs', JSON.stringify(arr));
+    } catch (err) {}
+    if (window.HP && typeof window.HP.sendLog === 'function') {
+      window.HP.sendLog('BOT_TRAP_HIT', { user: name || 'bot-form', activity: 'Hidden form honeypot field filled' });
+    }
+    const okTpl = window.tAgri
+      ? window.tAgri('idx.pop.ok_tpl', 'Thank you, {name}! Your {plan} request has been queued — our team will contact you within 24 hours. 🌾')
+      : 'Thank you, {name}! Your {plan} request has been queued — our team will contact you within 24 hours. 🌾';
+    const okTitle = window.tAgri ? window.tAgri('idx.pop.title', 'Registration Submitted') : 'Registration Submitted';
+    showRegisterPopup('success', okTpl.replace('{name}', name || 'Farmer').replace('{plan}', plan), okTitle);
+    e.target.reset();
+    if (typeof syncRegPlanCards === 'function') syncRegPlanCards('Pro Farmer (₹499/mo)', false);
+    return;
+  }
 
   if (!name) {
     showRegisterPopup(
