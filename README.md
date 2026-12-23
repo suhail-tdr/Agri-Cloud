@@ -144,15 +144,16 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 ## Dashboard Workflows
 
 ### `honeypot_dashboard.html` — SOC Threat Intelligence
-- Tracks total visits, login attempts, denied/quarantined sessions, unique IPs, and live decoy trap counts (`fp_fake_logs`).
-- Filters connection logs by search query, MITRE ATT&CK technique pill (`T1190`, `T1110`, `T1078`, `T1087`, `T1595`), or event type (`ALL`, `DENIED`, `SQLi`, `ATTEMPT`, `VISIT`); clicking any row's `SOURCE IP` focuses that attacker on the **IP Threat Map**.
-- Includes **BLOCK / UNBLOCK** per IP (`hp_blocked_ips`), an **AUTO-BLOCK** threshold toggle (`hp_auto_block`, auto-blocking SQLi or 3+ denials/traps), red dashed rings on blocked map nodes, and a **FIREWALL RULES** drawer to copy or export `UFW`, `IPTABLES`, or `NGINX` deny scripts.
+- Tracks total visits, login attempts, denied/quarantined sessions (including `BOT_TRAP_HIT`), unique IPs, and live decoy trap counts (`fp_fake_logs`) with a **Latest Decoy Harvest** preview card.
+- Includes an **Attack Activity Timeline** sparkline (12 sequential buckets stacking denied/SQLi/bot, attempts/traps, and visits) and a **Top Targeted Credentials & Payloads** ranking card.
+- Filters connection logs by search query (`/` shortcut, `Esc` reset), MITRE ATT&CK technique pill (`T1190`, `T1110`, `T1078`, `T1087`, `T1595`), or event type (`ALL`, `DENIED`, `SQLi`, `ATTEMPT`, `VISIT`) with **Show +50 / Show All** pagination; clicking any row's `SOURCE IP` focuses that attacker on the **IP Threat Map** and opens a **Selected IP Action Bar** (`Filter Table`, `Copy IP`, `Block/Unblock`, `Clear`).
+- Includes **BLOCK / UNBLOCK** per IP (`hp_blocked_ips`), an **AUTO-BLOCK** threshold toggle (`hp_auto_block`, auto-blocking SQLi or 3+ denials/traps), red dashed rings on blocked map nodes, and a **FIREWALL RULES** drawer showing hit counts per blocked IP with `UFW`, `IPTABLES`, `NGINX`, **Export JSON**, and **Unblock All** controls.
 - Includes an **Offline Geo** toggle (`GEO: AUTO` / `GEO: OFFLINE`) for air-gapped demos without external `ipwho.is` lookups.
-- Supports **EXPORT CSV**, **EXPORT JSON** (full forensic incident bundle), **PRINT PDF**, **DOWNLOAD PDF**, **SIM ATTACK**, **SIM KILL CHAIN**, **ALERT: ON/OFF** (Web Audio breach tones), **HUMAN vs BOT SIGNALS**, and **CLEAR**, plus instant cross-tab `storage` sync.
+- Supports **EXPORT CSV**, **EXPORT JSON** (full forensic incident bundle), **PRINT PDF** / **DOWNLOAD PDF** (including `MITRE` column & `BOT_TRAP_HIT`), **SIM ATTACK**, **SIM KILL CHAIN**, **ALERT: ON/OFF** (Web Audio breach tones), **HUMAN vs BOT SIGNALS**, and **CLEAR**, plus instant cross-tab `storage` sync.
 
 ### `honeypot_monitoring.html` — Visitor Activity Monitor
-- Displays browser fingerprint details, grouped **Attacker Session Stories** with risk breakdown, clickable visited decoy sections, copied/revealed secrets, downloaded dumps, deduplicated button clicks, interactive terminal commands (`COMMAND` badge), and suspicion score (`0–100`).
-- Supports **PAUSE / RESUME FEED**, text search, event filter tabs (`ALL`, `HIGH RISK`, `COMMANDS`, `COPIES`, `SECTIONS`, `CLICKS`, `SCROLL` — with secret reveals/downloads highlighted under `HIGH RISK`), **SIM TRAP**, optional EmailJS alerts (with offline SDK guard), and filtered **NDJSON / CEF / CSV / Print PDF / Download PDF** exports.
+- Displays browser fingerprint details, split mini-counters (`Events`, `Copies`, `Reveals`, `Commands`, `Clicks`, `Sections`), risk-sorted clickable **Attacker Session Stories** (filtering the feed to that `canaryTag`/`user`), dedicated **`REVEAL`** (+12 risk) and **`EXFIL`** (+18 risk) badges for secret reveals/downloads/dumps, expandable feed rows showing full payloads (`copied`, `command`, `selected`, `canaryTag`, `trigger`, `timeOnPage`, `scrollY`, `touch`, `dpr`), deduplicated button clicks, interactive terminal commands (`COMMAND` badge), and suspicion score (`0–100`).
+- Supports **PAUSE / RESUME FEED** (`Space` shortcut), text search (`/` shortcut, `Esc` reset/close), event filter tabs (`ALL`, `HIGH RISK`, `COMMANDS`, `COPIES`, `REVEALS`, `SECTIONS`, `CLICKS`, `SCROLL`), **Show +150 / Show All** pagination, **ALERT: ON/OFF** Web Audio alerts (`hp_mon_audio`), a `file://` cross-origin sync warning banner, **SIM TRAP**, optional EmailJS alerts (with offline SDK guard), and filtered **NDJSON / CEF / CSV / Print PDF / Download PDF** exports.
 
 ### `farm-details.html` — Farmer Operations, NDVI Map & AI Advisor
 - **NDVI Map — Full Farm**: Switch between **NDVI Health**, **NDWI Moisture**, and **Stress Alerts** across Today / `-7 Days` / `-14 Days` satellite passes; toggle live **Sensors** (`ON`/`OFF`); zoom/pan or click **`⚠ Stress`** / **`🔍 Focus Plot`**; and trigger **`💧 Schedule Drip`** for stressed plots.
@@ -171,7 +172,7 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 
 ## Browser Storage (`localStorage` & `sessionStorage`)
 
-Client-side state and logs remain local to the browser (`honeypot_logs`, `hp_blocked_ips`, `hp_auto_block`, `hp_audio_alert`, `fp_fake_logs`, `fp_canary_tag`, `agri_page_telemetry`, `hp_denied`, `hp_blocked_until`, `hp_offline_geo`, `agri_registrations`, `agri_custom_users`, `agri_remember_user`, `agri_session`, `agri_ai_history`, `agri_crop_ledger`, `agri_lang`, and `agri_theme`). Clear site data in your browser or use the dashboard **CLEAR** controls to reset demo state.
+Client-side state and logs remain local to the browser (`honeypot_logs`, `hp_blocked_ips`, `hp_auto_block`, `hp_audio_alert`, `hp_mon_audio`, `fp_fake_logs`, `fp_canary_tag`, `agri_page_telemetry`, `hp_denied`, `hp_blocked_until`, `hp_offline_geo`, `agri_registrations`, `agri_custom_users`, `agri_remember_user`, `agri_session`, `agri_ai_history`, `agri_crop_ledger`, `agri_lang`, and `agri_theme`). Clear site data in your browser or use the dashboard **CLEAR** controls to reset demo state.
 
 ---
 

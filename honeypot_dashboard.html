@@ -80,8 +80,9 @@
   <!-- Two column: log table + side panels -->
   <div class="three-col">
 
-    <!-- Log table -->
-    <div class="panel">
+    <!-- Left stack: Log table + analytics cards -->
+    <div class="panel-stack">
+    <div class="panel log-panel-card">
       <div class="panel-head">
         <span>▶ LIVE CONNECTION LOG</span>
         <div class="panel-actions">
@@ -97,7 +98,7 @@
       </div>
       <div class="panel-body panel-body-compact">
         <div class="log-toolbar">
-          <input class="log-search" id="log-search" type="search" placeholder="Filter by IP, operator, or event..." oninput="setLogSearch(this.value)">
+          <input class="log-search" id="log-search" type="search" placeholder="Filter by IP, operator, or event... (press /)" oninput="setLogSearch(this.value)">
           <div class="log-filter-tabs" role="tablist" aria-label="Filter connection events">
             <button class="log-filter-btn active" type="button" onclick="setLogFilter('ALL', this)">ALL</button>
             <button class="log-filter-btn" type="button" onclick="setLogFilter('DENIED', this)">DENIED</button>
@@ -108,6 +109,15 @@
           <span class="log-filter-count" id="log-filter-count">0 / 0</span>
         </div>
         <div class="mitre-bar" id="mitre-bar"><span style="color:var(--text-dim)">MITRE ATT&amp;CK: AWAITING TELEMETRY</span></div>
+        <div class="selected-ip-bar" id="selected-ip-bar">
+          <span id="selected-ip-info">IP SELECTED</span>
+          <div class="selected-ip-bar-actions">
+            <button class="ctrl-btn" type="button" id="selected-ip-filter-btn" onclick="toggleSelectedIPFilter()">FILTER TABLE</button>
+            <button class="ctrl-btn" type="button" onclick="copySelectedIP()">COPY IP</button>
+            <button class="ctrl-btn danger" type="button" id="selected-ip-block-btn" onclick="toggleBlockIP(selectedIP)">BLOCK</button>
+            <button class="ctrl-btn" type="button" onclick="clearSelectedIP()">× CLEAR</button>
+          </div>
+        </div>
         <div class="log-scroll">
           <table class="log-table">
             <thead><tr>
@@ -124,8 +134,59 @@
             </tbody>
           </table>
         </div>
+        <div class="log-more-bar" id="log-more-bar">
+          <span id="log-more-label">Showing 50</span>
+          <button class="ctrl-btn" type="button" onclick="loadMoreLogs()">SHOW +50</button>
+          <button class="ctrl-btn" type="button" onclick="showAllLogs()">SHOW ALL</button>
+        </div>
       </div>
     </div>
+
+    <!-- Attack Activity Sparkline -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>ATTACK ACTIVITY TIMELINE</span>
+        <span class="map-node-pill" id="sparkline-peak">PEAK: 0</span>
+      </div>
+      <div class="panel-body">
+        <svg class="sparkline-wrap" id="attack-sparkline" viewBox="0 0 600 100" preserveAspectRatio="none" aria-label="Attack activity timeline"></svg>
+        <div class="sparkline-legend">
+          <div class="ip-map-legend">
+            <span class="legend-item"><span class="legend-dot denied"></span>DENIED / SQLi / BOT</span>
+            <span class="legend-item"><span class="legend-dot attempt"></span>ATTEMPT / TRAP</span>
+            <span class="legend-item"><span class="legend-dot visit"></span>VISIT</span>
+          </div>
+          <span id="sparkline-window">LAST 12 BUCKETS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Targeted Credentials & Payloads -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>TOP TARGETED CREDENTIALS &amp; PAYLOADS</span>
+        <span class="map-node-pill" id="top-creds-count">0 UNIQUE</span>
+      </div>
+      <div class="panel-body">
+        <div class="mini-rank-list" id="top-creds-list">
+          <div class="empty" style="padding:1rem">AWAITING PROBES</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Latest Decoy Harvest Preview -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>LATEST DECOY HARVEST</span>
+        <button class="ctrl-btn" type="button" onclick="openTrap()" style="padding:0.22rem 0.6rem;font-size:0.52rem">OPEN MONITOR ↗</button>
+      </div>
+      <div class="panel-body">
+        <div class="mini-rank-list" id="decoy-preview-list">
+          <div class="empty" style="padding:1rem">NO DECOY HARVEST YET</div>
+        </div>
+      </div>
+    </div>
+    </div><!-- /left panel-stack -->
 
     <!-- Right panels -->
     <div class="panel-stack">
@@ -218,8 +279,11 @@
             <div class="fw-tabs">
               <button class="ctrl-btn" type="button" onclick="copyFirewallRules()" style="padding:0.22rem 0.55rem;font-size:0.52rem">COPY</button>
               <button class="ctrl-btn" type="button" onclick="downloadFirewallScript()" style="padding:0.22rem 0.55rem;font-size:0.52rem">EXPORT .SH</button>
+              <button class="ctrl-btn" type="button" onclick="downloadBlockedJson()" style="padding:0.22rem 0.55rem;font-size:0.52rem">EXPORT JSON</button>
+              <button class="ctrl-btn danger" type="button" onclick="clearBlockedIPs()" style="padding:0.22rem 0.55rem;font-size:0.52rem">UNBLOCK ALL</button>
             </div>
           </div>
+          <div id="fw-hit-summary" style="font-family:'Share Tech Mono',monospace;font-size:0.52rem;color:var(--text-dim);margin-bottom:0.4rem"></div>
           <pre class="fw-rules-pre" id="fw-rules-code"></pre>
         </div>
       </div>
@@ -283,6 +347,8 @@
   let ipCounts = {};
   let ipStats = {};
   let selectedIP = null;
+  let filterBySelectedIP = false;
+  let logVisibleLimit = 50;
   let rowCounter = 0;
   let logFilterType = 'ALL';
   let logSearchQuery = '';
@@ -409,11 +475,61 @@
     if (countEl) {
       countEl.textContent = blockedIPs.size > 0 ? `[${blockedIPs.size} BLOCKED]` : '';
     }
+    const sumEl = document.getElementById('fw-hit-summary');
+    if (sumEl) {
+      if (blockedIPs.size === 0) {
+        sumEl.textContent = '0 blocked IPs.';
+      } else {
+        const items = [...blockedIPs].map(ip => `${ip} (${ipCounts[ip] || 0} hits)`);
+        sumEl.textContent = `Hits per blocked IP: ${items.join(' · ')}`;
+      }
+    }
     const codeEl = document.getElementById('fw-rules-code');
     if (codeEl) codeEl.textContent = buildFirewallText();
     document.querySelectorAll('[data-fw-fmt]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.fwFmt === firewallFormat);
     });
+  }
+
+  function clearBlockedIPs() {
+    if (blockedIPs.size === 0) {
+      showDashToast('BLOCKLIST IS ALREADY EMPTY', 'amber');
+      return;
+    }
+    const n = blockedIPs.size;
+    blockedIPs.clear();
+    saveBlockedIPs();
+    updateIPList();
+    updateMap();
+    renderSelectedIPBar();
+    renderFirewallDrawer();
+    showDashToast(`UNBLOCKED ALL (${n} IPs)`, 'green');
+  }
+
+  function downloadBlockedJson() {
+    if (blockedIPs.size === 0) {
+      showDashToast('NO BLOCKED IPs TO EXPORT', 'amber');
+      return;
+    }
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      node: HOME_NODE.label,
+      count: blockedIPs.size,
+      blocked: [...blockedIPs].map(ip => ({
+        ip,
+        hits: ipCounts[ip] || 0,
+        deniedCount: ipStats[ip]?.deniedCount || 0,
+        geo: ipStats[ip]?.geo || null,
+        lastEvent: ipStats[ip]?.lastEvent || null
+      }))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `agricloud-blocklist-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showDashToast(`EXPORTED JSON BLOCKLIST (${blockedIPs.size} IPs)`, 'green');
   }
 
   function toggleFirewallBox() {
@@ -440,6 +556,7 @@
     saveBlockedIPs();
     updateIPList();
     updateMap();
+    renderSelectedIPBar();
     renderFirewallDrawer();
   }
 
@@ -821,10 +938,58 @@
     document.getElementById('ip-map-tooltip').classList.remove('visible');
   }
 
+  function renderSelectedIPBar() {
+    const bar = document.getElementById('selected-ip-bar');
+    if (!bar) return;
+    if (!selectedIP) {
+      bar.classList.remove('open');
+      return;
+    }
+    bar.classList.add('open');
+    const stat = ipStats[selectedIP];
+    const loc = stat?.geo ? `${stat.geo.city}, ${stat.geo.country}` : 'UNKNOWN';
+    const infoEl = document.getElementById('selected-ip-info');
+    if (infoEl) infoEl.textContent = `SELECTED: ${selectedIP} · ${loc} · ${stat?.count || 0} HITS`;
+    const filterBtn = document.getElementById('selected-ip-filter-btn');
+    if (filterBtn) {
+      filterBtn.classList.toggle('active-guard', filterBySelectedIP);
+      filterBtn.textContent = filterBySelectedIP ? 'SHOWING IP ONLY' : 'FILTER TABLE';
+    }
+    const blockBtn = document.getElementById('selected-ip-block-btn');
+    if (blockBtn) {
+      const blocked = blockedIPs.has(selectedIP);
+      blockBtn.textContent = blocked ? 'UNBLOCK' : 'BLOCK';
+      blockBtn.classList.toggle('danger', !blocked);
+    }
+  }
+
+  function toggleSelectedIPFilter() {
+    if (!selectedIP) return;
+    filterBySelectedIP = !filterBySelectedIP;
+    logVisibleLimit = 50;
+    renderSelectedIPBar();
+    renderTable();
+  }
+
+  function copySelectedIP() {
+    if (!selectedIP) return;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(selectedIP).then(() => {
+        showDashToast(`COPIED ${selectedIP}`, 'green');
+      }).catch(() => {
+        showDashToast(`IP: ${selectedIP}`, 'amber');
+      });
+    } else {
+      showDashToast(`IP: ${selectedIP}`, 'amber');
+    }
+  }
+
   function clearSelectedIP() {
     selectedIP = null;
+    filterBySelectedIP = false;
     selectedCountryFilter = null;
     hideMapTooltip();
+    renderSelectedIPBar();
     updateMap();
     updateIPList();
     renderTable();
@@ -834,8 +999,10 @@
     selectedCountryFilter = selectedCountryFilter === cc ? null : cc;
     if (selectedCountryFilter && selectedIP && ipStats[selectedIP]?.geo?.country !== selectedCountryFilter) {
       selectedIP = null;
+      filterBySelectedIP = false;
       hideMapTooltip();
     }
+    renderSelectedIPBar();
     updateMap();
     updateIPList();
     renderTable();
@@ -843,7 +1010,13 @@
 
   function selectIP(ip) {
     if (mapDidPan) return;
-    selectedIP = selectedIP === ip ? null : ip;
+    if (selectedIP === ip) {
+      selectedIP = null;
+      filterBySelectedIP = false;
+    } else {
+      selectedIP = ip;
+    }
+    renderSelectedIPBar();
     updateMap();
     updateIPList();
     renderTable();
@@ -967,7 +1140,7 @@
     const now = new Date();
     const ts = customTs || now.toLocaleString('en-GB', { hour12: true }).replace(/\b(am|pm)\b/i, m => m.toUpperCase());
     const sourceIP = ip || getSimIP();
-    const entry = { id: rowCounter, ts, event, user: user || '—', ip: sourceIP };
+    const entry = { id: rowCounter, ts, timeMs: now.getTime(), event, user: user || '—', ip: sourceIP };
     logs.unshift(entry);
 
     ipCounts[sourceIP] = (ipCounts[sourceIP] || 0) + 1;
@@ -991,6 +1164,9 @@
     updateGauge();
     updateIPList();
     updateMap();
+    renderSparkline();
+    renderTargetedCreds();
+    renderSelectedIPBar();
     if (event === 'BOT_TRAP_HIT') updateBotSignals();
   }
 
@@ -1037,6 +1213,7 @@
 
   function setLogFilter(type, btn) {
     logFilterType = type;
+    logVisibleLimit = 50;
     document.querySelectorAll('.log-filter-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
     renderTable();
@@ -1044,7 +1221,124 @@
 
   function setLogSearch(val) {
     logSearchQuery = String(val || '').trim().toLowerCase();
+    logVisibleLimit = 50;
     renderTable();
+  }
+
+  function loadMoreLogs() {
+    logVisibleLimit += 50;
+    renderTable();
+  }
+
+  function showAllLogs() {
+    logVisibleLimit = Math.max(logs.length, 50);
+    renderTable();
+  }
+
+  function renderSparkline() {
+    const svg = document.getElementById('attack-sparkline');
+    const peakEl = document.getElementById('sparkline-peak');
+    const winEl = document.getElementById('sparkline-window');
+    if (!svg) return;
+    const BUCKETS = 12;
+    const w = 600, h = 100, padX = 16, padY = 12;
+    const data = Array.from({ length: BUCKETS }, () => ({ crit: 0, warn: 0, info: 0 }));
+    if (logs.length > 0) {
+      // Group sequentially into 12 buckets (oldest -> newest) so bursts show even when imported at once
+      const ordered = logs.slice().reverse();
+      ordered.forEach((ev, idx) => {
+        const b = ordered.length <= BUCKETS
+          ? Math.min(BUCKETS - 1, Math.floor((idx / Math.max(ordered.length, 1)) * BUCKETS))
+          : Math.min(BUCKETS - 1, Math.floor((idx / ordered.length) * BUCKETS));
+        if (['ACCESS_DENIED', 'SQL_INJECTION_DETECTED', 'HONEYPOT_REDIRECT', 'BOT_TRAP_HIT'].includes(ev.event)) data[b].crit++;
+        else if (['LOGIN_ATTEMPT', 'HONEYPOT_HIT'].includes(ev.event)) data[b].warn++;
+        else data[b].info++;
+      });
+    }
+    const totals = data.map(d => d.crit + d.warn + d.info);
+    const maxVal = Math.max(...totals, 1);
+    if (peakEl) peakEl.textContent = `PEAK: ${Math.max(...totals, 0)}`;
+    if (winEl) winEl.textContent = logs.length ? `${logs.length} EVENTS · ${BUCKETS} BUCKETS` : `LAST ${BUCKETS} BUCKETS`;
+    const slotW = (w - padX * 2) / BUCKETS;
+    const barW = Math.max(12, slotW - 10);
+    let inner = `<line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="rgba(0,255,106,0.2)" stroke-width="1"/>`;
+    data.forEach((d, idx) => {
+      const x = padX + idx * slotW + (slotW - barW) / 2;
+      let yCur = h - padY;
+      const scale = (h - padY * 2) / maxVal;
+      const parts = [
+        { val: d.info, fill: '#00cfff' },
+        { val: d.warn, fill: '#ffaa00' },
+        { val: d.crit, fill: '#ff3355' }
+      ];
+      parts.forEach(p => {
+        if (!p.val) return;
+        const bh = Math.max(3, p.val * scale);
+        yCur -= bh;
+        inner += `<rect x="${x.toFixed(1)}" y="${yCur.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="${p.fill}" opacity="0.88"><title>Bucket ${idx + 1}: ${totals[idx]} events (Crit ${d.crit}, Warn ${d.warn}, Visit ${d.info})</title></rect>`;
+      });
+      if (totals[idx] === 0) {
+        inner += `<rect x="${x.toFixed(1)}" y="${(h - padY - 2).toFixed(1)}" width="${barW.toFixed(1)}" height="2" fill="rgba(0,255,106,0.12)"/>`;
+      }
+    });
+    svg.innerHTML = inner;
+  }
+
+  function renderTargetedCreds() {
+    const listEl = document.getElementById('top-creds-list');
+    const countEl = document.getElementById('top-creds-count');
+    if (!listEl) return;
+    const counts = {};
+    const isCrit = {};
+    logs.forEach(entry => {
+      const u = String(entry.user || '').trim();
+      if (!u || u === '—') return;
+      counts[u] = (counts[u] || 0) + 1;
+      if (['SQL_INJECTION_DETECTED', 'BOT_TRAP_HIT', 'HONEYPOT_REDIRECT'].includes(entry.event)) isCrit[u] = true;
+    });
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    if (countEl) countEl.textContent = `${sorted.length} UNIQUE`;
+    if (!sorted.length) {
+      listEl.innerHTML = '<div class="empty" style="padding:1rem">AWAITING PROBES</div>';
+      return;
+    }
+    const max = sorted[0][1] || 1;
+    listEl.innerHTML = sorted.slice(0, 6).map(([cred, n]) => {
+      const pct = Math.max(8, Math.round((n / max) * 100));
+      return `<div class="mini-rank-row">
+        <span class="mini-rank-label" title="${escapeHtml(cred)}">${escapeHtml(cred)}</span>
+        <span class="mini-rank-bar-wrap">
+          <span class="mini-rank-bar${isCrit[cred] ? ' crit' : ''}"><i style="width:${pct}%"></i></span>
+          <span class="mini-rank-count">${n}</span>
+        </span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderDecoyPreview() {
+    const wrap = document.getElementById('decoy-preview-list');
+    if (!wrap) return;
+    let decoy = [];
+    try { decoy = JSON.parse(localStorage.getItem('fp_fake_logs') || '[]'); } catch (e) {}
+    if (!Array.isArray(decoy) || !decoy.length) {
+      wrap.innerHTML = '<div class="empty" style="padding:1rem">NO DECOY HARVEST YET</div>';
+      return;
+    }
+    const highSignal = decoy.filter(d =>
+      ['copy', 'terminal', 'print'].includes(d.type) ||
+      /\b(revealed|dumped|downloaded|exported)\b/i.test(d.activity || '')
+    );
+    const items = (highSignal.length ? highSignal : decoy).slice(0, 3);
+    wrap.innerHTML = items.map(it => {
+      const isCmd = it.type === 'terminal';
+      const isRev = it.type === 'click' && /\brevealed\b/i.test(it.activity || '');
+      const cls = isCmd ? ' cmd' : (isRev ? ' reveal' : '');
+      const ts = it.ts ? String(it.ts).split(',')[1]?.trim() || it.ts : '';
+      return `<div class="decoy-preview-row${cls}">
+        <div><strong style="color:#e8fff0">${escapeHtml(it.section || it.type || 'TRAP')}</strong>: ${escapeHtml(String(it.activity || '').slice(0, 110))}</div>
+        <span class="decoy-preview-meta">${escapeHtml(ts)}</span>
+      </div>`;
+    }).join('');
   }
 
   function classifyMitre(event) {
@@ -1087,6 +1381,7 @@
   }
 
   function matchesLogFilter(entry) {
+    if (filterBySelectedIP && selectedIP && entry.ip !== selectedIP) return false;
     if (logFilterType === 'DENIED' && !['ACCESS_DENIED', 'HONEYPOT_REDIRECT', 'BOT_TRAP_HIT'].includes(entry.event)) return false;
     if (logFilterType === 'SQLi' && entry.event !== 'SQL_INJECTION_DETECTED') return false;
     if (logFilterType === 'ATTEMPT' && !['LOGIN_ATTEMPT', 'HONEYPOT_HIT'].includes(entry.event)) return false;
@@ -1102,19 +1397,24 @@
   function renderTable() {
     const tbody = document.getElementById('log-body');
     const countEl = document.getElementById('log-filter-count');
+    const moreBar = document.getElementById('log-more-bar');
+    const moreLbl = document.getElementById('log-more-label');
     const filtered = logs.filter(matchesLogFilter);
     if (countEl) countEl.textContent = `${filtered.length} / ${logs.length}`;
     renderMitreSummary(logs);
 
     if (logs.length === 0) {
+      if (moreBar) moreBar.classList.remove('open');
       tbody.innerHTML = '<tr><td colspan="7" class="empty">NO CONNECTIONS YET — OPEN THE TRAP PAGE TO BEGIN</td></tr>';
       return;
     }
     if (filtered.length === 0) {
+      if (moreBar) moreBar.classList.remove('open');
       tbody.innerHTML = '<tr><td colspan="7" class="empty">NO EVENTS MATCH CURRENT FILTER</td></tr>';
       return;
     }
-    tbody.innerHTML = filtered.slice(0, 50).map((e, i) => {
+    const shown = filtered.slice(0, logVisibleLimit);
+    tbody.innerHTML = shown.map((e, i) => {
       const meta = getEventMeta(e.event);
       const mitre = classifyMitre(e.event);
       const isSelectedIp = selectedIP && e.ip === selectedIP;
@@ -1129,6 +1429,16 @@
         <td style="color:${meta.color}">${meta.status}</td>
       </tr>`;
     }).join('');
+
+    if (moreBar && moreLbl) {
+      const remaining = filtered.length - shown.length;
+      if (remaining > 0) {
+        moreBar.classList.add('open');
+        moreLbl.textContent = `Showing ${shown.length} of ${filtered.length} (${remaining} more)`;
+      } else {
+        moreBar.classList.remove('open');
+      }
+    }
 
     tbody.querySelectorAll('.log-row-ip').forEach(el => {
       el.addEventListener('click', () => selectIP(el.dataset.ip));
@@ -1206,7 +1516,7 @@
     const { hasFilter, activeLogs } = getExportLogs();
     const visits = activeLogs.filter(l => l.event === 'PAGE_VISIT').length;
     const attempts = activeLogs.filter(l => l.event === 'LOGIN_ATTEMPT' || l.event === 'HONEYPOT_HIT').length;
-    const denied = activeLogs.filter(l => l.event === 'ACCESS_DENIED' || l.event === 'SQL_INJECTION_DETECTED' || l.event === 'HONEYPOT_REDIRECT').length;
+    const denied = activeLogs.filter(l => ['ACCESS_DENIED', 'SQL_INJECTION_DETECTED', 'HONEYPOT_REDIRECT', 'BOT_TRAP_HIT'].includes(l.event)).length;
     const uniqueIps = new Set(activeLogs.map(l => l.ip).filter(Boolean)).size;
 
     return {
@@ -1225,14 +1535,16 @@
         { label: 'Access Denied', value: denied },
         { label: 'Unique IPs', value: uniqueIps }
       ],
-      columns: ['#', 'Timestamp', 'Event', 'Operator ID', 'Source IP', 'Location', 'Status'],
+      columns: ['#', 'Timestamp', 'Event', 'MITRE', 'Operator ID', 'Source IP', 'Location', 'Status'],
       rows: activeLogs.map(entry => {
         const meta = getEventMeta(entry.event);
+        const mitre = classifyMitre(entry.event);
         const geo = entry.ip && ipStats[entry.ip]?.geo ? `${ipStats[entry.ip].geo.city}, ${ipStats[entry.ip].geo.country}` : '—';
         return [
           String(entry.id).padStart(3, '0'),
           entry.ts,
           entry.event,
+          `${mitre.id} ${mitre.name}`,
           entry.user,
           entry.ip || '—',
           geo,
@@ -1257,7 +1569,7 @@
   function updateStats() {
     const visits = logs.filter(l => l.event === 'PAGE_VISIT').length;
     const attempts = logs.filter(l => l.event === 'LOGIN_ATTEMPT' || l.event === 'HONEYPOT_HIT').length;
-    const denied = logs.filter(l => l.event === 'ACCESS_DENIED' || l.event === 'SQL_INJECTION_DETECTED' || l.event === 'HONEYPOT_REDIRECT').length;
+    const denied = logs.filter(l => ['ACCESS_DENIED', 'SQL_INJECTION_DETECTED', 'HONEYPOT_REDIRECT', 'BOT_TRAP_HIT'].includes(l.event)).length;
     const ips = Object.keys(ipCounts).length;
     document.getElementById('s-visits').textContent = visits;
     document.getElementById('s-attempts').textContent = attempts;
@@ -1268,7 +1580,7 @@
   // ── UPDATE GAUGE ─────────────────────────────────────────
   function updateGauge() {
     const attempts = logs.filter(l =>
-      l.event === 'LOGIN_ATTEMPT' || l.event === 'HONEYPOT_HIT' || l.event === 'SQL_INJECTION_DETECTED'
+      ['LOGIN_ATTEMPT', 'HONEYPOT_HIT', 'SQL_INJECTION_DETECTED', 'BOT_TRAP_HIT', 'HONEYPOT_REDIRECT'].includes(l.event)
     ).length;
     document.getElementById('gauge-val').textContent = attempts;
 
@@ -1342,7 +1654,7 @@
       const unseen = [];
       for (const e of saved) {
         const key = makeLocalKey(e);
-        if (seenLocalKeys.has(key)) break;
+        if (seenLocalKeys.has(key)) continue;
         unseen.push({ e, key });
       }
       unseen.reverse().forEach(({ e, key }) => {
@@ -1350,6 +1662,8 @@
         simIPIdx++;
         addEntry(e.event, e.user, e.ip);
       });
+      updateTrapSummary();
+      renderDecoyPreview();
     } catch(err) {}
   }
 
@@ -1527,12 +1841,13 @@
 
   // ── CLEAR LOGS ────────────────────────────────────────────
   function clearLogs() {
-    logs = []; ipCounts = {}; ipStats = {}; selectedIP = null; selectedCountryFilter = null; rowCounter = 0; simIPIdx = 0;
+    logs = []; ipCounts = {}; ipStats = {}; selectedIP = null; filterBySelectedIP = false; selectedCountryFilter = null; logVisibleLimit = 50; rowCounter = 0; simIPIdx = 0;
     seenLocalKeys.clear();
     seenServerIds.clear();
     localStorage.removeItem('honeypot_logs');
     fetch('http://127.0.0.1:8889/api/clear', { method: 'POST' }).catch(() => {});
     renderTable(); updateStats(); updateGauge(); updateIPList(); updateMap();
+    renderSparkline(); renderTargetedCreds(); renderSelectedIPBar(); updateBotSignals(); updateTrapSummary(); renderDecoyPreview();
     showDashToast('ALL HONEYPOT LOGS CLEARED', 'red');
   }
 
@@ -1556,16 +1871,37 @@
 
   window.addEventListener('storage', ev => {
     if (ev.key === 'honeypot_logs') pollLogs();
-    if (ev.key === 'fp_fake_logs') updateTrapSummary();
+    if (ev.key === 'fp_fake_logs') { updateTrapSummary(); renderDecoyPreview(); }
     if (ev.key === 'agri_page_telemetry') updateBotSignals();
     if (ev.key === BLOCKED_IPS_KEY) {
       blockedIPs = loadBlockedIPs();
       updateIPList();
       updateMap();
+      renderSelectedIPBar();
     }
     if (ev.key === 'hp_offline_geo') {
       offlineGeoMode = localStorage.getItem('hp_offline_geo') === '1';
       updateGeoModeBtn();
+    }
+  });
+
+  document.addEventListener('keydown', ev => {
+    const tag = (ev.target && ev.target.tagName) || '';
+    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+    if (ev.key === '/' && !typing) {
+      ev.preventDefault();
+      document.getElementById('log-search')?.focus();
+    } else if (ev.key === 'Escape') {
+      clearSelectedIP();
+      if (logSearchQuery) {
+        const s = document.getElementById('log-search');
+        if (s) s.value = '';
+        setLogSearch('');
+      }
+      if (logFilterType !== 'ALL') {
+        const firstBtn = document.querySelector('.log-filter-btn');
+        setLogFilter('ALL', firstBtn);
+      }
     }
   });
 
@@ -1576,10 +1912,13 @@
   renderFirewallDrawer();
   initMap();
   updateMap();
+  renderSparkline();
+  renderTargetedCreds();
   pollLogs(); // Check existing logs immediately
   pollServerLogs(); // Check honeypot.py TCP probe logs immediately
   pollCanaryStats();
   updateTrapSummary();
+  renderDecoyPreview();
   updateBotSignals();
 </script>
 </body>

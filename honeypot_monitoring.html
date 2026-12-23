@@ -30,9 +30,14 @@
     <button class="ctrl-btn" onclick="printPdfReportView()">PRINT PDF</button>
     <button class="ctrl-btn" onclick="downloadPdfReportView()">DOWNLOAD PDF</button>
     <button class="ctrl-btn" onclick="simulateTrapEvent()">SIM TRAP</button>
+    <button class="ctrl-btn" id="mon-audio-btn" type="button" onclick="toggleMonAudio()" title="Toggle Web Audio alerts for COPY, REVEAL, EXFIL & COMMAND">ALERT: OFF</button>
     <button class="ctrl-btn danger" onclick="clearAll()">CLEAR</button>
     <a href="fake-page.html" target="_blank" class="ctrl-btn">OPEN TRAP ↗</a>
   </div>
+</div>
+
+<div class="origin-warn" id="origin-warn-banner">
+  ⚠ Opened via <strong>file://</strong> — browser storage may not sync live across tabs. For reliable real-time tracking, run <strong>python honeypot.py</strong> and open both <strong>fake-page.html</strong> and <strong>honeypot_monitoring.html</strong> on <strong>http://127.0.0.1:8889/</strong>.
 </div>
 
 <section class="hero-panel">
@@ -102,6 +107,8 @@
     <div class="sb-counts">
       <div class="sc-mini"><span class="sc-n g" id="c-total">0</span>  <span class="sc-l">Events</span></div>
       <div class="sc-mini"><span class="sc-n r" id="c-copies">0</span> <span class="sc-l">Copies</span></div>
+      <div class="sc-mini"><span class="sc-n a" id="c-reveals">0</span><span class="sc-l">Reveals</span></div>
+      <div class="sc-mini"><span class="sc-n b" id="c-cmds">0</span>   <span class="sc-l">Commands</span></div>
       <div class="sc-mini"><span class="sc-n a" id="c-clicks">0</span> <span class="sc-l">Clicks</span></div>
       <div class="sc-mini"><span class="sc-n b" id="c-secs">0</span>   <span class="sc-l">Sections</span></div>
     </div>
@@ -112,7 +119,7 @@
         <span class="risk-tag" id="risk-tag" style="background:var(--gdim);color:var(--green)">LOW</span>
       </div>
       <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
-      <div id="risk-breakdown" style="font-family:'Share Tech Mono',monospace;font-size:.54rem;color:var(--text-dim);margin-top:.4rem;line-height:1.45;">Copies: 0 · Cmds: 0 · Clicks: 0 · Sections: 0</div>
+      <div id="risk-breakdown" style="font-family:'Share Tech Mono',monospace;font-size:.54rem;color:var(--text-dim);margin-top:.4rem;line-height:1.45;">Copies: 0 · Reveals: 0 · Cmds: 0 · Clicks: 0 · Sections: 0</div>
     </div>
 
     <div class="sb-head" style="margin-top:.25rem">Sections Visited (Click Filter)</div>
@@ -152,12 +159,13 @@
         </div>
       </div>
       <div class="feed-toolbar">
-        <input class="feed-search" id="feed-search" type="search" placeholder="Search activity, copied text, section, or browser..." oninput="setFeedSearch(this.value)">
+        <input class="feed-search" id="feed-search" type="search" placeholder="Search activity, copied text, section, or browser... (press /)" oninput="setFeedSearch(this.value)">
         <div class="feed-filter-tabs" role="tablist" aria-label="Filter monitoring events">
           <button class="feed-filter-btn active" type="button" onclick="setFeedTypeFilter('ALL', this)">ALL</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('RISK', this)">HIGH RISK</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('terminal', this)">COMMANDS</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('copy', this)">COPIES</button>
+          <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('reveal', this)">REVEALS</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('section', this)">SECTIONS</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('click', this)">CLICKS</button>
           <button class="feed-filter-btn" type="button" onclick="setFeedTypeFilter('scroll', this)">SCROLL</button>
@@ -179,6 +187,11 @@
           text selection and copy appears here live.<br><br>
           <a href="fake-page.html" target="_blank">OPEN TRAP PAGE ↗</a>
         </div>
+      </div>
+      <div class="feed-more-bar" id="feed-more-bar">
+        <span id="feed-more-label">Showing 150</span>
+        <button class="ctrl-btn" type="button" onclick="loadMoreFeed()">SHOW +150</button>
+        <button class="ctrl-btn" type="button" onclick="showAllFeed()">SHOW ALL</button>
       </div>
     </div>
   </div>
@@ -269,23 +282,74 @@
 'use strict';
 const FAKE_KEY = 'fp_fake_logs';
 const LS_EMAIL = 'hp_email_settings';
+const MON_AUDIO_KEY = 'hp_mon_audio';
 let emailCfg = {
   pubkey: '', service: '', template: '', to: '',
   triggers: { copy: true, section: true, click: false, exit: true, visit: false },
   enabled: false
 };
-let lastCount=0, riskScore=0, totalEvents=0, totalClicks=0, totalCopies=0, totalSecs=0;
+let lastCount=0, riskScore=0, totalEvents=0, totalClicks=0, totalCopies=0, totalReveals=0, totalCmds=0, totalSecs=0;
 let sectionsHit=new Set(), firstTs=null, feedInited=false, timerRunning=false;
-let feedEntries = [], feedPaused = false, feedFilterType = 'ALL', feedSearchQuery = '', activeSectionFilter = null;
+let feedEntries = [], feedPaused = false, feedFilterType = 'ALL', feedSearchQuery = '', activeSectionFilter = null, activeSessionFilter = null;
+let feedVisibleLimit = 150;
+const expandedEntryKeys = new Set();
+let monAudioEnabled = localStorage.getItem(MON_AUDIO_KEY) === '1';
+
+function updateMonAudioBtn() {
+  const btn = document.getElementById('mon-audio-btn');
+  if (!btn) return;
+  btn.textContent = monAudioEnabled ? 'ALERT: ON' : 'ALERT: OFF';
+  btn.classList.toggle('active-guard', monAudioEnabled);
+}
+
+function toggleMonAudio() {
+  monAudioEnabled = !monAudioEnabled;
+  try { localStorage.setItem(MON_AUDIO_KEY, monAudioEnabled ? '1' : '0'); } catch (e) {}
+  updateMonAudioBtn();
+  if (monAudioEnabled) {
+    playMonTone(640, 0.12);
+    showToast('g', '🔊 AUDIO ALERTS ON', 'Beep on COPY, REVEAL, EXFIL & COMMAND', 2800);
+  } else {
+    showToast('a', '🔇 AUDIO ALERTS OFF', 'Live audio chimes muted', 2500);
+  }
+}
+
+function playMonTone(freq = 760, dur = 0.14) {
+  if (!monAudioEnabled) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.07, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+    setTimeout(() => ctx.close().catch(() => {}), Math.round(dur * 1000) + 120);
+  } catch (e) {}
+}
 
 // Clock
 setInterval(()=>{ document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN',{hour12:true}).replace(/\b(am|pm)\b/i, m => m.toUpperCase()); },1000);
 
 // Risk engine
 const RISK = {
-  visit: 0, scroll: 1, section: 8, click: 3, select: 4, copy: 20, terminal: 15,
+  visit: 0, scroll: 1, section: 8, click: 3, reveal: 12, exfil: 18, select: 4, copy: 20, terminal: 15,
   time: 10, exit: 0, shortcut: 12, print: 18, rightclick: 6, focus: 1, blur: 0
 };
+
+function getEffectiveType(e) {
+  const type = (e && e.type) || 'visit';
+  const act = String((e && e.activity) || '');
+  if (type === 'click' && /\brevealed\b/i.test(act)) return 'reveal';
+  if (type === 'copy' && /\b(downloaded|dumped|exported)\b/i.test(act)) return 'exfil';
+  return type;
+}
 
 function toggleMobSidebar() {
   const sb = document.getElementById('mon-sidebar');
@@ -337,17 +401,17 @@ function findSection(text){
 
 // Badge + icon maps
 const BADGE_CLS  = {
-  visit:'badge-visit', click:'badge-click', section:'badge-section', copy:'badge-copy', terminal:'badge-terminal',
+  visit:'badge-visit', click:'badge-click', reveal:'badge-reveal', exfil:'badge-exfil', section:'badge-section', copy:'badge-copy', terminal:'badge-terminal',
   select:'badge-select', scroll:'badge-scroll', time:'badge-time', exit:'badge-exit',
   shortcut:'badge-shortcut', print:'badge-print', rightclick:'badge-rightclick', focus:'badge-focus', blur:'badge-blur'
 };
 const TYPE_LABEL = {
-  visit:'VISIT', click:'CLICK', section:'SECTION', copy:'COPY', terminal:'COMMAND', select:'SELECT',
+  visit:'VISIT', click:'CLICK', reveal:'REVEAL', exfil:'EXFIL', section:'SECTION', copy:'COPY', terminal:'COMMAND', select:'SELECT',
   scroll:'SCROLL', time:'TIME', exit:'EXIT', shortcut:'SHORTCUT', print:'PRINT',
   rightclick:'R-CLICK', focus:'FOCUS', blur:'TAB AWAY'
 };
 const ICONS      = {
-  visit:'🌐', click:'🖱️', section:'👁️', copy:'📋', terminal:'💻', select:'✂️', scroll:'📜',
+  visit:'🌐', click:'🖱️', reveal:'🔓', exfil:'📥', section:'👁️', copy:'📋', terminal:'💻', select:'✂️', scroll:'📜',
   time:'⏱️', exit:'🚪', shortcut:'⌨️', print:'🖨️', rightclick:'🖱️', focus:'🔍', blur:'👁️'
 };
 
@@ -358,7 +422,9 @@ function escapeMonHtml(v) {
 }
 
 function buildItem(e){
-  const type=e.type||'visit';
+  const type=getEffectiveType(e);
+  const key = makeTrapKey(e);
+  const isExpanded = expandedEntryKeys.has(key);
   const act =e.activity||'—';
   const ts  =e.ts ? String(e.ts).split(',')[1]?.trim()||e.ts : '';
 
@@ -372,32 +438,73 @@ function buildItem(e){
   const icon =ICONS[type]||'🌐';
   const meta =[e.user && e.user !== 'Direct Visitor (No Login)' ? e.user : null, e.browser, e.os, e.tz, e.screen].filter(Boolean).join(' · ');
 
+  const wrap = document.createDocumentFragment();
   const div=document.createElement('div');
-  div.className='fi '+type;
+  div.className='fi '+type+(isExpanded?' expanded':'');
+  div.title='Click to expand event metadata & payload';
   div.innerHTML=`
     <div class="fi-icon">${icon}</div>
     <div class="fi-ts">${escapeMonHtml(ts)}</div>
     <div>${badge}</div>
     <div class="fi-act">${html}</div>
     <div class="fi-meta">${escapeMonHtml(meta)}</div>`;
-  return div;
+  div.addEventListener('click', () => {
+    if (expandedEntryKeys.has(key)) expandedEntryKeys.delete(key);
+    else expandedEntryKeys.add(key);
+    renderFeed();
+  });
+  wrap.appendChild(div);
+
+  if (isExpanded) {
+    const det = document.createElement('div');
+    det.className = 'fi-detail';
+    const fields = [
+      ['Canary Tag', e.canaryTag || '—'],
+      ['Section', e.sectionName || e.section || '—'],
+      ['User / Context', e.user || '—'],
+      ['Trigger', e.trigger || '—'],
+      ['Time on Page', e.timeOnPage || '—'],
+      ['Scroll Y', e.scrollY || '—'],
+      ['Touch / DPR', `${e.touch || '—'} / ${e.dpr || '—'}`],
+      ['Language', e.lang || '—'],
+      ['Page', e.page || 'fake-page.html']
+    ];
+    let payloadHtml = '';
+    if (e.copied) payloadHtml += `<pre class="fi-detail-pre">COPIED / TARGET:\n${escapeMonHtml(e.copied)}</pre>`;
+    if (e.command) payloadHtml += `<pre class="fi-detail-pre">COMMAND:\n${escapeMonHtml(e.command)}</pre>`;
+    if (e.selected) payloadHtml += `<pre class="fi-detail-pre">SELECTED:\n${escapeMonHtml(e.selected)}</pre>`;
+    det.innerHTML = `<div class="fi-detail-grid">${fields.map(([k, v]) => `<div>${escapeMonHtml(k)}: <strong>${escapeMonHtml(v)}</strong></div>`).join('')}</div>${payloadHtml}`;
+    wrap.appendChild(det);
+  }
+  return wrap;
 }
 
 function matchesFeedFilter(e) {
-  const type = e.type || 'visit';
-  const act = String(e.activity || '');
-  const isSensitiveClick = type === 'click' && /\b(revealed|dumped|downloaded|exported)\b/i.test(act);
-  if (feedFilterType === 'RISK' && !['copy', 'terminal', 'shortcut', 'print', 'select', 'rightclick', 'exit'].includes(type) && !isSensitiveClick) return false;
-  if (!['ALL', 'RISK'].includes(feedFilterType) && type !== feedFilterType) return false;
+  const effType = getEffectiveType(e);
+  const rawType = e.type || 'visit';
+  if (activeSessionFilter) {
+    const sessKey = e.canaryTag || e.user || 'unknown';
+    if (sessKey !== activeSessionFilter) return false;
+  }
+  if (feedFilterType === 'RISK' && !['copy', 'exfil', 'reveal', 'terminal', 'shortcut', 'print', 'select', 'rightclick', 'exit'].includes(effType)) return false;
+  if (feedFilterType === 'copy' && !['copy', 'exfil'].includes(effType)) return false;
+  if (feedFilterType === 'reveal' && effType !== 'reveal') return false;
+  if (!['ALL', 'RISK', 'copy', 'reveal'].includes(feedFilterType) && rawType !== feedFilterType && effType !== feedFilterType) return false;
   if (activeSectionFilter) {
     const haySec = `${e.section || ''} ${e.activity || ''}`;
     if (!haySec.includes(activeSectionFilter)) return false;
   }
   if (feedSearchQuery) {
-    const hay = `${e.ts || ''} ${type} ${e.activity || ''} ${e.section || ''} ${e.browser || ''} ${e.os || ''} ${e.user || ''}`.toLowerCase();
+    const hay = `${e.ts || ''} ${rawType} ${effType} ${e.activity || ''} ${e.copied || ''} ${e.command || ''} ${e.canaryTag || ''} ${e.section || ''} ${e.browser || ''} ${e.os || ''} ${e.user || ''}`.toLowerCase();
     if (!hay.includes(feedSearchQuery)) return false;
   }
   return true;
+}
+
+function toggleSessionFilter(key) {
+  activeSessionFilter = activeSessionFilter === key ? null : key;
+  feedVisibleLimit = 150;
+  renderFeed();
 }
 
 function renderSessionStories() {
@@ -405,11 +512,12 @@ function renderSessionStories() {
   const countEl = document.getElementById('session-story-count');
   const brkEl = document.getElementById('risk-breakdown');
   if (brkEl) {
-    const copies = feedEntries.filter(e => e.type === 'copy' || e.type === 'print').length;
-    const cmds = feedEntries.filter(e => e.type === 'terminal').length;
-    const clicks = feedEntries.filter(e => e.type === 'click').length;
-    const secs = feedEntries.filter(e => e.type === 'section').length;
-    brkEl.textContent = `Copies: ${copies} · Cmds: ${cmds} · Clicks: ${clicks} · Sections: ${secs}`;
+    const copies = feedEntries.filter(e => ['copy', 'exfil', 'print'].includes(getEffectiveType(e))).length;
+    const reveals = feedEntries.filter(e => getEffectiveType(e) === 'reveal').length;
+    const cmds = feedEntries.filter(e => getEffectiveType(e) === 'terminal').length;
+    const clicks = feedEntries.filter(e => getEffectiveType(e) === 'click').length;
+    const secs = feedEntries.filter(e => getEffectiveType(e) === 'section').length;
+    brkEl.textContent = `Copies: ${copies} · Reveals: ${reveals} · Cmds: ${cmds} · Clicks: ${clicks} · Sections: ${secs}`;
   }
   if (!wrap) return;
   if (!feedEntries.length) {
@@ -423,17 +531,30 @@ function renderSessionStories() {
     if (!groups[key]) groups[key] = [];
     groups[key].push(ev);
   });
-  const list = Object.entries(groups).slice(0, 4);
-  if (countEl) countEl.textContent = `${Object.keys(groups).length} SESSIONS`;
-  wrap.innerHTML = list.map(([key, items]) => {
+  const scored = Object.entries(groups).map(([key, items]) => {
+    const risk = Math.min(100, items.reduce((sum, it) => sum + (RISK[getEffectiveType(it)] || 0), 0));
+    const copies = items.filter(it => ['copy', 'exfil', 'print'].includes(getEffectiveType(it))).length;
+    const reveals = items.filter(it => getEffectiveType(it) === 'reveal').length;
+    return { key, items, risk, copies, reveals };
+  }).sort((a, b) => (b.risk - a.risk) || (b.items.length - a.items.length));
+
+  if (countEl) countEl.textContent = `${scored.length} SESSIONS${activeSessionFilter ? ' · FILTERED' : ''}`;
+  wrap.innerHTML = scored.slice(0, 6).map(({ key, items, risk, copies, reveals }) => {
     const ordered = items.slice().reverse();
-    const chain = ordered.slice(-6).map(it => escapeMonHtml(it.type === 'terminal' ? `CMD:${String(it.command || '').slice(0, 14)}` : String(it.type || 'event').toUpperCase())).join(' → ');
-    const copies = items.filter(it => it.type === 'copy' || it.type === 'print').length;
-    return `<div style="padding:0.42rem 0.65rem;background:rgba(0,255,106,0.04);border:1px solid rgba(0,255,106,0.14);border-radius:4px;">
-      <strong style="color:var(--green)">${escapeMonHtml(key)}</strong> · ${items.length} events${copies ? ` · <span style="color:#ff6b85">${copies} copies</span>` : ''}<br>
-      <span style="color:var(--text-dim);font-size:0.55rem">${chain}</span>
-    </div>`;
+    const chain = ordered.slice(-6).map(it => {
+      const et = getEffectiveType(it);
+      return escapeMonHtml(et === 'terminal' ? `CMD:${String(it.command || '').slice(0, 14)}` : et.toUpperCase());
+    }).join(' → ');
+    const activeCls = activeSessionFilter === key ? ' active' : '';
+    const riskCls = risk >= 60 ? ' crit' : '';
+    return `<button type="button" class="story-card${activeCls}" data-session-key="${escapeMonHtml(key)}" title="Click to filter feed to this session">
+      <strong style="color:var(--green)">${escapeMonHtml(key)}</strong><span class="story-risk-pill${riskCls}">RISK ${risk}</span> · ${items.length} events${copies ? ` · <span style="color:#ff6b85">${copies} copies</span>` : ''}${reveals ? ` · <span style="color:#ffd166">${reveals} reveals</span>` : ''}<br>
+      <span style="color:var(--text-dim);font-size:0.54rem">${chain}</span>
+    </button>`;
   }).join('');
+  wrap.querySelectorAll('.story-card').forEach(btn => {
+    btn.addEventListener('click', () => toggleSessionFilter(btn.dataset.sessionKey));
+  });
 }
 
 function exportNdjson() {
@@ -469,9 +590,12 @@ function exportCef() {
 function renderFeed() {
   const feed = document.getElementById('feed');
   const visEl = document.getElementById('feed-visible-count');
+  const moreBar = document.getElementById('feed-more-bar');
+  const moreLbl = document.getElementById('feed-more-label');
   if (!feed) return;
   if (feedEntries.length === 0) {
     if (visEl) visEl.textContent = '0 / 0 SHOWN';
+    if (moreBar) moreBar.classList.remove('open');
     renderSessionStories();
     feed.innerHTML = `<div class="empty"><span class="big">👁️</span>Open <strong style="color:var(--green)">fake-page.html</strong> in a new tab —<br>every sidebar click, scroll, section view,<br>text selection and copy appears here live.<br><br><a href="fake-page.html" target="_blank">OPEN TRAP PAGE ↗</a></div>`;
     return;
@@ -481,16 +605,38 @@ function renderFeed() {
   renderSessionStories();
   feed.innerHTML = '';
   if (filtered.length === 0) {
+    if (moreBar) moreBar.classList.remove('open');
     feed.innerHTML = `<div class="empty"><span class="big">🔎</span>No events match the active filter.<br><br><a href="#" onclick="resetFeedFilters();return false">RESET FILTERS</a></div>`;
     return;
   }
+  const shown = filtered.slice(0, feedVisibleLimit);
   const frag = document.createDocumentFragment();
-  filtered.slice(0, 150).forEach(entry => frag.appendChild(buildItem(entry)));
+  shown.forEach(entry => frag.appendChild(buildItem(entry)));
   feed.appendChild(frag);
+  if (moreBar && moreLbl) {
+    const rem = filtered.length - shown.length;
+    if (rem > 0) {
+      moreBar.classList.add('open');
+      moreLbl.textContent = `Showing ${shown.length} of ${filtered.length} (${rem} more)`;
+    } else {
+      moreBar.classList.remove('open');
+    }
+  }
+}
+
+function loadMoreFeed() {
+  feedVisibleLimit += 150;
+  renderFeed();
+}
+
+function showAllFeed() {
+  feedVisibleLimit = Math.max(feedEntries.length, 150);
+  renderFeed();
 }
 
 function setFeedTypeFilter(type, btn) {
   feedFilterType = type;
+  feedVisibleLimit = 150;
   document.querySelectorAll('.feed-filter-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   renderFeed();
@@ -498,11 +644,13 @@ function setFeedTypeFilter(type, btn) {
 
 function setFeedSearch(val) {
   feedSearchQuery = String(val || '').trim().toLowerCase();
+  feedVisibleLimit = 150;
   renderFeed();
 }
 
 function toggleSectionFilter(secName) {
   activeSectionFilter = activeSectionFilter === secName ? null : secName;
+  feedVisibleLimit = 150;
   document.querySelectorAll('.sec-row').forEach(r => {
     r.classList.toggle('filter-active', !!activeSectionFilter && r.dataset.section === activeSectionFilter);
   });
@@ -513,6 +661,8 @@ function resetFeedFilters() {
   feedFilterType = 'ALL';
   feedSearchQuery = '';
   activeSectionFilter = null;
+  activeSessionFilter = null;
+  feedVisibleLimit = 150;
   const searchInput = document.getElementById('feed-search');
   if (searchInput) searchInput.value = '';
   document.querySelectorAll('.feed-filter-btn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
@@ -545,9 +695,15 @@ function processEntry(e, prepend){
   set('s-total',totalEvents); set('c-total',totalEvents);
 
   const type=e.type||'visit';
-  if(type==='click'){ totalClicks++; set('s-clicks',totalClicks); set('c-clicks',totalClicks); }
-  if(type==='copy'){  totalCopies++; set('s-copies',totalCopies); set('c-copies',totalCopies); }
-  addRisk(RISK[type]||0);
+  const effType=getEffectiveType(e);
+  if(effType==='click'){ totalClicks++; set('s-clicks',totalClicks); set('c-clicks',totalClicks); }
+  if(effType==='reveal'){ totalReveals++; set('c-reveals',totalReveals); }
+  if(effType==='terminal'){ totalCmds++; set('c-cmds',totalCmds); }
+  if(effType==='copy'||effType==='exfil'){ totalCopies++; set('s-copies',totalCopies); set('c-copies',totalCopies); }
+  addRisk(RISK[effType]||0);
+  if(feedInited && ['copy','exfil','reveal','terminal'].includes(effType)){
+    playMonTone(effType==='terminal'?560:(effType==='reveal'?680:840), 0.14);
+  }
 
   if(e.browser) set('fp-browser',e.browser);
   if(e.os)      set('fp-os',     e.os);
@@ -621,13 +777,15 @@ poll(); setInterval(poll,800);
 function clearAll(){
   localStorage.removeItem(FAKE_KEY);
   seenTrapKeys.clear();
+  expandedEntryKeys.clear();
   feedEntries = [];
   lastCount=0; feedInited=false; riskScore=0;
-  totalEvents=0; totalClicks=0; totalCopies=0; totalSecs=0;
+  totalEvents=0; totalClicks=0; totalCopies=0; totalReveals=0; totalCmds=0; totalSecs=0;
   sectionsHit.clear(); firstTs=null; timerRunning=false;
-  ['s-total','s-clicks','s-copies','s-risk','c-total','c-clicks','c-copies','c-secs'].forEach(id=>set(id,0));
+  ['s-total','s-clicks','s-copies','s-risk','c-total','c-clicks','c-copies','c-reveals','c-cmds','c-secs'].forEach(id=>set(id,0));
   ['fp-browser','fp-os','fp-device','fp-screen','fp-tz','fp-lang','fp-timer','fp-last'].forEach(id=>set(id,'—'));
   set('feed-count',0);
+  activeSessionFilter = null;
   renderFeed();
   document.querySelectorAll('.sec-row').forEach(r=>{ r.classList.remove('scrolled','clicked','filter-active'); r.querySelector('.si-chk').textContent=''; });
   activeSectionFilter = null;
@@ -783,7 +941,7 @@ function getExportMonitoringEntries() {
   } catch (err) {
     saved = [];
   }
-  const hasFilter = feedFilterType !== 'ALL' || !!feedSearchQuery || !!activeSectionFilter;
+  const hasFilter = feedFilterType !== 'ALL' || !!feedSearchQuery || !!activeSectionFilter || !!activeSessionFilter;
   const active = hasFilter ? saved.filter(matchesFeedFilter) : saved;
   return { hasFilter, total: saved.length, entries: active };
 }
@@ -839,6 +997,27 @@ function getMonitoringPdfOptions() {
 window.addEventListener('storage', ev => {
   if (ev.key === FAKE_KEY) poll();
 });
+
+document.addEventListener('keydown', ev => {
+  const tag = (ev.target && ev.target.tagName) || '';
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+  if (ev.key === '/' && !typing) {
+    ev.preventDefault();
+    document.getElementById('feed-search')?.focus();
+  } else if (ev.key === 'Escape') {
+    const sp = document.getElementById('settings-panel');
+    if (sp && !sp.classList.contains('hidden')) { closeSettings(); return; }
+    resetFeedFilters();
+  } else if (ev.code === 'Space' && !typing && !(ev.target && ev.target.closest('button, a'))) {
+    ev.preventDefault();
+    togglePauseFeed();
+  }
+});
+
+if (typeof location !== 'undefined' && location.protocol === 'file:') {
+  document.getElementById('origin-warn-banner')?.classList.add('show');
+}
+updateMonAudioBtn();
 
 function printPdfReportView() {
   window.printPdfReport(getMonitoringPdfOptions());
