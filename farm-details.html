@@ -466,9 +466,9 @@
   <div class="sec-h" data-i18n="fd.nav.satellite">Satellite Maps</div>
   <div class="sec-s">ISRO ResourceSat-2A · NDVI Analysis · Last pass <span id="sat-last-date">Recent</span></div>
   <div class="dash-stats">
-    <div class="dstat"><div class="dstat-label" data-i18n="fd.sat.avg_ndvi">Avg NDVI</div><div class="dstat-num" style="color:var(--green)">0.74</div><div class="dstat-sub">Good vegetation</div><div class="dstat-icon">🛰️</div></div>
-    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.sat.stress_area">Stressed Area</div><div class="dstat-num">1.2 ha</div><div class="dstat-sub">Field 3 (Coconut)</div><div class="dstat-icon">⚠️</div></div>
-    <div class="dstat"><div class="dstat-label" data-i18n="fd.sat.coverage">Coverage</div><div class="dstat-num">14.5 ha</div><div class="dstat-sub">100% scanned</div><div class="dstat-icon">🗺️</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.sat.avg_ndvi">Avg NDVI</div><div class="dstat-num" id="sat-kpi-avg" style="color:var(--green)">0.70</div><div class="dstat-sub" id="sat-kpi-avg-sub">Weighted canopy index</div><div class="dstat-icon">🛰️</div></div>
+    <div class="dstat amber"><div class="dstat-label" data-i18n="fd.sat.stress_area">Stressed Area</div><div class="dstat-num" id="sat-kpi-stress">4.3 ha</div><div class="dstat-sub" id="sat-kpi-stress-sub">F3, F7 (&lt;0.50)</div><div class="dstat-icon">⚠️</div></div>
+    <div class="dstat"><div class="dstat-label" data-i18n="fd.sat.coverage">Coverage</div><div class="dstat-num" id="sat-kpi-cov">14.5 ha</div><div class="dstat-sub">8 parcels · 100% scanned</div><div class="dstat-icon">🗺️</div></div>
     <div class="dstat blue"><div class="dstat-label" data-i18n="fd.sat.next_pass">Next Pass</div><div class="dstat-num">5 days</div><div class="dstat-sub" id="sat-next-date">Scheduled</div><div class="dstat-icon">📅</div></div>
   </div>
   <div class="dash-grid2">
@@ -480,8 +480,10 @@
             <button class="sat-tab active" type="button" onclick="setSatLayer('ndvi', this)" data-i18n="fd.sat.ndvi">NDVI Health</button>
             <button class="sat-tab" type="button" onclick="setSatLayer('ndwi', this)" data-i18n="fd.sat.ndwi">NDWI Moisture</button>
             <button class="sat-tab" type="button" onclick="setSatLayer('stress', this)" data-i18n="fd.sat.stress">Stress Alerts</button>
+            <button class="sat-tab" type="button" onclick="setSatLayer('delta', this)">Δ 14d Change</button>
           </div>
           <div class="sat-toolbar-right">
+            <button class="sat-play-btn" id="sat-play-btn" type="button" onclick="toggleSatTimelapse()" title="Animate satellite passes (-14d → -7d → Today)">▶ Play</button>
             <button class="sat-sensor-toggle active" id="sat-sensor-btn" type="button" aria-pressed="true" onclick="toggleSatSensors()" title="Toggle live IoT sensor pins on map">
               <span class="sat-sensor-dot"></span>
               <span data-i18n="fd.sat.sensors">Sensors</span>
@@ -506,6 +508,7 @@
             <button class="sat-zoom-btn stress-focus" type="button" onclick="focusStressZone()" title="Zoom to stressed plots (F3 & F7)">⚠ Stress</button>
             <button class="sat-zoom-btn" id="sat-zoom-reset" type="button" onclick="resetSatZoom()" title="Reset view" disabled>↺</button>
           </div>
+          <div class="sat-gps-pill" id="sat-gps-readout">9.3812° N, 76.5741° E</div>
           <div class="sat-lbl" id="sat-map-lbl">14.5 ha · ISRO ResourceSat-2A</div>
           <div class="sat-tooltip" id="sat-tooltip"></div>
         </div>
@@ -517,34 +520,29 @@
           </div>
           <div class="sat-ins-actions">
             <button class="sat-btn-focus" type="button" onclick="focusSatField(selectedSatFieldId)" title="Zoom map to selected plot">🔍 Focus Plot</button>
+            <button class="sat-btn-focus" type="button" onclick="downloadSatMapPng()" title="Save map snapshot as PNG">📷 Save PNG</button>
             <button class="sat-btn-drip" type="button" id="sat-ins-action" style="display:none" onclick="triggerDripFromMap()">💧 Schedule Drip</button>
           </div>
         </div>
 
-        <div class="ndvi-legend" id="sat-legend">
-          <span><span class="ndvi-dot" style="background:#2dcc70"></span>High (&gt;0.75) · 7.6 ha</span>
-          <span><span class="ndvi-dot" style="background:#f5a623"></span>Moderate (0.50–0.75) · 3.6 ha</span>
-          <span><span class="ndvi-dot" style="background:#e74c3c"></span>Stressed (&lt;0.50) · 2.3 ha</span>
-          <span><span class="ndvi-dot" style="background:#264d36"></span>Fallow · 1.0 ha</span>
+        <div class="sat-colorbar-wrap">
+          <span id="sat-cb-min">0.20</span>
+          <div class="sat-colorbar" id="sat-colorbar"></div>
+          <span id="sat-cb-max">0.90</span>
         </div>
 
-        <div class="sat-field-grid" id="sat-field-grid">
-          <div class="sat-field-tile" data-field="F1" onclick="selectSatField('F1')"><strong>Field 1 (Rice)</strong><div style="color:var(--green)">NDVI: 0.82 · Excellent</div></div>
-          <div class="sat-field-tile" data-field="F3" onclick="selectSatField('F3')"><strong>Field 3 (Coconut)</strong><div style="color:var(--red)">NDVI: 0.41 · Stressed ⚠</div></div>
-          <div class="sat-field-tile" data-field="F4" onclick="selectSatField('F4')"><strong>Field 4 (Turmeric)</strong><div style="color:var(--green)">NDVI: 0.78 · Good</div></div>
-          <div class="sat-field-tile" data-field="F7" onclick="selectSatField('F7')"><strong>Field 7 (Shallots)</strong><div style="color:var(--red)">NDVI: 0.46 · Moisture Low ⚠</div></div>
-        </div>
+        <div class="ndvi-legend" id="sat-legend"></div>
+
+        <div class="sat-field-grid" id="sat-field-grid"></div>
       </div>
     </div>
     <div class="dash-card">
       <div class="dash-card-head"><h3>📈 NDVI Trend — 6 Months</h3></div>
       <div class="dash-card-body">
         <div class="canvas-wrap" style="margin-bottom:1rem"><canvas id="ndvi-chart" height="160"></canvas></div>
-        <div class="prog-row"><div class="prog-label"><span>Field 1 — Rice</span><span style="color:var(--green)">0.82</span></div><div class="prog-track"><div class="prog-fill" style="width:82%;background:var(--green)"></div></div></div>
-        <div class="prog-row"><div class="prog-label"><span>Field 4 — Turmeric</span><span style="color:var(--green)">0.78</span></div><div class="prog-track"><div class="prog-fill" style="width:78%;background:var(--green)"></div></div></div>
-        <div class="prog-row"><div class="prog-label"><span>Field 6 — Banana</span><span style="color:var(--amber)">0.63</span></div><div class="prog-track"><div class="prog-fill" style="width:63%;background:var(--amber)"></div></div></div>
-        <div class="prog-row"><div class="prog-label"><span>Field 3 — Coconut</span><span style="color:var(--red)">0.41</span></div><div class="prog-track"><div class="prog-fill" style="width:41%;background:var(--red)"></div></div></div>
+        <div id="sat-progress-bars"></div>
         <button class="btn btn-outline" type="button" style="width:100%;margin-top:0.5rem" onclick="downloadSatellitePdf()">📄 Download NDVI PDF Report</button>
+        <button class="btn btn-outline" type="button" style="width:100%;margin-top:0.45rem" onclick="downloadSatMapPng()">🖼️ Export Map Snapshot (PNG)</button>
       </div>
     </div>
   </div>
@@ -1828,10 +1826,20 @@ let satShowSensors = true;
 let satView = { x: 0, y: 0, w: 640, h: 360 };
 let satPanDrag = null;
 let satDidPan = false;
+let satTimelapseTimer = null;
+
+function parseSatAreaHa(field) {
+  return parseFloat(String(field.area || '0')) || 0;
+}
 
 function getSatMetricPalette(field, val) {
   if (field.id === 'F8') {
     return { core: '#3c5a46', mid: '#2a4635', edge: '#1d3226', stroke: '#4d735a' };
+  }
+  if (satLayer === 'delta') {
+    if (val >= 0.04) return { core: '#22c55e', mid: '#16a34a', edge: '#14532d', stroke: '#86efac' };
+    if (val >= -0.02) return { core: '#f59e0b', mid: '#ca8a04', edge: '#713f12', stroke: '#fde047' };
+    return { core: '#ef4444', mid: '#dc2626', edge: '#7f1d1d', stroke: '#fca5a5' };
   }
   if (satLayer === 'ndwi') {
     if (val >= 0.65) return { core: '#0284c7', mid: '#0ea5e9', edge: '#0c4a6e', stroke: '#38bdf8' };
@@ -1853,7 +1861,71 @@ function getSatMetricColor(field, val) {
 }
 
 function getSatFieldValue(field) {
+  if (satLayer === 'delta') return Number((field.ndvi[0] - field.ndvi[2]).toFixed(2));
   return satLayer === 'ndwi' ? field.ndwi[satPassIdx] : field.ndvi[satPassIdx];
+}
+
+function toggleSatTimelapse() {
+  const btn = document.getElementById('sat-play-btn');
+  if (satTimelapseTimer) {
+    clearInterval(satTimelapseTimer);
+    satTimelapseTimer = null;
+    if (btn) { btn.classList.remove('playing'); btn.textContent = '▶ Play'; }
+    return;
+  }
+  if (satLayer === 'delta') {
+    setSatLayer('ndvi', document.querySelector('.sat-tab'));
+  }
+  satPassIdx = 2;
+  const sel = document.getElementById('sat-pass-select');
+  if (sel) sel.value = String(satPassIdx);
+  setSatPass(satPassIdx);
+  if (btn) { btn.classList.add('playing'); btn.textContent = '⏸ Stop'; }
+  satTimelapseTimer = setInterval(() => {
+    satPassIdx = satPassIdx === 0 ? 2 : satPassIdx - 1;
+    if (sel) sel.value = String(satPassIdx);
+    setSatPass(satPassIdx);
+  }, 1400);
+}
+
+function downloadSatMapPng() {
+  const svg = document.getElementById('sat-svg');
+  if (!svg) return;
+  try {
+    const serializer = new XMLSerializer();
+    let src = serializer.serializeToString(svg);
+    if (!src.includes('xmlns="http://www.w3.org/2000/svg"')) {
+      src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+    const blob = new Blob([src], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 1280; c.height = 720;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#04120a';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(pngBlob => {
+        if (!pngBlob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(pngBlob);
+        a.download = `agricloud-${satLayer}-pass${satPassIdx}-${new Date().toISOString().slice(0,10)}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        showToast('📷 NDVI map snapshot exported as PNG');
+      }, 'image/png');
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast('⚠ Could not export map PNG in this browser');
+    };
+    img.src = url;
+  } catch (e) {
+    showToast('⚠ Map PNG export unavailable');
+  }
 }
 
 function applySatViewBox() {
@@ -1962,9 +2034,10 @@ function positionSatTooltip(svgX, svgY) {
 function showSatTooltip(field, val) {
   const tip = document.getElementById('sat-tooltip');
   if (!tip) return;
-  const metricLabel = satLayer === 'ndwi' ? 'NDWI' : 'NDVI';
+  const metricLabel = satLayer === 'ndwi' ? 'NDWI' : (satLayer === 'delta' ? 'Δ14d NDVI' : 'NDVI');
+  const valStr = satLayer === 'delta' ? `${val >= 0 ? '+' : ''}${val.toFixed(2)}` : val.toFixed(2);
   tip.innerHTML = `<strong>${escapeHtml(field.id)} · ${escapeHtml(field.crop)}</strong><br>` +
-    `${metricLabel}: <strong>${val.toFixed(2)}</strong> · Area: ${escapeHtml(field.area)}<br>` +
+    `${metricLabel}: <strong>${valStr}</strong> · Area: ${escapeHtml(field.area)}<br>` +
     `<span style="color:#9ee6b4">Moisture: ${escapeHtml(field.moisture)}</span>`;
   positionSatTooltip(field.cx, field.cy);
 }
@@ -2018,12 +2091,104 @@ function initSatInteractions() {
     applySatViewBox();
   });
 
-  window.addEventListener('mouseup', () => {
+  wrap.addEventListener('mouseup', () => {
     if (!satPanDrag) return;
     satPanDrag = null;
     wrap.classList.remove('panning');
     setTimeout(() => { satDidPan = false; }, 30);
   });
+
+  wrap.addEventListener('mousemove', ev => {
+    const gpsEl = document.getElementById('sat-gps-readout');
+    if (!gpsEl) return;
+    const rect = wrap.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = satView.x + ((ev.clientX - rect.left) / rect.width) * satView.w;
+    const ny = satView.y + ((ev.clientY - rect.top) / rect.height) * satView.h;
+    const lat = 9.3832 - (ny / 360) * 0.0042;
+    const lng = 76.5718 + (nx / 640) * 0.0052;
+    gpsEl.textContent = `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`;
+  });
+}
+
+function updateSatDynamicSummaries() {
+  const activePlots = SAT_FIELDS.filter(f => f.id !== 'F8');
+  const totalHa = SAT_FIELDS.reduce((s, f) => s + parseSatAreaHa(f), 0);
+  const activeHa = activePlots.reduce((s, f) => s + parseSatAreaHa(f), 0);
+  const weightedSum = activePlots.reduce((s, f) => s + getSatFieldValue(f) * parseSatAreaHa(f), 0);
+  const avg = activeHa ? (weightedSum / activeHa) : 0;
+
+  const avgEl = document.getElementById('sat-kpi-avg');
+  const avgSubEl = document.getElementById('sat-kpi-avg-sub');
+  const stEl = document.getElementById('sat-kpi-stress');
+  const stSubEl = document.getElementById('sat-kpi-stress-sub');
+  const covEl = document.getElementById('sat-kpi-cov');
+  if (covEl) covEl.textContent = `${totalHa.toFixed(1)} ha`;
+
+  const stressedPlots = activePlots.filter(f => satLayer === 'delta' ? getSatFieldValue(f) < -0.02 : getSatFieldValue(f) < 0.50);
+  const stressHa = stressedPlots.reduce((s, f) => s + parseSatAreaHa(f), 0);
+  if (avgEl) {
+    avgEl.textContent = satLayer === 'delta' ? `${avg >= 0 ? '+' : ''}${avg.toFixed(2)}` : avg.toFixed(2);
+    avgEl.style.color = satLayer === 'delta' ? (avg >= 0 ? 'var(--green)' : 'var(--red)') : (avg >= 0.7 ? 'var(--green)' : 'var(--amber)');
+  }
+  if (avgSubEl) avgSubEl.textContent = satLayer === 'ndwi' ? 'Weighted Avg NDWI' : (satLayer === 'delta' ? '14-day Avg Δ NDVI' : 'Weighted Avg NDVI');
+  if (stEl) stEl.textContent = `${stressHa.toFixed(1)} ha`;
+  if (stSubEl) stSubEl.textContent = stressedPlots.length ? stressedPlots.map(p => p.id).join(', ') + (satLayer === 'delta' ? ' declining' : ' (<0.50)') : 'All plots healthy';
+
+  // Colorbar
+  const cb = document.getElementById('sat-colorbar');
+  const cbMin = document.getElementById('sat-cb-min');
+  const cbMax = document.getElementById('sat-cb-max');
+  if (cb && cbMin && cbMax) {
+    if (satLayer === 'ndwi') {
+      cb.style.background = 'linear-gradient(90deg, #ef4444 0%, #38bdf8 50%, #0284c7 100%)';
+      cbMin.textContent = '0.20 Dry'; cbMax.textContent = '0.85 Wet';
+    } else if (satLayer === 'delta') {
+      cb.style.background = 'linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #22c55e 100%)';
+      cbMin.textContent = '-0.10 Drop'; cbMax.textContent = '+0.10 Gain';
+    } else if (satLayer === 'stress') {
+      cb.style.background = 'linear-gradient(90deg, #1b432b 0%, #f59e0b 55%, #ff3355 100%)';
+      cbMin.textContent = 'Nominal'; cbMax.textContent = 'Critical';
+    } else {
+      cb.style.background = 'linear-gradient(90deg, #ef4444 0%, #f59e0b 48%, #22c55e 100%)';
+      cbMin.textContent = '0.20 Low'; cbMax.textContent = '0.90 High';
+    }
+  }
+
+  // All 8 interactive plot tiles
+  const grid = document.getElementById('sat-field-grid');
+  if (grid) {
+    grid.innerHTML = SAT_FIELDS.map(f => {
+      const val = getSatFieldValue(f);
+      const prev = satLayer === 'ndwi' ? f.ndwi[Math.min(2, satPassIdx + 1)] : f.ndvi[Math.min(2, satPassIdx + 1)];
+      const diff = satLayer === 'delta' ? val : (val - prev);
+      const valColor = f.id === 'F8' ? 'var(--text-muted)' : (satLayer === 'delta' ? (val >= 0.04 ? 'var(--green)' : (val < -0.02 ? 'var(--red)' : 'var(--amber)')) : (val >= 0.72 ? 'var(--green)' : (val < 0.50 ? 'var(--red)' : 'var(--amber)')));
+      const arrow = diff > 0.005 ? `▲ +${diff.toFixed(2)}` : (diff < -0.005 ? `▼ ${diff.toFixed(2)}` : '— 0.00');
+      const dispVal = satLayer === 'delta' ? `${val >= 0 ? '+' : ''}${val.toFixed(2)}` : val.toFixed(2);
+      const lbl = satLayer === 'ndwi' ? 'NDWI' : (satLayer === 'delta' ? 'Δ14d' : 'NDVI');
+      return `<div class="sat-field-tile${selectedSatFieldId === f.id ? ' selected' : ''}" data-field="${escapeHtml(f.id)}">
+        <div class="tile-top"><strong>${escapeHtml(f.id)} · ${escapeHtml(f.crop.split(' ')[0])}</strong><span class="tile-meta">${escapeHtml(f.area)}</span></div>
+        <div class="tile-val" style="color:${valColor}">${lbl} ${dispVal}</div>
+        <div class="tile-meta">${escapeHtml(arrow)} · Moist ${escapeHtml(f.moisture)}</div>
+      </div>`;
+    }).join('');
+    grid.querySelectorAll('.sat-field-tile').forEach(tile => {
+      tile.addEventListener('click', () => selectSatField(tile.dataset.field));
+    });
+  }
+
+  // Dynamic progress bars on right card
+  const pb = document.getElementById('sat-progress-bars');
+  if (pb) {
+    const ranked = activePlots.slice().sort((a, b) => getSatFieldValue(b) - getSatFieldValue(a)).slice(0, 5);
+    pb.innerHTML = ranked.map(f => {
+      const val = getSatFieldValue(f);
+      const pct = satLayer === 'delta' ? Math.min(100, Math.max(8, Math.round((val + 0.12) / 0.24 * 100))) : Math.min(100, Math.max(8, Math.round(val * 100)));
+      const col = satLayer === 'delta' ? (val >= 0 ? 'var(--green)' : 'var(--red)') : (val >= 0.72 ? 'var(--green)' : (val < 0.50 ? 'var(--red)' : 'var(--amber)'));
+      const txt = satLayer === 'delta' ? `${val >= 0 ? '+' : ''}${val.toFixed(2)}` : val.toFixed(2);
+      return `<div class="prog-row"><div class="prog-label"><span>${escapeHtml(f.name)} — ${escapeHtml(f.crop.split(' ')[0])}</span><span style="color:${col}">${txt}</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div></div>`;
+    }).join('');
+  }
 }
 
 function updateSatInspector() {
@@ -2032,13 +2197,17 @@ function updateSatInspector() {
   const prev = satLayer === 'ndwi' ? f.ndwi[Math.min(2, satPassIdx + 1)] : f.ndvi[Math.min(2, satPassIdx + 1)];
   const delta = (val - prev).toFixed(2);
   const deltaTxt = (delta >= 0 ? '+' : '') + delta;
-  const metricLabel = satLayer === 'ndwi' ? 'NDWI Moisture' : 'NDVI';
+  const metricLabel = satLayer === 'ndwi' ? 'NDWI Moisture' : (satLayer === 'delta' ? 'Δ14d NDVI' : 'NDVI');
 
   const titleEl = document.getElementById('sat-ins-title');
   const subEl = document.getElementById('sat-ins-sub');
   const actionBtn = document.getElementById('sat-ins-action');
   const insBox = document.getElementById('sat-inspector');
-  if (titleEl) titleEl.textContent = `${f.name} — ${f.crop} (${f.area}) · ${metricLabel}: ${val.toFixed(2)} (${deltaTxt})`;
+  if (titleEl) {
+    titleEl.textContent = satLayer === 'delta'
+      ? `${f.name} — ${f.crop} (${f.area}) · Δ14d NDVI: ${val >= 0 ? '+' : ''}${val.toFixed(2)}`
+      : `${f.name} — ${f.crop} (${f.area}) · ${metricLabel}: ${val.toFixed(2)} (${deltaTxt})`;
+  }
   if (subEl) subEl.textContent = `Soil Moisture: ${f.moisture} · ${f.note}`;
 
   const isStressed = f.ndvi[satPassIdx] < 0.55 && f.id !== 'F8';
@@ -2065,23 +2234,43 @@ function triggerDripFromMap() {
 function updateSatLegend() {
   const legend = document.getElementById('sat-legend');
   if (!legend) return;
-  if (satLayer === 'ndwi') {
+  const active = SAT_FIELDS.filter(f => f.id !== 'F8');
+  const sumHa = arr => arr.reduce((s, f) => s + parseSatAreaHa(f), 0).toFixed(1);
+  if (satLayer === 'delta') {
+    const imp = active.filter(f => getSatFieldValue(f) >= 0.04);
+    const std = active.filter(f => getSatFieldValue(f) >= -0.02 && getSatFieldValue(f) < 0.04);
+    const dec = active.filter(f => getSatFieldValue(f) < -0.02);
     legend.innerHTML =
-      '<span><span class="ndvi-dot" style="background:#0ea5e9"></span>Optimal Moisture (&ge;0.65)</span>' +
-      '<span><span class="ndvi-dot" style="background:#38bdf8"></span>Moderate (0.45–0.64)</span>' +
-      '<span><span class="ndvi-dot" style="background:#e74c3c"></span>Dry Stress (&lt;0.45)</span>' +
-      '<span><span class="ndvi-dot" style="background:#264d36"></span>Fallow</span>';
+      `<span><span class="ndvi-dot" style="background:#22c55e"></span>Improving (&ge;+0.04) · ${sumHa(imp)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#f59e0b"></span>Stable (-0.02 to +0.03) · ${sumHa(std)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#e74c3c"></span>Declining (&lt;-0.02) · ${sumHa(dec)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#264d36"></span>Fallow · 2.0 ha</span>`;
+  } else if (satLayer === 'ndwi') {
+    const opt = active.filter(f => getSatFieldValue(f) >= 0.65);
+    const mod = active.filter(f => getSatFieldValue(f) >= 0.45 && getSatFieldValue(f) < 0.65);
+    const dry = active.filter(f => getSatFieldValue(f) < 0.45);
+    legend.innerHTML =
+      `<span><span class="ndvi-dot" style="background:#0ea5e9"></span>Optimal Moisture (&ge;0.65) · ${sumHa(opt)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#38bdf8"></span>Moderate (0.45–0.64) · ${sumHa(mod)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#e74c3c"></span>Dry Stress (&lt;0.45) · ${sumHa(dry)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#264d36"></span>Fallow · 2.0 ha</span>`;
   } else if (satLayer === 'stress') {
+    const crit = active.filter(f => getSatFieldValue(f) < 0.50);
+    const watch = active.filter(f => getSatFieldValue(f) >= 0.50 && getSatFieldValue(f) < 0.70);
+    const nom = active.filter(f => getSatFieldValue(f) >= 0.70);
     legend.innerHTML =
-      '<span><span class="ndvi-dot" style="background:#e74c3c"></span>Critical Anomaly (&lt;0.50)</span>' +
-      '<span><span class="ndvi-dot" style="background:#f5a623"></span>Moderate Watch (0.50–0.69)</span>' +
-      '<span><span class="ndvi-dot" style="background:#1f4931"></span>Nominal Canopy</span>';
+      `<span><span class="ndvi-dot" style="background:#e74c3c"></span>Critical (&lt;0.50) · ${sumHa(crit)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#f5a623"></span>Watch (0.50–0.69) · ${sumHa(watch)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#1f4931"></span>Nominal (&ge;0.70) · ${sumHa(nom)} ha</span>`;
   } else {
+    const hi = active.filter(f => getSatFieldValue(f) >= 0.75);
+    const mod = active.filter(f => getSatFieldValue(f) >= 0.50 && getSatFieldValue(f) < 0.75);
+    const str = active.filter(f => getSatFieldValue(f) < 0.50);
     legend.innerHTML =
-      '<span><span class="ndvi-dot" style="background:#2dcc70"></span>High (&gt;0.75) · 7.6 ha</span>' +
-      '<span><span class="ndvi-dot" style="background:#f5a623"></span>Moderate (0.50–0.75) · 3.6 ha</span>' +
-      '<span><span class="ndvi-dot" style="background:#e74c3c"></span>Stressed (&lt;0.50) · 2.3 ha</span>' +
-      '<span><span class="ndvi-dot" style="background:#264d36"></span>Fallow · 1.0 ha</span>';
+      `<span><span class="ndvi-dot" style="background:#2dcc70"></span>High (&ge;0.75) · ${sumHa(hi)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#f5a623"></span>Moderate (0.50–0.74) · ${sumHa(mod)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#e74c3c"></span>Stressed (&lt;0.50) · ${sumHa(str)} ha</span>` +
+      `<span><span class="ndvi-dot" style="background:#264d36"></span>Fallow · 2.0 ha</span>`;
   }
 }
 
@@ -2119,6 +2308,13 @@ function renderSatMap() {
     rg.appendChild(el('stop', { offset: '56%', 'stop-color': pal.mid, 'stop-opacity': '0.88' }));
     rg.appendChild(el('stop', { offset: '100%', 'stop-color': pal.edge, 'stop-opacity': '0.92' }));
     defs.appendChild(rg);
+
+    const rp = el('pattern', {
+      id: `sat-rows-${f.id}`, width: 8, height: 8, patternUnits: 'userSpaceOnUse',
+      patternTransform: `rotate(${f.rowAngle || 0})`
+    });
+    rp.appendChild(el('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: 'rgba(255,255,255,0.08)', 'stroke-width': 1.15 }));
+    defs.appendChild(rp);
   });
   svg.appendChild(defs);
 
@@ -2174,25 +2370,26 @@ function renderSatMap() {
     poly.addEventListener('click', () => selectSatField(f.id));
     svg.appendChild(poly);
 
-    // Subtle crop-row hatch texture overlay
+    // Subtle crop-row hatch texture overlay oriented to plot rowAngle
     svg.appendChild(el('polygon', {
       points: f.pts,
-      fill: 'url(#sat-crop-rows)',
-      opacity: isDim ? '0.25' : '0.75',
+      fill: `url(#sat-rows-${f.id})`,
+      opacity: isDim ? '0.25' : '0.85',
       'pointer-events': 'none'
     }));
 
     // Plot ID pill & index readout
+    const valTxt = satLayer === 'delta' ? `${val >= 0 ? '+' : ''}${val.toFixed(2)}` : val.toFixed(2);
     svg.appendChild(el('rect', {
-      x: f.cx - 34, y: f.cy - 17, width: 68, height: 19, rx: 5,
-      fill: 'rgba(4,16,9,0.62)', stroke: isSel ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.16)',
-      'stroke-width': 0.8, 'pointer-events': 'none'
+      x: f.cx - 36, y: f.cy - 17, width: 72, height: 19, rx: 5,
+      fill: 'rgba(4,16,9,0.68)', stroke: isSel ? 'rgba(255,255,255,0.62)' : 'rgba(255,255,255,0.18)',
+      'stroke-width': 0.85, 'pointer-events': 'none'
     }));
     svg.appendChild(el('text', {
       x: f.cx, y: f.cy - 4, 'text-anchor': 'middle',
       fill: '#ffffff', 'font-size': 11, 'font-weight': 700,
       'font-family': 'Outfit, sans-serif', 'pointer-events': 'none'
-    }, `${f.id} · ${val.toFixed(2)}`));
+    }, `${f.id} · ${valTxt}`));
 
     svg.appendChild(el('text', {
       x: f.cx, y: f.cy + 14, 'text-anchor': 'middle',
@@ -2200,8 +2397,9 @@ function renderSatMap() {
       'font-family': 'Outfit, sans-serif', 'pointer-events': 'none'
     }, `${f.crop.split(' ')[0]} · ${f.area}`));
 
-    // Pulsing warning beacon on stressed fields
-    if (val < 0.50 && f.id !== 'F8') {
+    // Pulsing warning beacon on stressed or sharply declining fields
+    const showAlertDot = f.id !== 'F8' && (satLayer === 'delta' ? val < -0.02 : val < 0.50);
+    if (showAlertDot) {
       svg.appendChild(el('circle', {
         cx: f.cx + 42, cy: f.cy - 22, r: 8,
         fill: 'none', stroke: '#ffffff', 'stroke-width': 1.4, class: 'sat-pulse'
@@ -2253,13 +2451,25 @@ function renderSatMap() {
     });
   }
 
-  // Compass & Scale Bar + Coordinates
-  svg.appendChild(el('text', { x: 614, y: 52, 'text-anchor': 'end', fill: '#a7f3d0', 'font-size': 10, 'font-weight': 700, 'pointer-events': 'none' }, 'N ▲'));
-  svg.appendChild(el('line', { x1: 28, y1: 345, x2: 108, y2: 345, stroke: '#a7f3d0', 'stroke-width': 1.6 }));
-  svg.appendChild(el('text', { x: 114, y: 348, fill: '#a7f3d0', 'font-size': 8.8, 'pointer-events': 'none' }, '100 m · 9.3812° N, 76.5741° E · Scroll/Drag to Zoom'));
+  // Compass Rose & Metric Scale Bar
+  const compass = el('g', { transform: 'translate(604, 62)', 'pointer-events': 'none' });
+  compass.appendChild(el('circle', { cx: 0, cy: 0, r: 15, fill: 'rgba(4,16,9,0.65)', stroke: 'rgba(167,243,208,0.35)', 'stroke-width': 0.9 }));
+  compass.appendChild(el('polygon', { points: '0,-11 3.6,0 0,3 -3.6,0', fill: '#4ade80' }));
+  compass.appendChild(el('polygon', { points: '0,11 3,0 -3,0', fill: 'rgba(167,243,208,0.35)' }));
+  compass.appendChild(el('text', { x: 0, y: -17, 'text-anchor': 'middle', fill: '#d1fae5', 'font-size': 8.5, 'font-weight': 700 }, 'N'));
+  svg.appendChild(compass);
+
+  svg.appendChild(el('line', { x1: 28, y1: 344, x2: 108, y2: 344, stroke: '#a7f3d0', 'stroke-width': 1.6 }));
+  svg.appendChild(el('line', { x1: 28, y1: 340, x2: 28, y2: 348, stroke: '#a7f3d0', 'stroke-width': 1.4 }));
+  svg.appendChild(el('line', { x1: 68, y1: 341, x2: 68, y2: 347, stroke: '#a7f3d0', 'stroke-width': 1.1 }));
+  svg.appendChild(el('line', { x1: 108, y1: 340, x2: 108, y2: 348, stroke: '#a7f3d0', 'stroke-width': 1.4 }));
+  svg.appendChild(el('text', { x: 28, y: 355, fill: '#a7f3d0', 'font-size': 7.5, 'pointer-events': 'none' }, '0'));
+  svg.appendChild(el('text', { x: 64, y: 355, fill: '#a7f3d0', 'font-size': 7.5, 'pointer-events': 'none' }, '50m'));
+  svg.appendChild(el('text', { x: 100, y: 355, fill: '#a7f3d0', 'font-size': 7.5, 'pointer-events': 'none' }, '100m'));
 
   updateSatLegend();
   updateSatInspector();
+  updateSatDynamicSummaries();
 }
 
 renderSatMap();

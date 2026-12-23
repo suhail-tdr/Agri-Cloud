@@ -166,13 +166,40 @@ body.dark-mode .sat-btn-drip:hover { background:#ef4444; color:#ffffff; }
   background:var(--bg-alt); border:1px solid var(--border); border-left:4px solid var(--green);
   border-radius:8px; padding:0.7rem 0.9rem; margin:0.75rem 0; font-size:0.8rem;
 }
-.sat-field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.65rem; font-size:0.82rem; }
+.sat-field-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0.5rem; font-size:0.78rem; margin-top:0.65rem; }
 .sat-field-tile {
-  background:var(--bg-alt); border:1px solid transparent; padding:0.7rem 0.8rem; border-radius:8px;
-  cursor:pointer; transition:border-color 0.2s, transform 0.15s;
+  background:var(--bg-alt); border:1px solid var(--border); padding:0.55rem 0.6rem; border-radius:8px;
+  cursor:pointer; transition:border-color 0.18s, transform 0.18s, box-shadow 0.18s;
 }
 .sat-field-tile:hover { border-color:var(--green); transform:translateY(-1px); }
-.sat-field-tile.selected { border-color:var(--green); box-shadow:0 0 0 2px rgba(45,122,58,0.14); }
+.sat-field-tile.selected { border-color:var(--green); box-shadow:0 0 0 2px rgba(45,122,58,0.2); }
+.sat-field-tile .tile-top { display:flex; align-items:center; justify-content:space-between; gap:0.25rem; font-size:0.74rem; }
+.sat-field-tile .tile-val { font-weight:700; font-size:0.84rem; margin-top:2px; }
+.sat-field-tile .tile-meta { font-size:0.66rem; color:var(--text-muted); }
+.sat-colorbar-wrap {
+  display:flex; align-items:center; gap:0.55rem; margin:0.65rem 0 0.35rem;
+  font-size:0.68rem; color:var(--text-muted); font-family:monospace;
+}
+.sat-colorbar {
+  flex:1; height:8px; border-radius:999px;
+  border:1px solid rgba(255,255,255,0.18);
+  background:linear-gradient(90deg, #ef4444 0%, #f59e0b 48%, #22c55e 100%);
+}
+.sat-gps-pill {
+  position:absolute; bottom:10px; left:10px; z-index:2;
+  font-family:monospace; font-size:0.64rem; color:#d1fae5;
+  background:rgba(4,16,9,0.72); border:1px solid rgba(125,206,141,0.28);
+  padding:2px 8px; border-radius:6px; backdrop-filter:blur(4px); pointer-events:none;
+}
+.sat-play-btn {
+  display:inline-flex; align-items:center; gap:4px; height:36px; padding:0 10px;
+  border-radius:8px; border:1px solid var(--border); background:var(--bg-alt);
+  color:var(--text); font-size:0.74rem; font-weight:600; cursor:pointer;
+}
+.sat-play-btn:hover { border-color:var(--green); color:var(--green); }
+.sat-play-btn.playing { background:rgba(45,122,58,0.18); border-color:var(--green); color:var(--green); }
+body.dark-mode .sat-play-btn { background:#152118; border-color:var(--border); color:#e5f4ea; }
+@media(max-width:720px){ .sat-field-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .ndvi-legend { display:flex; gap:0.85rem; flex-wrap:wrap; margin:0.65rem 0; font-size:0.74rem; }
 .ndvi-dot { width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px; }
 
