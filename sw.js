@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agricloud-shell-v10';
+const CACHE_NAME = 'agricloud-shell-v11';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const SHELL_ASSETS = [
   './js/icons.js',
   './js/honeypot.js',
   './js/pdf-print.js',
+  './js/leaf-samples.js',
   './js/pwa.js'
 ];
 

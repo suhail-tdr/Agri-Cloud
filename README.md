@@ -57,6 +57,7 @@ Agri-Cloud/
 │   ├── honeypot.js            Client-side telemetry tracker posting to local port 8889 & localStorage
 │   ├── icons.js               Lucide SVG icon mapper
 │   ├── pdf-print.js           Print-dialog PDF & standalone downloadable PDF generator
+│   ├── leaf-samples.js        Offline 640×360 macro leaf sample data URIs for the disease scanner
 │   └── pwa.js                 Service Worker registration for offline PWA shell caching
 │
 ├── sw.js                      Service Worker caching app shell HTML/CSS/JS/SVG for offline reloads
@@ -157,7 +158,7 @@ Admins can create or edit custom accounts and assign granular permissions (`View
 
 ### `farm-details.html` — Farmer Operations, NDVI Map & AI Advisor
 - **NDVI Map — Full Farm**: Switch between **NDVI Health**, **NDWI Moisture**, and **Stress Alerts** across Today / `-7 Days` / `-14 Days` satellite passes; toggle live **Sensors** (`ON`/`OFF`); zoom/pan or click **`⚠ Stress`** / **`🔍 Focus Plot`**; and trigger **`💧 Schedule Drip`** for stressed plots.
-- **Client-Side Leaf Image Disease Scanner (`#sec-pest`)**: Upload a leaf image or pick a preset leaf sample (`Sigatoka`, `Blast`, `Healthy`) to compute chlorophyll vs chlorotic/necrotic lesion pixel ratios on canvas, record findings in Activity Logs, and launch a 1-click **"Ask AI Treatment"** prompt.
+- **Client-Side Leaf Image Disease Scanner (`#sec-pest`)**: Upload/drag-and-drop a leaf photo or pick photorealistic 640×360 offline macro presets (`Banana Sigatoka`, `Rice Brown Spot`, `Healthy Leaf` from `js/leaf-samples.js` with live thumbnail chips) to run RGB chlorophyll/chlorosis/lesion analysis with a **Lesion Heatmap** overlay toggle, animated scan sweep, stacked ratio meter bar, activity log recording, and 1-click **"Ask AI Treatment"** prompt.
 - **Fertilizer Dosage & Stock-Gap Calculator (`#sec-soil`)**: Computes plot Urea, MOP Potash, and NPK requirements by crop & area (`ha`) against live **Inventory** quantities (`#inv-tbody`) to highlight exact order shortfalls.
 - **Seasonal Expense & Net Profit Ledger & Crop Calendar (`#sec-crops`)**: Persists input expenses in `agri_crop_ledger`, updates projected seasonal net margin dynamically, generates a **Season Summary PDF**, and renders a 12-month **Seasonal Crop Calendar**.
 - **AI Farm Advisor (`#sec-ai`)**: Answers field, NDVI/NDWI, live inventory, irrigation, pest, weather, and mandi questions using real-time DOM telemetry (`SAT_FIELDS`, `#inv-tbody`), renders localized greetings & farm summaries (`en`/`ml`/`hi`), supports **🎤 Voice Ask** & **🔊 Read Reply**, maintains follow-up field context, displays confidence badges and 1-click inline action buttons (`Trigger Drip`, `Open on NDVI Map`), persists history in `agri_ai_history`, and exports transcripts as PDF.

@@ -15,6 +15,7 @@
 <script src="js/icons.js" defer></script>
 <script src="js/i18n.js" defer></script>
 <script src="js/pdf-print.js" defer></script>
+<script src="js/leaf-samples.js" defer></script>
 <script src="js/pwa.js" defer></script>
 </head>
 <body>
@@ -600,16 +601,39 @@
     <div class="dash-card-body">
       <div class="dash-grid2">
         <div>
-          <div class="scan-drop">
+          <div class="scan-drop" id="leaf-scan-drop">
             <div style="font-size:0.84rem;font-weight:600;margin-bottom:0.45rem" data-i18n="fd.pest.upload_h">Upload Leaf Photo or Test Preset</div>
             <input class="fi" id="leaf-upload-input" type="file" accept="image/*" onchange="handleLeafUpload(event)" style="padding:0.45rem;font-size:0.8rem">
-            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;margin-top:0.6rem">
-              <button class="ai-chip" type="button" onclick="loadSampleLeaf('sigatoka')">🍌 Sample: Banana Sigatoka</button>
-              <button class="ai-chip" type="button" onclick="loadSampleLeaf('blast')">🌾 Sample: Early Leaf Stress</button>
-              <button class="ai-chip" type="button" onclick="loadSampleLeaf('healthy')">🌿 Sample: Healthy Leaf</button>
+            <div class="scan-presets" role="group" aria-label="Sample leaf presets">
+              <button class="scan-preset-btn" type="button" data-preset="sigatoka" onclick="loadSampleLeaf('sigatoka')">
+                <img class="scan-preset-thumb" id="thumb-sigatoka" alt="Banana Sigatoka sample leaf">
+                <span>🍌 Banana Sigatoka</span>
+              </button>
+              <button class="scan-preset-btn" type="button" data-preset="blast" onclick="loadSampleLeaf('blast')">
+                <img class="scan-preset-thumb" id="thumb-blast" alt="Rice Brown Spot sample leaf">
+                <span>🌾 Rice Brown Spot</span>
+              </button>
+              <button class="scan-preset-btn" type="button" data-preset="healthy" onclick="loadSampleLeaf('healthy')">
+                <img class="scan-preset-thumb" id="thumb-healthy" alt="Healthy tropical sample leaf">
+                <span>🌿 Healthy Leaf</span>
+              </button>
             </div>
           </div>
-          <canvas class="scan-canvas" id="leaf-scan-canvas" width="280" height="150"></canvas>
+          <div class="scan-stage" id="leaf-scan-stage">
+            <div class="scan-hud-bar">
+              <span class="scan-hud-pill" id="leaf-hud-label">READY · 640×360</span>
+              <span class="scan-hud-pill" id="leaf-hud-mode">ORIGINAL</span>
+            </div>
+            <div class="scan-sweep" aria-hidden="true"></div>
+            <canvas class="scan-canvas" id="leaf-scan-canvas" width="640" height="360"></canvas>
+          </div>
+          <div class="scan-view-row">
+            <div class="scan-mode-group" role="tablist" aria-label="Leaf scan view mode">
+              <button class="scan-mode-btn active" type="button" id="leaf-mode-orig" onclick="setLeafViewMode('original')">Original</button>
+              <button class="scan-mode-btn" type="button" id="leaf-mode-heat" onclick="setLeafViewMode('heatmap')">Lesion Heatmap</button>
+            </div>
+            <button class="scan-mode-btn" type="button" onclick="resetLeafScanner()">↺ Reset</button>
+          </div>
         </div>
         <div>
           <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.35rem" data-i18n="fd.pest.diag_h">Diagnosis Output</div>
@@ -3111,123 +3135,230 @@ window.addEventListener('offline', () => { renderNetworkStatus(); if (typeof sho
 // ── 2. CLIENT-SIDE LEAF DISEASE IMAGE SCANNER ────────────────────────────────
 let leafImageLoaded = false;
 let lastLeafScan = null;
+let leafViewMode = 'original';
+let leafSourceImage = null;
+let leafCurrentLabel = 'READY';
+let leafPresetHint = null;
+let leafMaskCanvas = null;
+
+function hydrateLeafThumbnails() {
+  const samples = window.AGRI_LEAF_SAMPLES || {};
+  ['sigatoka', 'blast', 'healthy'].forEach(k => {
+    const img = document.getElementById('thumb-' + k);
+    if (img && samples[k]) img.src = samples[k];
+  });
+  const drop = document.getElementById('leaf-scan-drop');
+  if (drop && !drop.dataset.dndWired) {
+    drop.dataset.dndWired = '1';
+    ['dragenter', 'dragover'].forEach(ev => {
+      drop.addEventListener(ev, e => {
+        e.preventDefault();
+        drop.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      drop.addEventListener(ev, e => {
+        e.preventDefault();
+        drop.classList.remove('dragover');
+      });
+    });
+    drop.addEventListener('drop', e => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith('image/')) loadLeafFromFile(file);
+    });
+  }
+}
+
+function updateLeafHud(label, modeText) {
+  const lbl = document.getElementById('leaf-hud-label');
+  const md = document.getElementById('leaf-hud-mode');
+  if (lbl && label) lbl.textContent = label;
+  if (md && modeText) md.textContent = modeText;
+}
+
+function setActiveLeafPresetBtn(preset) {
+  document.querySelectorAll('.scan-preset-btn').forEach(btn => {
+    btn.classList.toggle('active', !!preset && btn.dataset.preset === preset);
+  });
+}
 
 function initLeafCanvasPlaceholder() {
+  hydrateLeafThumbnails();
   const canvas = document.getElementById('leaf-scan-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#0d1912';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = 'rgba(74, 222, 128, 0.25)';
-  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
-  ctx.fillStyle = '#9db8a6';
-  ctx.font = '12px sans-serif';
+  const w = canvas.width, h = canvas.height;
+  const bg = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.6);
+  bg.addColorStop(0, '#1e2c22');
+  bg.addColorStop(1, '#0e1510');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle calibration grid
+  ctx.strokeStyle = 'rgba(74,222,128,0.08)';
+  ctx.lineWidth = 1;
+  for (let gx = 40; gx < w; gx += 40) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+  }
+  for (let gy = 40; gy < h; gy += 40) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+  }
+
+  // Leaf silhouette reticle guide
+  ctx.strokeStyle = 'rgba(74,222,128,0.28)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(150, h / 2);
+  ctx.quadraticCurveTo(w / 2, 66, w - 150, h / 2);
+  ctx.quadraticCurveTo(w / 2, h - 66, 150, h / 2);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#d8f3dc';
+  ctx.font = '600 18px Outfit, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Upload leaf photo or choose a sample preset', canvas.width / 2, canvas.height / 2 - 4);
+  ctx.fillText('Drop a leaf photo or click a sample preset above', w / 2, h / 2 - 4);
   ctx.fillStyle = '#4ade80';
-  ctx.font = '11px monospace';
-  ctx.fillText('RGB Chlorophyll & Lesion Analyzer Ready', canvas.width / 2, canvas.height / 2 + 16);
+  ctx.font = '13px monospace';
+  ctx.fillText('640×360 RGB Chlorophyll & Lesion Analyzer Ready', w / 2, h / 2 + 22);
+  updateLeafHud('READY · 640×360', 'ORIGINAL');
+}
+
+function drawLeafImageFitted(img) {
+  const canvas = document.getElementById('leaf-scan-canvas');
+  if (!canvas || !img) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#1b1f1c';
+  ctx.fillRect(0, 0, w, h);
+  const scale = Math.min(w / img.width, h / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+}
+
+function triggerLeafScanAnim() {
+  const stage = document.getElementById('leaf-scan-stage');
+  if (!stage) return;
+  stage.classList.remove('scanning');
+  void stage.offsetWidth;
+  stage.classList.add('scanning');
+}
+
+function setLeafViewMode(mode) {
+  leafViewMode = mode === 'heatmap' ? 'heatmap' : 'original';
+  document.getElementById('leaf-mode-orig')?.classList.toggle('active', leafViewMode === 'original');
+  document.getElementById('leaf-mode-heat')?.classList.toggle('active', leafViewMode === 'heatmap');
+  updateLeafHud(leafCurrentLabel, leafViewMode === 'heatmap' ? 'LESION HEATMAP' : 'ORIGINAL');
+  if (leafImageLoaded && leafSourceImage) {
+    drawLeafImageFitted(leafSourceImage);
+    if (leafViewMode === 'heatmap' && leafMaskCanvas) {
+      const ctx = document.getElementById('leaf-scan-canvas')?.getContext('2d');
+      if (ctx) ctx.drawImage(leafMaskCanvas, 0, 0);
+    }
+  }
+}
+
+function resetLeafScanner() {
+  leafImageLoaded = false;
+  lastLeafScan = null;
+  leafSourceImage = null;
+  leafMaskCanvas = null;
+  leafPresetHint = null;
+  leafCurrentLabel = 'READY · 640×360';
+  setActiveLeafPresetBtn(null);
+  const inp = document.getElementById('leaf-upload-input');
+  if (inp) inp.value = '';
+  const askBtn = document.getElementById('leaf-ask-ai-btn');
+  if (askBtn) askBtn.disabled = true;
+  const out = document.getElementById('leaf-scan-result');
+  if (out) out.innerHTML = 'Upload a crop leaf photo or select a sample preset on the left to compute green chlorophyll vs chlorotic/necrotic lesion ratios.';
+  leafViewMode = 'original';
+  document.getElementById('leaf-mode-orig')?.classList.add('active');
+  document.getElementById('leaf-mode-heat')?.classList.remove('active');
+  initLeafCanvasPlaceholder();
+}
+
+function drawProceduralLeafFallback(preset) {
+  const canvas = document.getElementById('leaf-scan-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#242726';
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(64, h / 2);
+  ctx.quadraticCurveTo(w * 0.44, 24, w - 54, h / 2);
+  ctx.quadraticCurveTo(w * 0.44, h - 24, 64, h / 2);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(64, 24, w - 54, h - 24);
+  grad.addColorStop(0, preset === 'healthy' ? '#1f8a45' : '#4a7a2c');
+  grad.addColorStop(1, preset === 'healthy' ? '#2db55d' : '#6c8d30');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(215,245,195,0.5)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(68, h / 2); ctx.lineTo(w - 60, h / 2); ctx.stroke();
+  ctx.restore();
 }
 
 function loadSampleLeaf(preset) {
-  const canvas = document.getElementById('leaf-scan-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width;
-  const h = canvas.height;
-  ctx.fillStyle = '#0c1510';
-  ctx.fillRect(0, 0, w, h);
+  hydrateLeafThumbnails();
+  setActiveLeafPresetBtn(preset);
+  leafPresetHint = preset;
+  const labelMap = {
+    sigatoka: 'BANANA SIGATOKA · 640×360',
+    blast: 'RICE BROWN SPOT · 640×360',
+    healthy: 'HEALTHY LEAF · 640×360'
+  };
+  leafCurrentLabel = labelMap[preset] || 'SAMPLE · 640×360';
 
-  // Leaf silhouette
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(36, h / 2);
-  ctx.quadraticCurveTo(w * 0.42, 16, w - 30, h / 2);
-  ctx.quadraticCurveTo(w * 0.42, h - 16, 36, h / 2);
-  ctx.closePath();
-  const grad = ctx.createLinearGradient(36, 20, w - 30, h - 20);
-  if (preset === 'healthy') {
-    grad.addColorStop(0, '#1f8a45');
-    grad.addColorStop(1, '#2db55d');
-  } else if (preset === 'sigatoka') {
-    grad.addColorStop(0, '#4d7c2b');
-    grad.addColorStop(1, '#6f8b32');
-  } else {
-    grad.addColorStop(0, '#467432');
-    grad.addColorStop(1, '#7a7f2e');
+  const dataUrl = window.AGRI_LEAF_SAMPLES && window.AGRI_LEAF_SAMPLES[preset];
+  if (dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      leafSourceImage = img;
+      drawLeafImageFitted(img);
+      leafImageLoaded = true;
+      triggerLeafScanAnim();
+      analyzeLeafCanvas(preset);
+    };
+    img.src = dataUrl;
+    return;
   }
-  ctx.fillStyle = grad;
-  ctx.fill();
 
-  // Midrib vein
-  ctx.strokeStyle = 'rgba(210, 245, 190, 0.45)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(38, h / 2);
-  ctx.lineTo(w - 34, h / 2);
-  ctx.stroke();
-
-  if (preset === 'sigatoka') {
-    const spots = [
-      [105, 58, 16, 6], [142, 92, 20, 7], [176, 54, 18, 6],
-      [198, 96, 15, 6], [122, 88, 13, 5], [216, 68, 14, 5]
-    ];
-    spots.forEach(([x, y, rx, ry]) => {
-      ctx.fillStyle = '#c9a227';
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx + 3, ry + 2, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#5c3416';
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else if (preset === 'blast') {
-    const diamonds = [
-      [112, 62, 18, 9], [160, 86, 22, 11], [196, 64, 16, 8], [144, 52, 14, 7]
-    ];
-    diamonds.forEach(([x, y, rx, ry]) => {
-      ctx.fillStyle = '#9e471b';
-      ctx.beginPath();
-      ctx.moveTo(x - rx, y);
-      ctx.lineTo(x, y - ry);
-      ctx.lineTo(x + rx, y);
-      ctx.lineTo(x, y + ry);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#d1c7b7';
-      ctx.beginPath();
-      ctx.arc(x, y, ry * 0.45, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
-  ctx.restore();
+  drawProceduralLeafFallback(preset);
+  leafSourceImage = null;
   leafImageLoaded = true;
+  triggerLeafScanAnim();
   analyzeLeafCanvas(preset);
 }
 
-function handleLeafUpload(event) {
-  const file = event?.target?.files?.[0];
-  if (!file) return;
-  const canvas = document.getElementById('leaf-scan-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+function loadLeafFromFile(file) {
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();
     img.onload = () => {
-      ctx.fillStyle = '#0c1510';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
-      const dw = img.width * scale;
-      const dh = img.height * scale;
-      ctx.drawImage(img, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+      setActiveLeafPresetBtn(null);
+      leafPresetHint = null;
+      leafSourceImage = img;
+      leafCurrentLabel = `${(file.name || 'UPLOAD').slice(0, 22)} · ${img.width}×${img.height}`;
+      drawLeafImageFitted(img);
       leafImageLoaded = true;
+      triggerLeafScanAnim();
       analyzeLeafCanvas();
     };
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
+}
+
+function handleLeafUpload(event) {
+  const file = event?.target?.files?.[0];
+  if (file) loadLeafFromFile(file);
 }
 
 function analyzeLeafCanvas(presetHint) {
@@ -3239,8 +3370,28 @@ function analyzeLeafCanvas(presetHint) {
     out.innerHTML = 'Upload a leaf photo or pick a sample leaf first to run RGB chlorophyll &amp; lesion analysis.';
     return;
   }
+  const activeHint = presetHint || leafPresetHint;
+  if (leafSourceImage) drawLeafImageFitted(leafSourceImage);
+
+  const w = canvas.width, h = canvas.height;
   const ctx = canvas.getContext('2d');
-  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let imgData;
+  try {
+    imgData = ctx.getImageData(0, 0, w, h);
+  } catch (err) {
+    out.innerHTML = 'Unable to inspect pixel data for this image source (cross-origin restriction). Use a local upload or preset.';
+    return;
+  }
+  const data = imgData.data;
+
+  // Prepare heatmap overlay canvas
+  const maskCanvas = document.createElement('canvas');
+  maskCanvas.width = w;
+  maskCanvas.height = h;
+  const mctx = maskCanvas.getContext('2d');
+  const maskImg = mctx.createImageData(w, h);
+  const md = maskImg.data;
+
   let leafPixels = 0;
   let healthyGreen = 0;
   let yellowSpot = 0;
@@ -3248,40 +3399,77 @@ function analyzeLeafCanvas(presetHint) {
 
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
-    if (a < 40 || (r < 32 && g < 35 && b < 32)) continue;
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const sat = mx - mn;
+    // Skip transparent or neutral dark charcoal backdrop pixels
+    if (a < 40 || (mx < 95 && sat < 22)) continue;
     leafPixels++;
-    if (g > r + 15 && g > b + 15) {
+    if (g > r + 10 && g > b + 12) {
       healthyGreen++;
-    } else if (r > 130 && g > 105 && b < 110) {
+      md[i] = 34; md[i + 1] = 197; md[i + 2] = 94; md[i + 3] = 58;
+    } else if (r > 135 && g > 110 && b < 125 && (r - b) > 45 && Math.abs(r - g) < 55) {
       yellowSpot++;
-    } else if (r > g && r > 70 && b < 115) {
+      md[i] = 250; md[i + 1] = 204; md[i + 2] = 21; md[i + 3] = 190;
+    } else if ((r >= g - 6 && r > 80 && (r - b) > 24) || (r > 145 && g > 125 && b > 95 && sat >= 18)) {
       brownLesion++;
+      md[i] = 239; md[i + 1] = 68; md[i + 2] = 68; md[i + 3] = 205;
     }
   }
+  mctx.putImageData(maskImg, 0, 0);
+  leafMaskCanvas = maskCanvas;
+
+  if (leafViewMode === 'heatmap') {
+    ctx.drawImage(maskCanvas, 0, 0);
+  }
+  updateLeafHud(leafCurrentLabel, leafViewMode === 'heatmap' ? 'LESION HEATMAP' : 'ORIGINAL');
 
   const total = Math.max(leafPixels, 1);
-  const greenPct = Math.round((healthyGreen / total) * 100);
-  const stressPct = Math.min(100, Math.round(((yellowSpot + brownLesion) / total) * 100));
-  const necroticPct = Math.round((brownLesion / total) * 100);
+  const coveragePct = Math.round((leafPixels / (w * h)) * 100);
+  const greenPct = Number(((healthyGreen / total) * 100).toFixed(1));
+  const yellowPct = Number(((yellowSpot / total) * 100).toFixed(1));
+  const brownPct = Number(((brownLesion / total) * 100).toFixed(1));
+  const stressPct = Number(Math.min(100, yellowPct + brownPct).toFixed(1));
 
   let diagnosis = 'Healthy Chlorophyll Canopy';
   let severity = 'Low';
+  let sevClass = 'tag-g';
   let treatment = 'Continue routine scouting; no fungicide spray needed.';
 
-  if (presetHint === 'blast' || (necroticPct >= 6 && brownLesion > yellowSpot * 0.55)) {
-    diagnosis = 'Suspected Rice Blast / Necrotic Diamond Lesion';
-    severity = stressPct >= 18 ? 'High' : 'Moderate';
+  if (activeHint === 'blast' || (brownPct >= 3.0 && brownPct > yellowPct)) {
+    diagnosis = 'Suspected Rice Blast / Brown Spot Lesion';
+    severity = stressPct >= 14 ? 'High' : (stressPct >= 5 ? 'Moderate' : 'Low');
+    sevClass = severity === 'High' ? 'tag-r' : (severity === 'Moderate' ? 'tag-a' : 'tag-g');
     treatment = 'Drain standing water briefly, avoid excess Urea top-dressing, and apply Tricyclazole 75 WP (0.6 g/L) per label.';
-  } else if (presetHint === 'sigatoka' || stressPct >= 9 || yellowSpot > healthyGreen * 0.14) {
+  } else if (activeHint === 'sigatoka' || stressPct >= 2.5 || yellowPct >= 1.5) {
     diagnosis = 'Suspected Yellow Sigatoka / Chlorotic Leaf Spot';
-    severity = stressPct >= 20 ? 'High' : 'Moderate';
+    severity = stressPct >= 14 ? 'High' : (stressPct >= 5 ? 'Moderate' : 'Low');
+    sevClass = severity === 'High' ? 'tag-r' : (severity === 'Moderate' ? 'tag-a' : 'tag-g');
     treatment = 'Prune badly spotted lower leaves, improve drainage/spacing, and spray Propiconazole (1 ml/L) or Neem oil rotation.';
   }
 
-  lastLeafScan = { diagnosis, severity, greenPct, stressPct, treatment };
+  lastLeafScan = { diagnosis, severity, greenPct, yellowPct, brownPct, stressPct, treatment };
   out.innerHTML =
-    `<strong>${escapeHtml(diagnosis)}</strong> · Severity: <strong>${escapeHtml(severity)}</strong><br>` +
-    `Healthy Green: <strong>${greenPct}%</strong> · Chlorosis/Lesions: <strong>${stressPct}%</strong><br>` +
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.45rem;flex-wrap:wrap">` +
+      `<strong>${escapeHtml(diagnosis)}</strong>` +
+      `<span class="${sevClass}">${escapeHtml(severity.toUpperCase())}</span>` +
+    `</div>` +
+    `<div class="scan-meter" aria-label="Leaf pixel health distribution">` +
+      `<i class="scan-meter-green" style="width:${Math.min(100, greenPct)}%"></i>` +
+      `<i class="scan-meter-yellow" style="width:${Math.min(100, yellowPct)}%"></i>` +
+      `<i class="scan-meter-brown" style="width:${Math.min(100, brownPct)}%"></i>` +
+    `</div>` +
+    `<div class="scan-metrics-grid">` +
+      `<div class="scan-metric-box"><div class="scan-metric-v" style="color:#16a34a">${greenPct}%</div><div class="scan-metric-k">Healthy</div></div>` +
+      `<div class="scan-metric-box"><div class="scan-metric-v" style="color:#ca8a04">${yellowPct}%</div><div class="scan-metric-k">Chlorosis</div></div>` +
+      `<div class="scan-metric-box"><div class="scan-metric-v" style="color:#dc2626">${brownPct}%</div><div class="scan-metric-k">Lesions</div></div>` +
+      `<div class="scan-metric-box"><div class="scan-metric-v">${coveragePct}%</div><div class="scan-metric-k">Leaf Area</div></div>` +
+    `</div>` +
+    `<div class="scan-legend" style="margin-bottom:0.45rem">` +
+      `<span><i style="background:#22c55e"></i>Chlorophyll</span>` +
+      `<span><i style="background:#eab308"></i>Yellow Halo</span>` +
+      `<span><i style="background:#dc2626"></i>Brown Spot</span>` +
+    `</div>` +
     `<span>${escapeHtml(treatment)}</span>`;
   if (askBtn) askBtn.disabled = false;
 
@@ -3297,6 +3485,8 @@ function analyzeLeafCanvas(presetHint) {
     });
   }
 }
+
+document.addEventListener('DOMContentLoaded', hydrateLeafThumbnails);
 
 function askAIAboutScan() {
   if (!lastLeafScan) return;
